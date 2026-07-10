@@ -1,5 +1,6 @@
 import React from 'react';
 import { Phone } from 'lucide-react';
+import { Link } from 'react-router';
 import { site } from '../config/site';
 
 const RegularizationConsultationSection: React.FC = () => (
@@ -21,6 +22,9 @@ const RegularizationConsultationSection: React.FC = () => (
           <p className="mt-3 text-base leading-7 text-slate-700">
             적용 대상과 절차는 건축물 현황 및 관계 법령에 따라 달라질 수 있으므로 개별 확인이 필요합니다.
           </p>
+          <Link to="/news" className="mt-5 inline-flex items-center font-semibold text-blue-800 underline underline-offset-4 transition hover:text-blue-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2">
+            양성화 상담 안내 자세히 보기
+          </Link>
           <div className="mt-6 rounded-lg border border-slate-200 bg-white/80 p-4 text-sm leading-6 text-slate-700">
             <p>상담은 대상 여부, 양성화 가능 여부 또는 승인을 보장하지 않습니다.</p>
             <p className="mt-2">법률 자문이 아니며, 적용 가능성과 승인 여부는 최종 법령 및 관할기관 확인이 필요합니다.</p>
@@ -42,7 +46,6 @@ const RegularizationConsultationSection: React.FC = () => (
         </div>
         <figure className="order-first lg:order-none">
           <img src="/images/regularization-consultation.png" alt="건축 도면과 체크리스트를 표현한 위반건축물 양성화 상담 안내 그래픽" width={1200} height={630} className="h-auto w-full rounded-xl" />
-          <figcaption className="mt-2 text-xs text-slate-500">{site.companyName} 자체 제작 안내 그래픽</figcaption>
         </figure>
       </div>
     </div>

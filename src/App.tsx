@@ -5,6 +5,7 @@ import HomePage from './pages/HomePage';
 import Company from './pages/Company';
 import Business from './pages/Business';
 import Contact from './pages/Contact';
+import News from './pages/News';
 
 import { ProjectGallery } from './components/ProjectGallery';
 import ProjectDetails from './components/Project_Details';
@@ -25,6 +26,7 @@ function App() {
         <Route index element={<HomePage />} />
         <Route path="company" element={<Company />} />
         <Route path="business" element={<Business />} />
+        <Route path="news" element={<News />} />
         {/* Project routes */}
         <Route path="project">
           {/* Gallery list page */}

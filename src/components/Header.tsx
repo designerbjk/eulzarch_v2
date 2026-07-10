@@ -46,6 +46,7 @@ const Header: React.FC = () => {
           <ul className="gnb flex space-x-4">
             <li><Link to="/company" className="hover:text-blue-600">COMPANY</Link></li>
             <li><Link to="/business" className="hover:text-blue-600">BUSINESS</Link></li>
+            <li><Link to="/news" className="hover:text-blue-600">NEWS</Link></li>
             <li className="relative group">
               <div className="hover:text-blue-600 flex items-center cursor-pointer">
                 PROJECT
@@ -84,6 +85,7 @@ const Header: React.FC = () => {
           <ul className="mgnb p-4 space-y-2">
             <li><Link to="/company" className="block py-2 hover:text-blue-600" onClick={toggleMobileMenu}>COMPANY</Link></li>
             <li><Link to="/business" className="block py-2 hover:text-blue-600" onClick={toggleMobileMenu}>BUSINESS</Link></li>
+            <li><Link to="/news" className="block py-2 hover:text-blue-600" onClick={toggleMobileMenu}>NEWS</Link></li>
             <li>
               <button onClick={toggleMobileProjectDropdown} className="w-full text-left py-2 hover:text-blue-600 flex justify-between items-center">
                 PROJECT
