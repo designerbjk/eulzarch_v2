@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { site } from '../config/site';
 
 interface ContactInfoItemProps {
   dt: string;
@@ -36,15 +37,11 @@ const ContactSection: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    // Handle form submission logic here
-    // e.g., send data to an API
-    console.log('Form data submitted:', formData);
-    // Potentially reset form: setFormData({ wr_name: '', wr_email: '', wr_1: '', wr_content: '' });
-    alert('문의가 접수되었습니다.'); // Placeholder
+    void formData;
   };
 
   return (
-    <section id="contact" aria-labelledby="contact-title" className="py-12 bg-gray-100">
+    <section id="contact" aria-labelledby="contact-title" className="py-12 bg-gray-100 scroll-mt-24">
       <div className="container mx-auto px-4">
         <div className="sec-tit mb-8 text-center md:text-left" data-aos="fade-right">
           <span className="block w-10 h-1 bg-blue-600 mb-2 mx-auto md:mx-0"></span>
@@ -56,12 +53,12 @@ const ContactSection: React.FC = () => {
 
         <div className="inner">
           <ul className="company-info grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-            <ContactInfoItem dt="ADDRESS" dd="서울시 강남구 삼성동 10-9 도안빌딩 2층전관" />
-            <ContactInfoItem dt="EMAIL" dd={<a href="mailto:eulz8194@naver.com" className="hover:text-blue-500">eulz8194@naver.com</a>} aosDelay="150" />
-            <ContactInfoItem dt="TEL" dd={<a href="tel:02-511-8194" className="hover:text-blue-500">02-511-8194</a>} aosDelay="300" />
+            <ContactInfoItem dt="ADDRESS" dd={site.address} />
+            <ContactInfoItem dt="EMAIL" dd={<a href={`mailto:${site.email}`} className="hover:text-blue-500">{site.email}</a>} aosDelay="150" />
+            <ContactInfoItem dt="TEL" dd={<a href={site.phoneHref} className="hover:text-blue-500">{site.phone}</a>} aosDelay="300" />
           </ul>
 
-          <form onSubmit={handleSubmit} id="fonlineform" name="fonlineform" className="map-wrap flex flex-col lg:flex-row gap-8 bg-white p-8 rounded-lg shadow-lg">
+          <form onSubmit={handleSubmit} id="fonlineform" name="fonlineform" aria-describedby="contact-form-status" className="map-wrap flex flex-col lg:flex-row gap-8 bg-white p-8 rounded-lg shadow-lg">
             <input type="hidden" name="bo_table" value="online" /> {/* If needed for backend */}
             <div className="left lg:w-1/2 space-y-4" data-aos="fade-right">
               <div>
@@ -81,8 +78,13 @@ const ContactSection: React.FC = () => {
                 <textarea name="wr_content" id="wr_content" value={formData.wr_content} onChange={handleChange} required rows={4} className="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
               </div>
               <div>
-                <button type="submit" className="mt-4 w-full bg-blue-600 text-white py-2 px-4 rounded hover:bg-blue-700 transition-colors">Send</button>
+                <button type="submit" disabled className="mt-4 w-full bg-gray-400 text-white py-2 px-4 rounded cursor-not-allowed">온라인 문의 준비 중</button>
               </div>
+              <p id="contact-form-status" className="text-sm text-gray-600" role="status">
+                온라인 문의는 현재 준비 중입니다. 문의가 제출되었다는 확인은 제공되지 않습니다.
+                <br />
+                전화 <a href={site.phoneHref} className="font-medium text-blue-600 hover:underline">{site.phone}</a> 또는 이메일 <a href={`mailto:${site.email}`} className="font-medium text-blue-600 hover:underline">{site.email}</a>로 연락해 주세요.
+              </p>
             </div>
 
             <div className="right lg:w-1/2 flex items-stretch" data-aos="fade-left">

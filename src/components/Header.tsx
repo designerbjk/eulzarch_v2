@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router';
+import { site } from '../config/site';
 
 const Header: React.FC = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -32,7 +33,7 @@ const Header: React.FC = () => {
       <div className="headerwrap container mx-auto flex items-center justify-between p-2">
         <h1 className="logo flex items-center">
           <Link to="/" className="flex items-center">
-            <img src="/logo/logo.svg" alt="을지엔지니어링 종합건축사사무소 로고" className="h-16" />
+            <img src={site.logoPath} alt={`${site.companyName} 로고`} className="h-16" />
             <div className="ml-4 pl-4 border-l border-gray-300">
               <div className="flex flex-col">
                 <span className="text-sm font-medium text-gray-800">엔지니어링 종합건축사사무소</span>
@@ -56,7 +57,7 @@ const Header: React.FC = () => {
               </ul>
             </li>
             <li><Link to="/contact" className="hover:text-blue-600">CONTACT</Link></li>
-            <li><a href="https://blog.naver.com/eulzarch" target="_blank" rel="noopener noreferrer" className="hover:text-blue-600">BLOG</a></li>
+            <li><a href={site.blogUrl} target="_blank" rel="noopener noreferrer" className="hover:text-blue-600">BLOG</a></li>
           </ul>
         </nav>
         <div className="m_wrapper_btn md:hidden">
@@ -97,7 +98,7 @@ const Header: React.FC = () => {
             </li>
 
             <li><Link to="/contact" className="block py-2 hover:text-blue-600" onClick={toggleMobileMenu}>CONTACT</Link></li>
-            <li><a href="https://blog.naver.com/eulzarch" target="_blank" rel="noopener noreferrer" className="block py-2 hover:text-blue-600" onClick={toggleMobileMenu}>BLOG</a></li>
+            <li><a href={site.blogUrl} target="_blank" rel="noopener noreferrer" className="block py-2 hover:text-blue-600" onClick={toggleMobileMenu}>BLOG</a></li>
           </ul>
         </nav>
       </div>
