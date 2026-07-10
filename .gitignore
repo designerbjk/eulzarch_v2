@@ -27,5 +27,14 @@ dist-ssr
 .wrangler
 .dev.vars*
 
+# Generated Lighthouse runs
+artifacts/lighthouse/
+
+# Generated RepoPrompt exports
+prompt-exports/
+
+# Local pnpm content-addressable store
+.pnpm-store/
+
 # Local Codebase Memory index
 .codebase-memory/

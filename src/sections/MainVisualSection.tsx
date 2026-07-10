@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Slider from 'react-slick';
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 
 const MainVisualSection: React.FC = () => {
+  const [loadedSlideIndexes, setLoadedSlideIndexes] = useState(() => new Set([0]));
   // Data for slides - in a real app, this might come from an API or props
   const slides = [
     {
@@ -32,6 +33,12 @@ const MainVisualSection: React.FC = () => {
   // Slider settings for react-slick
   const settings = {
     dots: true,
+    beforeChange: (_current: number, next: number) => {
+      setLoadedSlideIndexes((loaded) => {
+        if (loaded.has(next)) return loaded;
+        return new Set(loaded).add(next);
+      });
+    },
     infinite: true,
     speed: 500,
     slidesToShow: 1,
@@ -55,8 +62,12 @@ const MainVisualSection: React.FC = () => {
             <a href="#!" className="block w-full h-full relative">
               <figure className="w-full h-full">
                 <img
-                  src={slide.imgSrc}
+                  src={loadedSlideIndexes.has(index) ? slide.imgSrc : undefined}
                   alt={slide.altText}
+                  width={1200}
+                  height={index === 2 ? 803 : 800}
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                  fetchPriority={index === 0 ? 'high' : 'auto'}
                   className="w-full h-full max-w-full max-h-full object-cover"
                 />
               </figure>
