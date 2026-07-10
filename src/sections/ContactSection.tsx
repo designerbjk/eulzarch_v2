@@ -89,7 +89,7 @@ const ContactSection: React.FC = () => {
 
             <div className="right lg:w-1/2 flex items-stretch" data-aos="fade-left">
               <iframe
-                className="w-full h-96 lg:h-auto rounded-md"
+                className="w-full h-96 lg:h-[500px] rounded-md"
                 src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d395.59267428524214!2d127.0434279403134!3d37.51401705998875!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x357ca40b3cbdc56b%3A0x54d51d419a46da86!2z7J2E7KeA7JeU7KeA64uI7Ja066eB7KKF7ZWp6rG07LaV7IKs7IKs66y07IaM!5e0!3m2!1sko!2skr!4v1685518521475!5m2!1sko!2skr"
                 allowFullScreen
                 loading="lazy"
