@@ -45,7 +45,15 @@ const RegularizationConsultationSection: React.FC = () => (
           </p>
         </div>
         <figure className="order-first lg:order-none">
-          <img src="/images/regularization-consultation.png" alt="건축 도면과 체크리스트를 표현한 위반건축물 양성화 상담 안내 그래픽" width={1200} height={630} className="h-auto w-full rounded-xl" />
+          <img
+            src="/images/regularization-consultation.webp"
+            alt="건축 도면과 체크리스트를 표현한 위반건축물 양성화 상담 안내 그래픽"
+            width={1200}
+            height={630}
+            loading="lazy"
+            decoding="async"
+            className="h-auto w-full rounded-xl"
+          />
         </figure>
       </div>
     </div>

@@ -35,7 +35,15 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
         <dt className="bg-gray-100 p-3 font-semibold text-gray-700">{category}</dt>
         <dd>
           <figure>
-            <img src={imageSrc} alt={imageAlt} className="w-full h-48 object-cover" />
+            <img
+              src={imageSrc}
+              alt={imageAlt}
+              width={322}
+              height={282}
+              loading="lazy"
+              decoding="async"
+              className="h-48 w-full object-cover"
+            />
           </figure>
           <div className="proj-txt p-4">
             <div className="content mb-3">

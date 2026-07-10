@@ -10,7 +10,15 @@ const Footer: React.FC = () => {
         <div className="flex flex-wrap justify-between items-center">
           <div className="logo mb-4 md:mb-0 flex items-center">
             <figure>
-              <img src={site.logoPath} alt={`${site.companyName} 하단 로고`} className="h-16 filter invert" />
+              <img
+                src={site.logoPath}
+                alt={`${site.companyName} 하단 로고`}
+                width={153}
+                height={116}
+                loading="lazy"
+                decoding="async"
+                className="h-16 w-auto filter invert"
+              />
             </figure>
             <div className="ml-4 pl-4 border-l border-gray-500">
               <div className="flex flex-col">

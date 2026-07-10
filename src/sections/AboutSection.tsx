@@ -1,18 +1,61 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router'; // Changed to react-router-dom
+import React, { useRef, useState } from 'react';
+import { Link } from 'react-router';
+
+type TabId = 'analysis' | 'design' | 'maintenance';
+
+const tabs = [
+  { id: 'analysis', label: '조사분석', icon: '🔍' },
+  { id: 'design', label: '설계&감리ㆍ부동산', icon: '✏️' },
+  { id: 'maintenance', label: '유지관리', icon: '🔧' },
+] as const;
 
 const AboutSection: React.FC = () => {
-  const [activeTab, setActiveTab] = useState('analysis'); // 'analysis', 'design', 'maintenance'
+  const [activeTab, setActiveTab] = useState<TabId>('analysis');
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
-  const tabContents: Record<string, React.ReactNode> = {
+  const activateTab = (index: number) => {
+    const tab = tabs[index];
+    setActiveTab(tab.id);
+    tabRefs.current[index]?.focus();
+  };
+
+  const handleTabKeyDown = (event: React.KeyboardEvent, index: number) => {
+    let nextIndex: number | undefined;
+
+    switch (event.key) {
+      case 'ArrowRight':
+        nextIndex = (index + 1) % tabs.length;
+        break;
+      case 'ArrowLeft':
+        nextIndex = (index - 1 + tabs.length) % tabs.length;
+        break;
+      case 'Home':
+        nextIndex = 0;
+        break;
+      case 'End':
+        nextIndex = tabs.length - 1;
+        break;
+      default:
+        return;
+    }
+
+    event.preventDefault();
+    activateTab(nextIndex);
+  };
+
+  const tabContents: Record<TabId, React.ReactNode> = {
     analysis: (
       <div className="flex flex-col space-y-4">
-        <div
-          className="w-full h-48 rounded-xl bg-center bg-cover shadow-lg relative overflow-hidden transform transition-transform hover:scale-[1.02]"
-          style={{ backgroundImage: 'url(/about/photo1.avif)' }}
-          aria-label="조사분석 도면 및 설계 분석 예시"
-        >
-          <span className="sr-only">조사분석 도면 및 설계 분석 예시</span>
+        <div className="relative h-48 w-full overflow-hidden rounded-xl shadow-lg transition-transform hover:scale-[1.02]">
+          <img
+            src="/about/photo1.avif"
+            alt="조사분석 도면 및 설계 분석 예시"
+            width={800}
+            height={1200}
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
           <div className="absolute bottom-0 left-0 p-4 text-white">
             <h4 className="text-xl font-bold">조사분석</h4>
@@ -37,12 +80,16 @@ const AboutSection: React.FC = () => {
     ),
     design: (
       <div className="flex flex-col space-y-4">
-        <div
-          className="w-full h-48 rounded-xl bg-center bg-cover shadow-lg relative overflow-hidden transform transition-transform hover:scale-[1.02]"
-          style={{ backgroundImage: 'url(/about/photo2.avif)' }}
-          aria-label="설계 및 감리 현대 건축물"
-        >
-          <span className="sr-only">설계 및 감리 현대 건축물</span>
+        <div className="relative h-48 w-full overflow-hidden rounded-xl shadow-lg transition-transform hover:scale-[1.02]">
+          <img
+            src="/about/photo2.avif"
+            alt="설계 및 감리 현대 건축물"
+            width={600}
+            height={800}
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
           <div className="absolute bottom-0 left-0 p-4 text-white">
             <h4 className="text-xl font-bold">설계 & 감리</h4>
@@ -67,12 +114,16 @@ const AboutSection: React.FC = () => {
     ),
     maintenance: (
       <div className="flex flex-col space-y-4">
-        <div
-          className="w-full h-48 rounded-xl bg-center bg-cover shadow-lg relative overflow-hidden transform transition-transform hover:scale-[1.02]"
-          style={{ backgroundImage: 'url(/about/photo3.avif)' }}
-          aria-label="유지보수 및 리노베이션 현장"
-        >
-          <span className="sr-only">유지보수 및 리노베이션 현장</span>
+        <div className="relative h-48 w-full overflow-hidden rounded-xl shadow-lg transition-transform hover:scale-[1.02]">
+          <img
+            src="/about/photo3.avif"
+            alt="유지보수 및 리노베이션 현장"
+            width={600}
+            height={900}
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
           <div className="absolute bottom-0 left-0 p-4 text-white">
             <h4 className="text-xl font-bold">유지관리</h4>
@@ -103,10 +154,14 @@ const AboutSection: React.FC = () => {
         {/* Hero Section */}
         <div className="relative mb-16 overflow-hidden rounded-2xl">
           <div className="absolute inset-0 bg-gradient-to-r from-blue-900/90 to-blue-600/80 z-10"></div>
-          <img 
-            src="/about/about.avif" 
-            alt="Modern architectural building exterior" 
-            className="absolute inset-0 w-full h-full object-cover" 
+          <img
+            src="/about/about.avif"
+            alt="Modern architectural building exterior"
+            width={800}
+            height={1021}
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover"
           />
           <div className="relative z-20 py-16 px-6 md:px-12 text-white max-w-3xl">
             <span className="inline-block px-4 py-1 rounded-full bg-blue-500/30 text-sm font-medium mb-4">EULZI Engineering</span>
@@ -136,19 +191,20 @@ const AboutSection: React.FC = () => {
 
           {/* Tab Navigation */}
           <div className="bg-white rounded-xl shadow-md overflow-hidden" data-aos="fade-up">
-            <div className="flex border-b">
-              {[
-                { id: 'analysis', label: '조사분석', icon: '🔍' },
-                { id: 'design', label: '설계&감리ㆍ부동산', icon: '✏️' },
-                { id: 'maintenance', label: '유지관리', icon: '🔧' },
-              ].map(tab => (
+            <div role="tablist" aria-label="서비스 분야" className="flex border-b">
+              {tabs.map((tab, index) => (
                 <button
                   key={tab.id}
+                  ref={(node) => {
+                    tabRefs.current[index] = node;
+                  }}
                   role="tab"
                   aria-selected={activeTab === tab.id}
                   aria-controls={`tabpanel-${tab.id}`}
                   id={`tab-${tab.id}`}
+                  tabIndex={activeTab === tab.id ? 0 : -1}
                   onClick={() => setActiveTab(tab.id)}
+                  onKeyDown={(event) => handleTabKeyDown(event, index)}
                   className={`flex-1 py-4 px-4 text-center font-medium transition-colors focus:outline-none ${activeTab === tab.id 
                     ? 'text-blue-600 border-b-2 border-blue-600 bg-blue-50/50' 
                     : 'text-gray-600 hover:text-blue-500 hover:bg-gray-50'}`}
@@ -161,15 +217,15 @@ const AboutSection: React.FC = () => {
 
             {/* Tab Content */}
             <div className="p-6">
-              {Object.keys(tabContents).map(tabId => (
+              {tabs.map((tab) => (
                 <div
-                  key={tabId}
-                  id={`tabpanel-${tabId}`}
+                  key={tab.id}
+                  id={`tabpanel-${tab.id}`}
                   role="tabpanel"
-                  aria-labelledby={`tab-${tabId}`}
-                  className={activeTab === tabId ? 'block' : 'hidden'}
+                  aria-labelledby={`tab-${tab.id}`}
+                  hidden={activeTab !== tab.id}
                 >
-                  {tabContents[tabId]}
+                  {activeTab === tab.id ? tabContents[tab.id] : null}
                 </div>
               ))}
             </div>

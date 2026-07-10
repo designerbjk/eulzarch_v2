@@ -47,7 +47,11 @@ const startChromeWithRetries = async () => {
     } catch (error) {
       lastError = error;
       if (chrome) {
-        await chrome.kill().catch(() => {});
+        try {
+          await chrome.kill();
+        } catch {
+          // Ignore cleanup errors while retrying Chrome startup.
+        }
         chrome = undefined;
       }
       console.error(`Chrome startup attempt ${attempt}/3 failed: ${error.message}`);
@@ -104,5 +108,11 @@ try {
   await fs.rm(outputDir, { recursive: true, force: true }).catch(() => {});
   throw error;
 } finally {
-  if (chrome) await chrome.kill().catch(() => {});
+  if (chrome) {
+    try {
+      await chrome.kill();
+    } catch {
+      // Lighthouse results are already persisted; cleanup must not fail the run.
+    }
+  }
 }
