@@ -5,7 +5,10 @@
 	"type": "module",
 	"scripts": {
 		"dev": "vite",
-		"build": "tsc -b && vite build",
+		"build": "pnpm run build:client && pnpm run build:ssr && pnpm run prerender:homepage",
+		"build:client": "tsc -b && vite build",
+		"build:ssr": "vite build --ssr src/entry-server.tsx --outDir .prerender-dist",
+		"prerender:homepage": "node scripts/prerender-homepage.mjs",
 		"lint": "eslint .",
 		"preview": "vite preview --host 127.0.0.1 --port 4173",
 		"preview:pages": "pnpm run build && wrangler pages dev",

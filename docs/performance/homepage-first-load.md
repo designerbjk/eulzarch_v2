@@ -51,6 +51,33 @@ The baseline row comes from the supplied Lighthouse diagnosis. The optimized row
 - Secondary routes are emitted as separate Vite chunks and include loading and chunk-failure recovery UI.
 - The production build passes. ESLint reports zero errors and two existing warnings in generated `worker-configuration.d.ts`.
 
+## Item 3 validation
+
+The completed architecture keeps the normal Vite client build, adds a separate SSR build of `src/entry-server.tsx`, and injects the rendered `/` tree into `dist/index.html`. The root carries `data-prerender-path="/"`; `src/main.tsx` hydrates only when that marker matches the current pathname, otherwise it clears stale prerendered markup and uses the normal client render. Five below-fold sections remain independently viewport-gated with reserved placeholders and lazy chunks.
+
+The Lighthouse preview preflight now requires all of these before Chrome launches:
+
+- the root marker `id="root" data-prerender-path="/"`;
+- server-rendered `id="header"`;
+- server-rendered `id="main-visual"`;
+- a `/slider/photo1*.webp` hero `src` or `srcset`.
+
+The five-run configuration and recorded metrics are unchanged: LCP, TBT, total byte weight, LCP element, final URL, and Lighthouse version.
+
+Commands and results on 2026-07-10:
+
+- `pnpm lint` — passed, with the two existing warnings in `worker-configuration.d.ts`.
+- `pnpm build` — passed; client build, SSR build, and homepage prerender completed.
+- Raw `GET /` inspection — passed: marker, header, hero, hero source, JSON-LD, and deferred placeholders present.
+- Raw direct `/company`, `/#contact`, and `/#about` responses — served the same SPA fallback document as expected; hydration/path-gating requires browser execution to verify.
+- `pnpm lighthouse:homepage -- item3-validation` — not completed because the local Chrome launch crashed/reported an Apple application error. No new five-run measurement is claimed; the existing optimized scoreboard above remains unchanged.
+
+The raw built response confirms the initial document is prerendered. Browser-level hydration, direct non-home fallback rendering, hash scrolling, and deferred network requests remain the outstanding checks after Chrome is repaired or replaced with a working Lighthouse browser binary.
+
+## Styling limitation
+
+Tailwind remains intentionally global and build-time generated. The CSS bytes for utilities referenced by deferred sections are therefore still in the initial stylesheet; this work defers section JavaScript, real DOM construction, images, iframe creation, and section-specific runtime work, but does not add critical CSS or new image formats.
+
 ## Reliability notes
 
 - Keep the same machine, Chrome, Lighthouse version, config, and commit between stages.

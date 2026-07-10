@@ -1,12 +1,15 @@
 import React from 'react';
-// Import section components once they are created
 import MainVisualSection from '../sections/MainVisualSection';
-import RegularizationConsultationSection from '../sections/RegularizationConsultationSection';
-import ProjectSection from '../sections/ProjectSection';
-import WhatBannerSection from '../sections/WhatBannerSection';
-import AboutSection from '../sections/AboutSection';
-import ContactSection from '../sections/ContactSection';
 import StructuredData from '../components/StructuredData';
+import DeferredSection from '../components/DeferredSection';
+
+const RegularizationConsultationSection = React.lazy(
+  () => import('../sections/RegularizationConsultationSection'),
+);
+const ProjectSection = React.lazy(() => import('../sections/ProjectSection'));
+const WhatBannerSection = React.lazy(() => import('../sections/WhatBannerSection'));
+const AboutSection = React.lazy(() => import('../sections/AboutSection'));
+const ContactSection = React.lazy(() => import('../sections/ContactSection'));
 
 const serviceStructuredData = {
   '@context': 'https://schema.org',
@@ -17,18 +20,41 @@ const serviceStructuredData = {
   provider: { '@type': 'Organization', name: '을지엔지니어링 종합건축사사무소' },
 };
 
-
-
 const HomePage: React.FC = () => {
   return (
     <>
       <StructuredData data={serviceStructuredData} />
       <MainVisualSection />
-      <RegularizationConsultationSection />
-      <ProjectSection />
-      <WhatBannerSection />
-      <AboutSection />
-      <ContactSection />
+      <DeferredSection
+        anchorId="regularization-consultation"
+        placeholderClassName="min-h-[1000px] sm:min-h-[800px] lg:min-h-[600px]"
+      >
+        <RegularizationConsultationSection />
+      </DeferredSection>
+      <DeferredSection
+        anchorId="project"
+        placeholderClassName="min-h-[1800px] sm:min-h-[950px] lg:min-h-[600px]"
+      >
+        <ProjectSection />
+      </DeferredSection>
+      <DeferredSection
+        anchorId="what-banner"
+        placeholderClassName="min-h-[450px] md:min-h-[350px]"
+      >
+        <WhatBannerSection />
+      </DeferredSection>
+      <DeferredSection
+        anchorId="about"
+        placeholderClassName="min-h-[1200px] md:min-h-[950px]"
+      >
+        <AboutSection />
+      </DeferredSection>
+      <DeferredSection
+        anchorId="contact"
+        placeholderClassName="min-h-[1100px] md:min-h-[850px]"
+      >
+        <ContactSection />
+      </DeferredSection>
     </>
   );
 };

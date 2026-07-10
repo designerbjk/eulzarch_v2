@@ -2,8 +2,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react-swc'
 import { resolve } from 'node:path'
 
-// https://vitejs.dev/config/
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
   plugins: [react()],
   resolve: {
     alias: {
@@ -11,5 +10,17 @@ export default defineConfig({
       '@public': resolve(__dirname, './public')
     }
   },
-  publicDir: 'public'
-})
+  publicDir: isSsrBuild ? false : 'public',
+  build: isSsrBuild
+    ? {
+        outDir: '.prerender-dist',
+        emptyOutDir: true,
+        ssr: 'src/entry-server.tsx',
+        rollupOptions: {
+          output: {
+            entryFileNames: 'entry-server.js',
+          },
+        },
+      }
+    : undefined,
+}))

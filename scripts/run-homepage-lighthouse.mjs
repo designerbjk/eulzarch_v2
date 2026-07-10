@@ -66,6 +66,16 @@ try {
 
   const response = await fetch(url);
   if (!response.ok) throw new Error(`Preview check failed: ${response.status} ${response.statusText}`);
+  const html = await response.text();
+  const requiredMarkup = [
+    ['prerender marker', /<div[^>]*id=["']root["'][^>]*data-prerender-path=["']\/["']/i],
+    ['server-rendered header', /id=["']header["']/i],
+    ['server-rendered hero', /id=["']main-visual["']/i],
+    ['hero source', /(?:src|srcset)=["'][^"']*\/slider\/photo1(?:-[^"']+)?\.(?:webp|avif|jpg|png)/i],
+  ];
+  for (const [name, pattern] of requiredMarkup) {
+    if (!pattern.test(html)) throw new Error(`Preview preflight failed: missing ${name}`);
+  }
 
   await startChromeWithRetries();
 
