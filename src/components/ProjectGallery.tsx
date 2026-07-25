@@ -80,6 +80,8 @@ export const ProjectGallery = ({ projects = projects_data }: ProjectGalleryProps
                 <img
                   src={project.imageUrl}
                   alt={project.title}
+                  loading="lazy"
+                  decoding="async"
                   className="object-cover w-full h-full"
                 />
               </div>

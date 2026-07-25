@@ -7,6 +7,22 @@ export type ProjectCategory =
   | '종교시설'
   | '인테리어';
 
+export interface ProjectSpecification {
+  label: string;
+  value: string;
+}
+
+export interface ProjectDocument {
+  label: string;
+  url: string;
+}
+
+export interface ProjectDetails {
+  specifications: ProjectSpecification[];
+  document?: ProjectDocument;
+  videoUrl?: string;
+}
+
 // Define project interface
 export interface Project {
   id: string;
@@ -15,6 +31,7 @@ export interface Project {
   imageUrl?: string;
   description?: string;
   slug: string;
+  details?: ProjectDetails;
 }
 
 // Category to slug mapping
@@ -33,6 +50,37 @@ const getImageUrl = (id: string): string => {
 };
 
 export const projects_data: Project[] = [
+  {
+    id: '91',
+    title: '2026 여주시 강천면 걸은리 물류센터',
+    category: '산업시설/기타',
+    imageUrl: getImageUrl('91'),
+    description: '연면적 49,664.74㎡ · 지하 2층 / 지상 4층',
+    slug: 'yeoju-logistics-center-91',
+    details: {
+      specifications: [
+        { label: '소재지', value: '여주시 강천면 걸은리 877-3번지 외 3필지' },
+        { label: '용도지역', value: '계획관리지역' },
+        { label: '주용도', value: '창고시설(일반창고)' },
+        { label: '대지면적', value: '26,889㎡ (8,133.92평)' },
+        { label: '건축면적', value: '10,726.44㎡' },
+        { label: '연면적', value: '49,664.74㎡' },
+        { label: '건폐율', value: '39.89%' },
+        { label: '용적률', value: '88.42%' },
+        { label: '구조', value: '철골철근콘크리트구조 및 일반 철골구조' },
+        { label: '규모', value: '지하 2층 / 지상 4층' },
+        { label: '건축최고높이', value: '31.00m' },
+        { label: '일반주차', value: '124대' },
+        { label: '화물차 동시하역', value: '54대' },
+        { label: '승강기', value: '일반 4대' },
+        { label: '사용승인', value: '2026년 6월' }
+      ],
+      document: {
+        label: '2026 여주시 강천면 걸은리 물류센터 설계개요',
+        url: '/project-documents/project-91-overview.pdf'
+      }
+    }
+  },
   {
     id: '86',
     title: '봉평면 재산리 금당마을 "류경희 아트갤러리하우스"',
