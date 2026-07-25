@@ -17,6 +17,10 @@ const videos: Video[] = [
   {
     title: '평창 유경아트갤러리',
     url: 'https://youtu.be/6JgzFWobNg4'
+  },
+  {
+    title: '여주시 강천면 걸은리 물류센터',
+    url: 'https://www.youtube.com/watch?v=FYiJ7ZTyAMg'
   }
 ];
 
@@ -24,7 +28,11 @@ const ProjectMovie = () => {
   const [currentVideo, setCurrentVideo] = useState(videos[0]);
 
   const getYouTubeEmbedUrl = (url: string) => {
-    const videoId = url.split('/').pop();
+    const parsedUrl = new URL(url);
+    const videoId = parsedUrl.hostname === 'youtu.be'
+      ? parsedUrl.pathname.slice(1)
+      : parsedUrl.searchParams.get('v');
+
     return `https://www.youtube.com/embed/${videoId}`;
   };
 
