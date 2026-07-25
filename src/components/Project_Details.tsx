@@ -2,64 +2,66 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router';
 import { projects_data } from '../data/Projects_Data';
 
-interface ImageModule {
-  default: string;
+interface ResponsiveImageSource {
+  src: string;
+  width: number;
 }
 
-const imageModules = import.meta.glob<ImageModule>('/src/sub_images/*/*.(png|jpg|jpeg|gif)');
+interface ProjectImage {
+  altIndex: number;
+  width: number;
+  height: number;
+  sources: ResponsiveImageSource[];
+}
 
-const getImageSequence = (path: string) => {
-  const fileName = path.split('/').pop() ?? path;
-  const match = fileName.match(/(\d+)/);
+interface ProjectImageManifest {
+  images: ProjectImage[];
+}
 
-  return match ? Number(match[1]) : Number.MAX_SAFE_INTEGER;
-};
+const INITIAL_IMAGE_COUNT = 4;
+const IMAGE_BATCH_SIZE = 6;
 
 const ProjectDetails: React.FC = () => {
   const { projectSlug } = useParams<{ projectSlug: string }>();
   const project = projects_data.find((item) => item.slug === projectSlug);
-  const [images, setImages] = useState<string[]>([]);
+  const [images, setImages] = useState<ProjectImage[]>([]);
+  const [visibleImageCount, setVisibleImageCount] = useState(INITIAL_IMAGE_COUNT);
   const [loadingImages, setLoadingImages] = useState(Boolean(project));
 
   useEffect(() => {
-    let cancelled = false;
+    const controller = new AbortController();
 
     if (!project) {
       setImages([]);
       setLoadingImages(false);
-      return;
+      return () => controller.abort();
     }
 
-    const projectPrefix = `/src/sub_images/${project.id}/`;
-    const matchingPaths = Object.keys(imageModules)
-      .filter((path) => path.startsWith(projectPrefix))
-      .sort((firstPath, secondPath) => {
-        const sequenceDifference = getImageSequence(firstPath) - getImageSequence(secondPath);
-
-        return sequenceDifference || firstPath.localeCompare(secondPath, 'ko', { numeric: true });
-      });
-
     setImages([]);
+    setVisibleImageCount(INITIAL_IMAGE_COUNT);
     setLoadingImages(true);
 
-    Promise.all(matchingPaths.map((path) => imageModules[path]()))
-      .then((modules) => {
-        if (!cancelled) {
-          setImages(modules.map((module) => module.default));
-        }
+    fetch(`/sub_images/${project.id}/manifest.json`, { signal: controller.signal })
+      .then((response) => {
+        if (response.status === 404) return { images: [] };
+        if (!response.ok) throw new Error(`Image manifest request failed: ${response.status}`);
+
+        return response.json() as Promise<ProjectImageManifest>;
+      })
+      .then((manifest) => {
+        setImages(manifest.images);
       })
       .catch((error: unknown) => {
+        if (controller.signal.aborted) return;
         console.error('프로젝트 이미지를 불러오지 못했습니다.', error);
       })
       .finally(() => {
-        if (!cancelled) {
+        if (!controller.signal.aborted) {
           setLoadingImages(false);
         }
       });
 
-    return () => {
-      cancelled = true;
-    };
+    return () => controller.abort();
   }, [project]);
 
   if (!project) {
@@ -96,7 +98,15 @@ const ProjectDetails: React.FC = () => {
           <figure className="overflow-hidden rounded-xl bg-gray-200 shadow-sm">
             <img
               src={project.imageUrl}
+              srcSet={[
+                `/project_img/optimized/${project.id}-320.webp 320w`,
+                `/project_img/optimized/${project.id}-640.webp 640w`,
+                `/project_img/optimized/${project.id}-790.webp 790w`,
+              ].join(', ')}
+              sizes="(min-width: 1280px) 1216px, calc(100vw - 2rem)"
               alt={`${project.title} 전경`}
+              width="790"
+              height="593"
               fetchPriority="high"
               decoding="async"
               className="aspect-[4/3] w-full object-cover md:max-h-[760px]"
@@ -168,22 +178,48 @@ const ProjectDetails: React.FC = () => {
               사진을 불러오는 중입니다…
             </p>
           ) : images.length > 0 ? (
-            <div className="columns-1 gap-x-6 md:columns-2">
-              {images.map((imageUrl, index) => (
-                <figure
-                  key={imageUrl}
-                  className="mb-6 break-inside-avoid-column overflow-hidden rounded-xl bg-gray-200 shadow-sm"
-                >
-                  <img
-                    src={imageUrl}
-                    alt={`${project.title} 상세 사진 ${index + 1}`}
-                    loading="lazy"
-                    decoding="async"
-                    className="block h-auto w-full"
-                  />
-                </figure>
-              ))}
-            </div>
+            <>
+              <div className="columns-1 gap-x-6 md:columns-2">
+                {images.slice(0, visibleImageCount).map((image) => {
+                  const fallbackSource = image.sources.at(-1);
+                  if (!fallbackSource) return null;
+
+                  return (
+                    <figure
+                      key={fallbackSource.src}
+                      className="mb-6 break-inside-avoid-column overflow-hidden rounded-xl bg-gray-200 shadow-sm"
+                    >
+                      <img
+                        src={fallbackSource.src}
+                        srcSet={image.sources
+                          .map((source) => `${source.src} ${source.width}w`)
+                          .join(', ')}
+                        sizes="(min-width: 768px) calc(50vw - 2.5rem), calc(100vw - 2rem)"
+                        width={image.width}
+                        height={image.height}
+                        alt={`${project.title} 상세 사진 ${image.altIndex}`}
+                        loading="lazy"
+                        decoding="async"
+                        className="block h-auto w-full"
+                      />
+                    </figure>
+                  );
+                })}
+              </div>
+              {visibleImageCount < images.length && (
+                <div className="mt-2 text-center">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setVisibleImageCount((count) => Math.min(count + IMAGE_BATCH_SIZE, images.length));
+                    }}
+                    className="rounded-md border border-blue-700 bg-white px-6 py-3 font-semibold text-blue-700 transition hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2"
+                  >
+                    더 많은 사진 보기 ({Math.min(IMAGE_BATCH_SIZE, images.length - visibleImageCount)}장)
+                  </button>
+                </div>
+              )}
+            </>
           ) : (
             <p className="rounded-xl bg-white px-5 py-8 text-center text-gray-500">
               등록된 상세 사진이 없습니다.

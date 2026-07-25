@@ -68,7 +68,7 @@ export const ProjectGallery = ({ projects = projects_data }: ProjectGalleryProps
       {/* Projects Grid */}
       {/* Use Link component to wrap each project item */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-8"> {/* Adjusted grid columns */}
-        {currentProjects.map((project) => (
+        {currentProjects.map((project, index) => (
           <Link
             key={project.id}
             to={`/project/gallery/${project.slug}`} // Link to the detail page using the slug
@@ -79,8 +79,17 @@ export const ProjectGallery = ({ projects = projects_data }: ProjectGalleryProps
               <div className="aspect-square overflow-hidden bg-gray-100">
                 <img
                   src={project.imageUrl}
+                  srcSet={[
+                    `/project_img/optimized/${project.id}-320.webp 320w`,
+                    `/project_img/optimized/${project.id}-640.webp 640w`,
+                    `/project_img/optimized/${project.id}-790.webp 790w`,
+                  ].join(', ')}
+                  sizes="(min-width: 1280px) 280px, (min-width: 1024px) 30vw, (min-width: 640px) 45vw, calc(100vw - 2rem)"
                   alt={project.title}
-                  loading="lazy"
+                  width="790"
+                  height="790"
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                  fetchPriority={index === 0 ? 'high' : 'auto'}
                   decoding="async"
                   className="h-full w-full object-cover"
                 />

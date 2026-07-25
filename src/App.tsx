@@ -19,7 +19,7 @@ const RouteFallback: React.FC = () => (
   <div
     role="status"
     aria-live="polite"
-    className="container mx-auto min-h-[40vh] px-4 py-16 text-center text-gray-600"
+    className="container mx-auto min-h-screen px-4 py-16 text-center text-gray-600"
   >
     페이지를 불러오는 중입니다…
   </div>

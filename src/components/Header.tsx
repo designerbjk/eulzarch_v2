@@ -33,7 +33,13 @@ const Header: React.FC = () => {
       <div className="headerwrap container mx-auto flex items-center justify-between p-2">
         <h1 className="logo flex items-center">
           <Link to="/" className="flex items-center">
-            <img src={site.logoPath} alt={`${site.companyName} 로고`} className="h-16" />
+            <img
+              src={site.logoPath}
+              alt={`${site.companyName} 로고`}
+              width={153}
+              height={116}
+              className="h-16 w-auto"
+            />
             <div className="ml-4 pl-4 border-l border-gray-300">
               <div className="flex flex-col">
                 <span className="text-sm font-medium text-gray-800">엔지니어링 종합건축사사무소</span>

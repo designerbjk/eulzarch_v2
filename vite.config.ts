@@ -22,5 +22,12 @@ export default defineConfig(({ isSsrBuild }) => ({
           },
         },
       }
-    : undefined,
+    : {
+        rollupOptions: {
+          input: {
+            index: resolve(__dirname, 'index.html'),
+            spa: resolve(__dirname, 'spa.html'),
+          },
+        },
+      },
 }))

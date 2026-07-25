@@ -46,7 +46,7 @@ export const categoryToSlug: Record<ProjectCategory, string> = {
 
 // Helper function to get image URL by ID
 const getImageUrl = (id: string): string => {
-  return `/project_img/${id}.jpg`;
+  return `/project_img/optimized/${id}-790.webp`;
 };
 
 export const projects_data: Project[] = [
