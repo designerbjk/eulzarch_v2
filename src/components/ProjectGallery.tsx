@@ -76,13 +76,13 @@ export const ProjectGallery = ({ projects = projects_data }: ProjectGalleryProps
           >
             {/* The content inside the Link remains the same */}
             {project.imageUrl && (
-              <div className="aspect-w-16 aspect-h-9">
+              <div className="aspect-square overflow-hidden bg-gray-100">
                 <img
                   src={project.imageUrl}
                   alt={project.title}
                   loading="lazy"
                   decoding="async"
-                  className="object-cover w-full h-full"
+                  className="h-full w-full object-cover"
                 />
               </div>
             )}
