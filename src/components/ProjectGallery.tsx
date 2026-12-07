@@ -1,8 +1,14 @@
 import { useState } from 'react';
-import ReactPaginate from 'react-paginate';
+import ReactPaginateModule from 'react-paginate';
 import { Link } from 'react-router'; // Changed to react-router-dom
 import type { Project, ProjectCategory } from '../data/Projects_Data';
 import { projects_data } from '../data/Projects_Data';
+
+// react-paginate ships CommonJS with `exports.default`. Since Vite 8, a default import
+// from a "type": "module" package gets the whole `module.exports` object, so unwrap it.
+const ReactPaginate =
+  (ReactPaginateModule as unknown as { default?: typeof ReactPaginateModule }).default ??
+  ReactPaginateModule;
 
 
 const ITEMS_PER_PAGE = 16;
