@@ -6,8 +6,8 @@ export default defineConfig(({ isSsrBuild }) => ({
   plugins: [react()],
   resolve: {
     alias: {
-      '@': resolve(__dirname, './src'),
-      '@public': resolve(__dirname, './public')
+      '@': resolve(import.meta.dirname, './src'),
+      '@public': resolve(import.meta.dirname, './public')
     }
   },
   publicDir: isSsrBuild ? false : 'public',
@@ -16,17 +16,17 @@ export default defineConfig(({ isSsrBuild }) => ({
         outDir: '.prerender-dist',
         emptyOutDir: true,
         ssr: 'src/entry-server.tsx',
-        rollupOptions: {
+        rolldownOptions: {
           output: {
             entryFileNames: 'entry-server.js',
           },
         },
       }
     : {
-        rollupOptions: {
+        rolldownOptions: {
           input: {
-            index: resolve(__dirname, 'index.html'),
-            spa: resolve(__dirname, 'spa.html'),
+            index: resolve(import.meta.dirname, 'index.html'),
+            spa: resolve(import.meta.dirname, 'spa.html'),
           },
         },
       },
