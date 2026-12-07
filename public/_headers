@@ -1,0 +1,7 @@
+# Keep the Cloudflare Pages copies of the site (eulzarch-v2.pages.dev and
+# preview URLs) out of search results; eulzarch.com is the only public address.
+https://:project.pages.dev/*
+	X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+	X-Robots-Tag: noindex

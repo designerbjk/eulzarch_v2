@@ -2,6 +2,7 @@ import React from 'react';
 import MainVisualSection from '../sections/MainVisualSection';
 import StructuredData from '../components/StructuredData';
 import DeferredSection from '../components/DeferredSection';
+import { site } from '../config/site';
 
 const RegularizationConsultationSection = React.lazy(
   () => import('../sections/RegularizationConsultationSection'),
@@ -16,8 +17,8 @@ const serviceStructuredData = {
   '@type': 'Service',
   name: '위반건축물 양성화 상담',
   description: '관련 보도에 따르면 위반건축물 정비를 위한 한시적 제도가 2026년 12월 17일 시행 예정입니다. 적용 대상과 절차는 건축물 현황 및 관계 법령에 따라 달라질 수 있으므로 개별 확인이 필요합니다.',
-  url: '#regularization-consultation',
-  provider: { '@type': 'Organization', name: '을지엔지니어링 종합건축사사무소' },
+  url: `${site.url}/#regularization-consultation`,
+  provider: { '@type': 'Organization', '@id': site.organizationId, name: site.companyName },
 };
 
 const HomePage: React.FC = () => {

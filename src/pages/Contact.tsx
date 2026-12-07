@@ -3,9 +3,9 @@ import ContactSection from '../sections/ContactSection';
 
 const Contact: React.FC = () => {
   return (
-    <main className="min-h-screen">
-      <ContactSection />
-    </main>
+    <div className="min-h-screen">
+      <ContactSection titleAs="h1" />
+    </div>
   );
 };
 

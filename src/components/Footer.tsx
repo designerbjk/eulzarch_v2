@@ -34,7 +34,7 @@ const Footer: React.FC = () => {
             </ul>
             <ul className="mb-2">
               <li>전화번호 : <a href={site.phoneHref} className="hover:text-white">{site.phone}</a></li>
-              <li>팩스번호 : 02-547-8395</li>
+              <li>팩스번호 : {site.fax}</li>
             </ul>
             <p>© EULJI ALL RIGHT RESERVED {site.companyName}</p>
           </div>

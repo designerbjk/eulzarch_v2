@@ -48,7 +48,7 @@ export const ProjectGallery = ({ projects = projects_data }: ProjectGalleryProps
   return (
     <div className="container mx-auto px-4 py-8"> {/* Added padding */}
       <div className="text-center mb-8">
-        <h2 className="text-3xl font-bold mb-2">건축설계사례</h2>
+        <h1 className="text-3xl font-bold mb-2">건축설계사례</h1>
         <p className="text-lg text-gray-700">(주)을지와 500개 이상의 업체가 함께 했습니다.</p>
       </div>
       {/* Category Filter Buttons */}

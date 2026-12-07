@@ -1,20 +1,39 @@
-import React from 'react';
-import { Outlet } from 'react-router';
+import React, { useEffect } from 'react';
+import { Outlet, useLocation } from 'react-router';
 import Header from './Header';
 import Footer from './Footer';
 import StructuredData from './StructuredData';
 import { site } from '../config/site';
+import { applyRouteMeta, getRouteMeta } from '../seo/routeMeta';
 
 const organizationStructuredData = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
+  '@id': site.organizationId,
   name: site.companyName,
+  url: `${site.url}/`,
+  logo: `${site.url}${site.logoPath}`,
+  image: `${site.url}${site.ogImagePath}`,
   telephone: site.phone,
+  faxNumber: site.fax,
   email: site.email,
-  address: { '@type': 'PostalAddress', streetAddress: site.address, addressCountry: 'KR' },
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: '삼성동 10-9 도안빌딩 2층전관',
+    addressLocality: '강남구',
+    addressRegion: '서울특별시',
+    addressCountry: 'KR',
+  },
+  sameAs: [site.blogUrl],
 };
 
 const Layout: React.FC = () => {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    applyRouteMeta(getRouteMeta(pathname));
+  }, [pathname]);
+
   return (
     <>
       <StructuredData data={organizationStructuredData} />

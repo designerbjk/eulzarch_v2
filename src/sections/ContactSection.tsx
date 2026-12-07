@@ -23,14 +23,19 @@ const ContactInfoItem: React.FC<ContactInfoItemProps> = ({ dt, dd, aosDelay }) =
   </li>
 );
 
-const ContactSection: React.FC = () => {
+interface ContactSectionProps {
+  /** The /contact page uses this section as its main heading. */
+  titleAs?: 'h1' | 'h3';
+}
+
+const ContactSection: React.FC<ContactSectionProps> = ({ titleAs: Title = 'h3' }) => {
   return (
     <section id="contact" aria-labelledby="contact-title" className="py-12 bg-gray-100 scroll-mt-24">
       <div className="container mx-auto px-4">
         <div className="sec-tit mb-8 text-center md:text-left" data-aos="fade-right">
           <span className="block w-10 h-1 bg-blue-600 mb-2 mx-auto md:mx-0"></span>
           <div className="h3-tit">
-            <h3 id="contact-title" className="text-3xl font-bold text-gray-800">CONTACT</h3>
+            <Title id="contact-title" className="text-3xl font-bold text-gray-800">CONTACT</Title>
             <p className="text-gray-600">일반 문의는 이메일을 통해 연락해주십시오.</p>
           </div>
         </div>

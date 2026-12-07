@@ -4,7 +4,7 @@ import { Phone } from 'lucide-react';
 import { site } from '../config/site';
 
 const News: React.FC = () => (
-  <main className="bg-slate-50 py-12 sm:py-16">
+  <div className="bg-slate-50 py-12 sm:py-16">
     <article className="container mx-auto max-w-4xl px-4">
       <p className="text-sm font-bold tracking-wide text-blue-700">NEWS</p>
       <h1 className="mt-3 text-3xl font-bold leading-tight text-slate-900 sm:text-4xl">위반건축물 양성화 상담 안내</h1>
@@ -45,7 +45,7 @@ const News: React.FC = () => (
         관련 기사 보기 · ANC뉴스 (새 창)
       </a>
     </article>
-  </main>
+  </div>
 );
 
 export default News;

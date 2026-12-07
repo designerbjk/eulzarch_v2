@@ -51,7 +51,7 @@ const ProjectMovie = () => {
           </div>
         </div>
         <div className="md:w-1/4">
-          <h2 className="text-xl font-semibold mb-3 text-gray-800">Project Videos</h2>
+          <h1 className="text-xl font-semibold mb-3 text-gray-800">홍보영상</h1>
           <div className="space-y-2 bg-gray-50 p-3 rounded-lg">
             {videos.map((video) => (
               <button

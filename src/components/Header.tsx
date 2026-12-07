@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { site } from '../config/site';
 
 const Header: React.FC = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMobileProjectDropdownOpen, setIsMobileProjectDropdownOpen] = useState(false);
   const [isSticky, setIsSticky] = useState(false);
+  const { pathname } = useLocation();
+  const LogoHeading = pathname === '/' ? 'h1' : 'div';
 
   const toggleMobileMenu = () => setIsMobileMenuOpen(!isMobileMenuOpen);
   const toggleMobileProjectDropdown = () => setIsMobileProjectDropdownOpen(!isMobileProjectDropdownOpen);
@@ -31,7 +33,7 @@ const Header: React.FC = () => {
   return (
     <header id="header" className={`bg-white shadow-md w-full ${isSticky ? 'sticky top-0 z-40' : ''}`}>
       <div className="headerwrap container mx-auto flex items-center justify-between p-2">
-        <h1 className="logo flex items-center">
+        <LogoHeading className="logo flex items-center">
           <Link to="/" className="flex items-center">
             <img
               src={site.logoPath}
@@ -47,7 +49,7 @@ const Header: React.FC = () => {
               </div>
             </div>
           </Link>
-        </h1>
+        </LogoHeading>
         <nav aria-label="메인 네비게이션" className="hidden md:block">
           <ul className="gnb flex space-x-4">
             <li><Link to="/company" className="hover:text-blue-600">COMPANY</Link></li>
