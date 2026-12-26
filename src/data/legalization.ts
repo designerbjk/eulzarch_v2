@@ -129,7 +129,7 @@ const typeQuestion: CheckQuestion = {
     { value: 'single', label: '단독주택' },
     {
       value: 'other',
-      label: '아파트·연립주택, 상가·사무실 건물',
+      label: '연립주택, 상가·사무실 건물',
       finding: block(
         '이 법은 다세대주택, 다가구주택, 단독주택에 적용됩니다. 다른 건물은 건축법의 일반 절차로 정리할 수 있는지 따로 검토해야 합니다.',
         '법 제3조 제1항',
