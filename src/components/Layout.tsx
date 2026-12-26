@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Outlet, useLocation } from 'react-router';
+import { Outlet, useLocation, useNavigationType } from 'react-router';
 import Header from './Header';
 import Footer from './Footer';
 import StructuredData from './StructuredData';
@@ -28,11 +28,17 @@ const organizationStructuredData = {
 };
 
 const Layout: React.FC = () => {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
+  const navigationType = useNavigationType();
 
   useEffect(() => {
     applyRouteMeta(getRouteMeta(pathname));
   }, [pathname]);
+
+  // Open a newly clicked page at its top. Back/forward (POP) and #links keep their own position.
+  useEffect(() => {
+    if (navigationType !== 'POP' && !hash) window.scrollTo(0, 0);
+  }, [pathname, hash, navigationType]);
 
   return (
     <>

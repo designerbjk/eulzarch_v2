@@ -225,7 +225,7 @@ const AboutSection: React.FC = () => {
                   aria-labelledby={`tab-${tab.id}`}
                   hidden={activeTab !== tab.id}
                 >
-                  {activeTab === tab.id ? tabContents[tab.id] : null}
+                  {tabContents[tab.id]}
                 </div>
               ))}
             </div>

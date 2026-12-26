@@ -35,9 +35,9 @@ const staticPages: Record<string, Omit<RouteMeta, 'canonicalUrl'>> = {
       '을지엔지니어링 종합건축사사무소의 업무내용과 기획설계, 계획설계, 기본설계, 실시설계, 공사감리, 유지관리로 이어지는 업무수행과정을 안내합니다.',
   },
   '/news': {
-    title: `위반건축물 양성화 상담 안내${titleSuffix}`,
+    title: `위반건축물 양성화 대상·비용·신고 방법${titleSuffix}`,
     description:
-      '위반건축물 정비를 위한 한시적 제도 시행 예정에 따라 적용 대상 검토, 양성화 가능성과 예상 절차, 준비 서류를 상담해 드립니다.',
+      '2026년 12월 17일 시행된 특별조치법으로 위반건축물을 양성화할 수 있는 대상과 면적 기준, 과태료, 서류를 정리했습니다. 자가진단으로 신고 대상인지 확인해 보십시오.',
   },
   '/contact': {
     title: `오시는 길·문의${titleSuffix}`,
@@ -64,9 +64,7 @@ export const notFoundMeta: RouteMeta = {
 const projectPath = (project: Project) => `/project/gallery/${project.slug}`;
 
 const projectDescription = (project: Project) => {
-  const rawSize = project.description?.trim() ?? '';
-  // Some entries only contain the "면적:" label with no value.
-  const size = rawSize.replace(/^면적:\s*/, '') ? rawSize : '';
+  const size = project.description?.trim();
   const location = project.details?.specifications.find((item) => item.label === '소재지')?.value;
 
   return [

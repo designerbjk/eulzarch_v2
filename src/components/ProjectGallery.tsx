@@ -13,6 +13,15 @@ const ReactPaginate =
 
 const ITEMS_PER_PAGE = 16;
 
+const projectCategories: ProjectCategory[] = [
+  '산업시설/기타',
+  '주상복합/공동주택',
+  '일반상업분야/업무시설',
+  '종교시설',
+  '인테리어',
+];
+const categories: ProjectCategory[] = ['전체', ...projectCategories];
+
 interface ProjectGalleryProps {
   projects?: Project[];
 }
@@ -35,15 +44,6 @@ export const ProjectGallery = ({ projects = projects_data }: ProjectGalleryProps
   const handlePageChange = ({ selected }: { selected: number }) => {
     setCurrentPage(selected);
   };
-
-  const categories: ProjectCategory[] = [
-    '전체',
-    '산업시설/기타',
-    '주상복합/공동주택',
-    '일반상업분야/업무시설',
-    '종교시설',
-    '인테리어'
-  ];
 
   return (
     <div className="container mx-auto px-4 py-8"> {/* Added padding */}
@@ -131,6 +131,35 @@ export const ProjectGallery = ({ projects = projects_data }: ProjectGalleryProps
           breakClassName="px-3 py-1" // Style for break label (...)
         />
       )}
+
+      {/* The grid only links to the current page of projects, so list them all here:
+          search engines do not press the page buttons. */}
+      <details className="mt-10 rounded-lg border border-gray-200 bg-white">
+        <summary className="cursor-pointer rounded-lg px-5 py-4 font-semibold text-gray-800 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700">
+          전체 사례 {projects.length}건 목록으로 보기
+        </summary>
+        <div className="space-y-8 border-t border-gray-200 px-5 py-6">
+          {projectCategories.map((category) => (
+            <section key={category}>
+              <h2 className="mb-2 text-lg font-bold text-gray-900">{category}</h2>
+              <ul className="gap-x-8 sm:columns-2 lg:columns-3">
+                {projects
+                  .filter((project) => project.category === category)
+                  .map((project) => (
+                    <li key={project.id} className="break-inside-avoid">
+                      <Link
+                        to={`/project/gallery/${project.slug}`}
+                        className="block break-keep py-2 text-sm leading-6 text-gray-700 hover:text-blue-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
+                      >
+                        {project.title}
+                      </Link>
+                    </li>
+                  ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </details>
     </div>
   );
 };

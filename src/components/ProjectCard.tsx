@@ -1,14 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router'; // Changed to react-router-dom
+import type { Project } from '../data/Projects_Data';
 
 interface ProjectCardProps {
-  category: string;
+  project: Project;
   imageSrc: string;
-  imageAlt: string;
-  title: string;
   type: string;
-  area: string;
-  link: string;
   aosData?: {
     animation: string;
     offset?: string;
@@ -19,8 +16,9 @@ interface ProjectCardProps {
 }
 
 const ProjectCard: React.FC<ProjectCardProps> = ({
-  category, imageSrc, imageAlt, title, type, area, link, aosData
+  project, imageSrc, type, aosData
 }) => {
+  const { category, title, description, slug } = project;
   const aosAttributes = aosData ? {
     'data-aos': aosData.animation,
     'data-aos-offset': aosData.offset || "300",
@@ -37,7 +35,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
           <figure>
             <img
               src={imageSrc}
-              alt={imageAlt}
+              alt={title}
               width={322}
               height={282}
               loading="lazy"
@@ -49,10 +47,10 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
             <div className="content mb-3">
               <h5 className="text-lg font-bold mb-1">{title}</h5>
               <p className="text-sm text-gray-600">{type}</p>
-              <p className="text-sm text-gray-600"><strong>면적:</strong> {area}</p>
+              <p className="text-sm text-gray-600">{description}</p>
             </div>
             <div className="more">
-              <Link to={link} className="text-blue-600 hover:text-blue-800 font-semibold text-sm">
+              <Link to={`/project/gallery/${slug}`} className="text-blue-600 hover:text-blue-800 font-semibold text-sm">
                 READ MORE <span className="visually-hidden"> about {title}</span>
               </Link>
             </div>

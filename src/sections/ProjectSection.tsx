@@ -1,45 +1,17 @@
 import React from 'react';
 import { Link } from 'react-router'; // Changed to react-router-dom
 import ProjectCard from '../components/ProjectCard';
+import { projects_data } from '../data/Projects_Data';
 
-const projects = [
-  {
-    category: "산업시설/기타",
-    imageSrc: "/images/1.jpg",
-    imageAlt: "봉평면 재산리 금당마을 류경희 아트갤러리 조감도",
-    title: "봉평면 재산리 금당마유 \"류경희 아트갤러리…",
-    type: "신축",
-    area: "지하1층,지상2층",
-    link: "/project/gallery/gallery-86"
-  },
-  {
-    category: "주상복합/공동주택",
-    imageSrc: "/images/2.jpg",
-    imageAlt: "화양동 오피스텔, 도시형생활주택, 근린생활시설 조감도",
-    title: "2021	화양동 오피스텔,도시형생활주택,근…",
-    type: "신축",
-    area: "지하2층 지상12층 4,400㎡",
-    link: "/project/gallery/gallery-5"
-  },
-  {
-    category: "일반상업분야/업무시설",
-    imageSrc: "/images/3.png",
-    imageAlt: "양주시 덕계동 근린생활시설",
-    title: "2023 양주시 덕계동 678-3외 3필지",
-    type: "근린생활시설, 도시형생활주택(단지형연립주택)",
-    area: "4633.95㎡ 지하1층 지상4층",
-    link: "/project/gallery/gallery-85"
-  },
-  {
-    category: "종교시설",
-    imageSrc: "/images/4.jpg",
-    imageAlt: "와동제일교회",
-    title: "2010 와동제일교회",
-    type: "대한예수교 장로회",
-    area: "지하1층 ,지상5층 1497평㎡",
-    link: "/project/gallery/gallery-3"
-  },
-];
+const featuredProjects = [
+  { slug: 'gallery-86', imageSrc: '/images/1.jpg', type: '신축' },
+  { slug: 'gallery-22', imageSrc: '/images/2.jpg', type: '신축' },
+  { slug: 'gallery-85', imageSrc: '/images/3.png', type: '근린생활시설, 도시형생활주택(단지형연립주택)' },
+  { slug: 'gallery-3', imageSrc: '/images/4.jpg', type: '대한예수교 장로회' },
+].flatMap(({ slug, ...card }) => {
+  const project = projects_data.find((item) => item.slug === slug);
+  return project ? [{ ...card, project }] : [];
+});
 
 const ProjectSection: React.FC = () => {
   // Function to handle click on the More button
@@ -69,10 +41,10 @@ const ProjectSection: React.FC = () => {
         </div>
         <div className="inner">
           <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {projects.map((project, index) => (
+            {featuredProjects.map((card) => (
               <ProjectCard
-                key={index}
-                {...project}
+                key={card.project.id}
+                {...card}
                 aosData={{ animation: "fade-up" }}
               />
             ))}

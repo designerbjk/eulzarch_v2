@@ -86,7 +86,7 @@ export const projects_data: Project[] = [
     title: '봉평면 재산리 금당마을 "류경희 아트갤러리하우스"',
     category: '산업시설/기타',
     imageUrl: getImageUrl('86'),
-    description: '면적: 지하1층,지상2층',
+    description: '규모: 지하1층,지상2층',
     slug: 'gallery-86'
   },
   {
@@ -134,7 +134,7 @@ export const projects_data: Project[] = [
     title: '2022 대장동 택지개발지구 자동차관련시설,근린생활시설',
     category: '산업시설/기타',
     imageUrl: getImageUrl('7'),
-    description: '면적: 규모 : 1114.4㎡',
+    description: '면적: 1114.4㎡',
     slug: 'gallery-7'
   },
   {
@@ -182,7 +182,6 @@ export const projects_data: Project[] = [
     title: '군산항 MASTER-PLAN SKETCH',
     category: '산업시설/기타',
     imageUrl: getImageUrl('77'),
-    description: '면적: ',
     slug: 'gallery-77'
   },
   {
@@ -206,7 +205,7 @@ export const projects_data: Project[] = [
     title: '2019 신길동근린시설',
     category: '산업시설/기타',
     imageUrl: getImageUrl('59'),
-    description: '면적: 지하1층 지상7층㎡',
+    description: '규모: 지하1층 지상7층',
     slug: 'gallery-59'
   },
   {
@@ -214,7 +213,7 @@ export const projects_data: Project[] = [
     title: '2019 연희동 다가구주택 신축',
     category: '산업시설/기타',
     imageUrl: getImageUrl('58'),
-    description: '면적: 지하1층 지상4층㎡',
+    description: '규모: 지하1층 지상4층',
     slug: 'gallery-58'
   },
   {
@@ -222,7 +221,7 @@ export const projects_data: Project[] = [
     title: '제주 노형동 근생',
     category: '일반상업분야/업무시설',
     imageUrl: getImageUrl('76'),
-    description: '면적: 지상 10층 지하 2층',
+    description: '규모: 지상 10층 지하 2층',
     slug: 'gallery-76'
   },
   {
@@ -230,7 +229,7 @@ export const projects_data: Project[] = [
     title: '2018 제이씨시스템 사옥',
     category: '일반상업분야/업무시설',
     imageUrl: getImageUrl('40'),
-    description: '면적: 지하2층,지상5층 1500평㎡',
+    description: '면적: 지하2층,지상5층 1500평',
     slug: 'gallery-40'
   },
   {
@@ -238,7 +237,7 @@ export const projects_data: Project[] = [
     title: '2018 마곡택지개발지구 연구단지 메인텍사옥 신축',
     category: '일반상업분야/업무시설',
     imageUrl: getImageUrl('39'),
-    description: '면적: 1400평 지하2층,지상10층㎡',
+    description: '면적: 1400평 지하2층,지상10층',
     slug: 'gallery-39'
   },
   {
@@ -254,7 +253,7 @@ export const projects_data: Project[] = [
     title: '2018 봉평면 재산리 금당마을 "류경희아트갤러리하우스…',
     category: '산업시설/기타',
     imageUrl: getImageUrl('61'),
-    description: '면적: 지하1층, 지상2층㎡',
+    description: '규모: 지하1층, 지상2층',
     slug: 'gallery-61'
   },
   {
@@ -262,7 +261,7 @@ export const projects_data: Project[] = [
     title: '2017 종로구 창신동 근린생활시설 및 다가구',
     category: '산업시설/기타',
     imageUrl: getImageUrl('60'),
-    description: '면적: 지하1층, 지상7층㎡',
+    description: '규모: 지하1층, 지상7층',
     slug: 'gallery-60'
   },
   {
@@ -302,7 +301,7 @@ export const projects_data: Project[] = [
     title: '화성시 남양읍 전원주택단지',
     category: '산업시설/기타',
     imageUrl: getImageUrl('87'),
-    description: '면적: 9개동, 지하1층/지상2층',
+    description: '규모: 9개동, 지하1층/지상2층',
     slug: 'gallery-87'
   },
   {
@@ -390,7 +389,7 @@ export const projects_data: Project[] = [
     title: "2010 임페리얼펠리스호텔 세부리조트 준공",
     category: "일반상업분야/업무시설",
     imageUrl: getImageUrl('44'),
-    description: "면적: 일반호텔163실,분양형스위트397실,풀빌라47실㎡",
+    description: "규모: 일반호텔163실,분양형스위트397실,풀빌라47실",
     slug: "gallery-44"
   },
   {
@@ -398,7 +397,7 @@ export const projects_data: Project[] = [
     title: "2010 와동제일교회",
     category: "종교시설",
     imageUrl: getImageUrl('3'),
-    description: "면적: 지하1층 ,지상5층 1497평㎡",
+    description: "면적: 지하1층 ,지상5층 1497평",
     slug: "gallery-3"
   },
   {
@@ -406,7 +405,7 @@ export const projects_data: Project[] = [
     title: "2009 대림동 지역주택 조합아파트",
     category: "주상복합/공동주택",
     imageUrl: getImageUrl('33'),
-    description: "면적: 1,050세대㎡",
+    description: "규모: 1,050세대",
     slug: "gallery-33"
   },
   {
@@ -454,7 +453,7 @@ export const projects_data: Project[] = [
     title: "2008 대구주상복합 신축공사",
     category: "주상복합/공동주택",
     imageUrl: getImageUrl('28'),
-    description: "면적: 지하5/지상28층 250 세대 최고높이:92.4m 75,032평 22,697㎡",
+    description: "면적: 지하5/지상28층 250 세대 최고높이:92.4m 22,697평 75,032㎡",
     slug: "gallery-28"
   },
   {
@@ -467,7 +466,7 @@ export const projects_data: Project[] = [
   },
   {
     id: "29",
-    title: "2007\t홍은제6주택 재건축정비사업",
+    title: "2007 홍은제6주택 재건축정비사업",
     category: "주상복합/공동주택",
     imageUrl: getImageUrl('29'),
     description: "면적: 지하3/지상13층(평균10층) 6개동 199세대 31,372㎡",
@@ -478,7 +477,7 @@ export const projects_data: Project[] = [
     title: "2007 목양교회",
     category: "종교시설",
     imageUrl: getImageUrl('18'),
-    description: "면적: 지하1/지상4층 1135평 3,754",
+    description: "면적: 지하1/지상4층 1135평 3,754㎡",
     slug: "gallery-18"
   },
   {
@@ -502,7 +501,7 @@ export const projects_data: Project[] = [
     title: "2006 임페리얼펠리스 리조트호텔 신축",
     category: "일반상업분야/업무시설",
     imageUrl: getImageUrl('46'),
-    description: "면적: 일반호텔163실 리조트397실 풀빌라47실㎡",
+    description: "규모: 일반호텔163실 리조트397실 풀빌라47실",
     slug: "gallery-46"
   },
   {
@@ -563,7 +562,7 @@ export const projects_data: Project[] = [
   },
   {
     id: "36",
-    title: "2005\t개봉본동 재개발아파트",
+    title: "2005 개봉본동 재개발아파트",
     category: "주상복합/공동주택",
     imageUrl: getImageUrl('36'),
     description: "면적: 지하2/지상15층 498세대 23,000평 76,036㎡",
@@ -598,7 +597,7 @@ export const projects_data: Project[] = [
     title: "2003 영산포주택",
     category: "산업시설/기타",
     imageUrl: getImageUrl('68'),
-    description: "면적: 지하1/지상1층 .60평 198㎡",
+    description: "면적: 지하1/지상1층 60평 198㎡",
     slug: "gallery-68"
   },
   {
@@ -630,7 +629,7 @@ export const projects_data: Project[] = [
     title: "2002 필경제",
     category: "산업시설/기타",
     imageUrl: getImageUrl('66'),
-    description: "면적: 지상1층 2009평 690㎡",
+    description: "면적: 지상1층 209평 690㎡",
     slug: "gallery-66"
   },
   {
@@ -718,7 +717,7 @@ export const projects_data: Project[] = [
     title: "1999 강남웨딩문화원 신축",
     category: "일반상업분야/업무시설",
     imageUrl: getImageUrl('57'),
-    description: "면적: 지하2/지상8층 2.500평 8,264㎡",
+    description: "면적: 지하2/지상8층 2,500평 8,264㎡",
     slug: "gallery-57"
   },
   {
@@ -750,7 +749,6 @@ export const projects_data: Project[] = [
     title: "인테리어3",
     category: "인테리어",
     imageUrl: getImageUrl('80'),
-    description: "면적: ",
     slug: "gallery-80"
   },
   {
@@ -758,7 +756,6 @@ export const projects_data: Project[] = [
     title: "인테리어2",
     category: "인테리어",
     imageUrl: getImageUrl('79'),
-    description: "면적: ",
     slug: "gallery-79"
   },
   {
@@ -766,7 +763,6 @@ export const projects_data: Project[] = [
     title: "인테리어1",
     category: "인테리어",
     imageUrl: getImageUrl('78'),
-    description: "면적: ",
     slug: "gallery-78"
   }
 ];

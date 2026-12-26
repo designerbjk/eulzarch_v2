@@ -16,7 +16,7 @@ const serviceStructuredData = {
   '@context': 'https://schema.org',
   '@type': 'Service',
   name: '위반건축물 양성화 상담',
-  description: '관련 보도에 따르면 위반건축물 정비를 위한 한시적 제도가 2026년 12월 17일 시행 예정입니다. 적용 대상과 절차는 건축물 현황 및 관계 법령에 따라 달라질 수 있으므로 개별 확인이 필요합니다.',
+  description: '소규모 주거용 위반건축물을 합법으로 정리할 수 있는 특별조치법이 2026년 12월 17일 시행되었습니다. 신고는 2028년 6월 16일까지이며, 적용 대상과 절차는 건축물 현황에 따라 달라 개별 확인이 필요합니다.',
   url: `${site.url}/#regularization-consultation`,
   provider: { '@type': 'Organization', '@id': site.organizationId, name: site.companyName },
 };

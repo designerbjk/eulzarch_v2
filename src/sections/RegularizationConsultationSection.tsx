@@ -17,13 +17,13 @@ const RegularizationConsultationSection: React.FC = () => (
             위반건축물 양성화 상담을 안내드립니다
           </h2>
           <p className="mt-5 text-base leading-7 text-slate-700">
-            관련 보도에 따르면 위반건축물 정비를 위한 한시적 제도가 <time dateTime="2026-12-17">2026년 12월 17일</time> 시행 예정입니다.
+            소규모 주거용 위반건축물을 합법으로 정리할 수 있는 특별조치법이 <time dateTime="2026-12-17">2026년 12월 17일</time> 시행되었습니다. 신고는 <time dateTime="2028-06-16">2028년 6월 16일</time>까지 할 수 있습니다.
           </p>
           <p className="mt-3 text-base leading-7 text-slate-700">
             적용 대상과 절차는 건축물 현황 및 관계 법령에 따라 달라질 수 있으므로 개별 확인이 필요합니다.
           </p>
-          <Link to="/news" className="mt-5 inline-flex items-center font-semibold text-blue-800 underline underline-offset-4 transition hover:text-blue-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2">
-            양성화 상담 안내 자세히 보기
+          <Link to="/news#self-check" className="mt-5 inline-flex items-center font-semibold text-blue-800 underline underline-offset-4 transition hover:text-blue-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2">
+            우리 집도 신고할 수 있는지 자가진단하기
           </Link>
           <div className="mt-6 rounded-lg border border-slate-200 bg-white/80 p-4 text-sm leading-6 text-slate-700">
             <p>상담은 대상 여부, 양성화 가능 여부 또는 승인을 보장하지 않습니다.</p>
@@ -39,8 +39,8 @@ const RegularizationConsultationSection: React.FC = () => (
             </a>
           </div>
           <p className="mt-6 text-sm text-slate-600">
-            <a href="https://www.ancnews.kr/news/articleView.html?idxno=20691" target="_blank" rel="noopener noreferrer" className="font-medium text-blue-800 underline underline-offset-2 hover:text-blue-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2">
-              관련 기사 보기 · ANC뉴스 (새 창)
+            <a href="https://www.law.go.kr/법령/특정건축물정리에관한특별조치법" target="_blank" rel="noopener noreferrer" className="font-medium text-blue-800 underline underline-offset-2 hover:text-blue-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2">
+              특별조치법 원문 보기 · 국가법령정보센터 (새 창)
             </a>
           </p>
         </div>

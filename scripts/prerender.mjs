@@ -37,7 +37,10 @@ const renderSitemap = (urls) =>
   [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ...urls.map((url) => `  <url><loc>${url.replace(/&/g, '&amp;')}</loc></url>`),
+    ...urls.map(({ loc, lastModified }) => {
+      const lastmod = lastModified ? `<lastmod>${lastModified}</lastmod>` : '';
+      return `  <url><loc>${loc.replace(/&/g, '&amp;')}</loc>${lastmod}</url>`;
+    }),
     '</urlset>',
     '',
   ].join('\n');
@@ -67,6 +70,9 @@ try {
     if (!body.includes('id="header"') || !body.includes('id="footer"')) {
       throw new Error(`Server render of ${route} did not contain the page shell.`);
     }
+    if (body.includes('<div hidden id="S:')) {
+      throw new Error(`Server render of ${route} left page content in a hidden block.`);
+    }
     if (route === '/' && !body.includes('id="main-visual"')) {
       throw new Error('Server render of the homepage did not contain the hero.');
     }
@@ -80,7 +86,7 @@ try {
       fillTemplate(template, { head: serverEntry.renderHeadTags(meta), route, body }),
       'utf8',
     );
-    sitemapUrls.push(meta.canonicalUrl);
+    sitemapUrls.push({ loc: meta.canonicalUrl, lastModified: serverEntry.getLastModified(route) });
   }
 
   // Unknown addresses get an empty app shell (served with HTTP 404) marked noindex.
