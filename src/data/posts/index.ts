@@ -61,8 +61,8 @@ export const posts: PostMeta[] = [
     description:
       '허가 없이 늘리거나 용도를 바꾼 상가를 뒤늦게 허가받는 추인의 뜻과 조건입니다. 지금 기준에 맞는지 보는 법, 진행 순서, 이행강제금과 벌금, 안 될 때의 방법을 정리했습니다.',
     category: '위반건축물',
-    publishedAt: '2027-01-18',
-    updatedAt: '2027-01-18',
+    publishedAt: '2026-12-27',
+    updatedAt: '2026-12-27',
     bars: retroactivePermitBars,
   },
   {
