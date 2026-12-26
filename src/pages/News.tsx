@@ -84,7 +84,7 @@ const News: React.FC = () => (
     <StructuredData data={articleStructuredData} />
     <StructuredData data={faqStructuredData} />
     <article className="container mx-auto max-w-4xl break-keep px-4 [overflow-wrap:anywhere] [text-wrap:pretty]">
-      <p className="text-sm font-bold tracking-wide text-blue-700">NEWS</p>
+      <p className="text-sm font-bold tracking-wide text-blue-700">양성화 안내</p>
       <h1 className="mt-3 text-3xl font-bold leading-tight text-slate-900 sm:text-4xl">
         위반건축물 양성화: 대상, 비용, 신고 방법
       </h1>
