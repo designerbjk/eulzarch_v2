@@ -11,7 +11,7 @@ const pageUrl = `${site.url}/news`;
 const articleStructuredData = {
   '@context': 'https://schema.org',
   '@type': 'Article',
-  headline: '위반건축물 양성화: 대상, 비용, 신고 방법',
+  headline: '불법건축물(위반건축물) 양성화: 대상, 비용, 신고 방법',
   description:
     '2026년 12월 17일 시행된 특정건축물 정리에 관한 특별조치법의 신고 대상, 과태료, 서류와 절차를 정리한 안내입니다.',
   url: pageUrl,
@@ -86,10 +86,10 @@ const News: React.FC = () => (
     <article className="mx-auto max-w-[52rem] px-5 [overflow-wrap:anywhere] [text-wrap:pretty]">
       <p className="text-sm font-semibold text-ink">양성화 안내</p>
       <h1 className="mt-3 text-3xl font-semibold leading-tight text-ink sm:text-4xl">
-        위반건축물 양성화: 대상, 비용, 신고 방법
+        불법건축물(위반건축물) 양성화: 대상, 비용, 신고 방법
       </h1>
       <p className="mt-5 text-lg leading-8 text-ink">
-        허가나 신고 없이 짓거나 고친 소규모 주택을 합법으로 정리할 수 있는 「특정건축물 정리에 관한 특별조치법」이{' '}
+        흔히 불법건축물이라고 부르는 건물을 법에서는 위반건축물이라고 합니다. 허가나 신고 없이 짓거나 고친 소규모 주택을 합법으로 정리할 수 있는 「특정건축물 정리에 관한 특별조치법」이{' '}
         <time dateTime="2026-12-17">2026년 12월 17일</time> 시행되었습니다. 2023년 12월 31일 당시 완공된 주거용 건축물이
         대상이며, 신고는 <time dateTime="2028-06-16">2028년 6월 16일</time>까지 할 수 있습니다.
       </p>
@@ -144,7 +144,10 @@ const News: React.FC = () => (
         <ul className={listClass}>
           <li>체납한 이행강제금이나 과태료가 있어도 1년 안에 모두 내는 조건으로 승인받을 수 있습니다.</li>
           <li>전세사기피해자가 매수한 피해주택은 과태료와 주차장 추가 설치 의무가 면제됩니다.</li>
-          <li>건축사의 현장조사와 도면 작성 비용은 별도이며, 건물 상태에 따라 보강 공사비가 들 수 있습니다.</li>
+          <li>
+            건축사의 현장조사와 도면 작성 비용은 별도이며, 건물 상태에 따라 보강 공사비가 들 수 있습니다. 금액은{' '}
+            <Link to="/blog/legalization-cost" className={linkClass}>양성화 비용</Link>에 정리했습니다.
+          </li>
           <li>근생빌라와 방쪼개기는 주차장을 설치하거나 설치 비용을 내야 합니다.</li>
         </ul>
       </Section>
@@ -196,7 +199,7 @@ const News: React.FC = () => (
 
       <Section id="news-contact-title" title="상담 안내">
         <p className="mt-4 leading-7 text-ink">
-          건축물 현황을 바탕으로 신고 대상인지, 어떤 절차와 서류가 필요한지 상담해 드립니다. 이 안내와 상담은 법률 자문이나
+          상담은 무료입니다. 건축물 현황을 바탕으로 신고 대상인지, 어떤 절차와 서류가 필요한지 상담해 드립니다. 이 안내와 상담은 법률 자문이나
           승인 보장이 아니며, 최종 판단은 관할기관이 합니다.
         </p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">

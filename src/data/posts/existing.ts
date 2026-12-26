@@ -452,5 +452,5 @@ export const penaltyCharge: PostBody = {
     { label: '건축법 시행령 개정안 입법예고 보도(헤럴드경제, 2026년 11월 30일)', href: 'https://biz.heraldcorp.com/article/10953051' },
     { label: '서울특별시 건축 조례 제45조', href: 'https://www.law.go.kr/자치법규/서울특별시건축조례' },
   ],
-  related: ['building-use-change', 'neighborhood-facility-types'],
+  related: ['legalization-cost', 'building-use-change', 'neighborhood-facility-types'],
 };

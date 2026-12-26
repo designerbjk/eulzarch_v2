@@ -1,8 +1,15 @@
-import type { PostMeta } from './types.ts';
+import type { PostBar, PostMeta } from './types.ts';
 
 export type { PostMeta } from './types.ts';
 
 // 제목, 설명, 사진만 둔다. 모든 화면에서 불러오는 파일이라 본문은 bodies.ts에 따로 있다.
+
+/** 1㎡당 시가표준액 60만 원, 허가 없이 20㎡ 증축한 예시. 1회분 600만 원. 목록 카드와 본문에서 함께 쓴다. */
+export const legalizationCostBars: PostBar[] = [
+  { label: '추인, 보통 1회분', value: '600만 원', percent: 20 },
+  { label: '특별법, 이미 2회 냄', value: '1,800만 원', percent: 60 },
+  { label: '특별법, 낸 적 없음', value: '3,000만 원', percent: 100 },
+];
 
 /** 목록에 나오는 순서 */
 export const posts: PostMeta[] = [
@@ -39,6 +46,17 @@ export const posts: PostMeta[] = [
       alt: '지상 4층 규모의 연희동 다가구주택 조감도',
       caption: '연희동 다가구주택(2019) 조감도. 지하 1층, 지상 4층.',
     },
+  },
+  {
+    slug: 'legalization-cost',
+    title: '위반건축물 양성화 비용, 설계비보다 과태료를 먼저 보세요',
+    seoTitle: '불법건축물(위반건축물) 양성화 비용: 설계비와 과태료',
+    description:
+      '공개된 불법건축물 양성화 설계비는 200만~500만 원입니다. 여기에 이행강제금 5회분까지 과태료가 붙을 수 있습니다. 상황별 계산 예시와 견적을 받을 때 물어볼 것을 정리했습니다.',
+    category: '위반건축물',
+    publishedAt: '2026-12-26',
+    updatedAt: '2026-12-26',
+    bars: legalizationCostBars,
   },
   {
     slug: 'rooftop-balcony-legalization',

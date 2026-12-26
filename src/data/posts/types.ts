@@ -3,6 +3,7 @@ export type Block =
   | { type: 'p'; text: string }
   | { type: 'list'; items: string[]; ordered?: boolean }
   | { type: 'table'; caption: string; headers: string[]; rows: string[][] }
+  | { type: 'bars'; bars: PostBar[] }
   | { type: 'tool'; tool: 'setback' | 'floorArea' | 'useChange' | 'penaltyRates' };
 
 export interface PostSection {

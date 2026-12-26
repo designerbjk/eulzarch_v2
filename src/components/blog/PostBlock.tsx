@@ -2,6 +2,7 @@ import React from 'react';
 import type { Block } from '../../data/posts/types';
 import FloorAreaCalculator from './FloorAreaCalculator';
 import PenaltyRates from './PenaltyRates';
+import PostBars from './PostBars';
 import RichText from './RichText';
 import SetbackDiagram from './SetbackDiagram';
 import { toolClass } from '../styles';
@@ -59,6 +60,8 @@ const PostBlock: React.FC<{ block: Block }> = ({ block }) => {
     }
     case 'table':
       return <PostTable {...block} />;
+    case 'bars':
+      return <div className={toolClass}><PostBars bars={block.bars} /></div>;
     case 'tool':
       return <PostTool {...block} />;
   }

@@ -152,8 +152,8 @@ const BlogPost: React.FC = () => {
 
         <Section id="contact" title="상담 안내">
           <p className="mt-4 leading-8 text-ink">
-            건물 주소나 땅의 지번을 알려 주시면 건축물대장과 토지이용계획을 확인하고 상담해 드립니다. 이 글은 일반적인
-            안내이며 법률 자문이 아닙니다. 조례와 허가 조건은 지역마다 다르고, 최종 판단은 관할기관이 합니다.
+            상담은 무료입니다. 건물 주소나 땅의 지번을 알려 주시면 건축물대장과 토지이용계획을 확인하고 상담해 드립니다. 이
+            글은 일반적인 안내이며 법률 자문이 아닙니다. 조례와 허가 조건은 지역마다 다르고, 최종 판단은 관할기관이 합니다.
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <a href={site.phoneHref} className={primaryButtonClass}>

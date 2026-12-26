@@ -1,13 +1,14 @@
 import { buildingUseChange, majorRepair, neighborhoodFacility, penaltyCharge } from './existing';
 import { farmShelter, hostelConversion, multiHousehold, warehousePermit } from './newBuild';
 import { floorAreaRatio, sunlightSetback } from './scale';
-import { penaltyOrLegalization, rooftopBalcony, shopVillaParking } from './legalizationQuestions';
+import { legalizationCost, penaltyOrLegalization, rooftopBalcony, shopVillaParking } from './legalizationQuestions';
 import type { PostBody } from './types';
 
 /** 글 주소(slug)별 본문. 글 화면에서만 불러온다. */
 export const postBodies: Record<string, PostBody> = {
   'sunlight-setback-2026': sunlightSetback,
   'multi-household-housing-types': multiHousehold,
+  'legalization-cost': legalizationCost,
   'rooftop-balcony-legalization': rooftopBalcony,
   'shop-villa-legalization-parking': shopVillaParking,
   'penalty-or-legalization': penaltyOrLegalization,
