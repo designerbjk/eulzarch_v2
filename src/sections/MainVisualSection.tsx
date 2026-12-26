@@ -15,8 +15,8 @@ const works = [
 /** The first photo decides how fast the page appears, so it has its own sizes (preloaded in index.html). */
 works[0].image = {
   ...works[0].image,
-  src: '/hero/gallery-86-1230.webp',
-  srcSet: '/hero/gallery-86-480.webp 480w, /hero/gallery-86-800.webp 800w, /hero/gallery-86-1230.webp 1230w',
+  src: '/hero/gallery-86-1154.webp',
+  srcSet: '/hero/gallery-86-480.webp 480w, /hero/gallery-86-800.webp 800w, /hero/gallery-86-1154.webp 1154w',
 };
 
 const MainVisualSection: React.FC = () => {
