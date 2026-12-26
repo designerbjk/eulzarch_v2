@@ -66,7 +66,7 @@ const Header: React.FC = () => {
               </ul>
             </li>
             <li><Link to="/contact" className="hover:text-blue-600">CONTACT</Link></li>
-            <li><a href={site.blogUrl} target="_blank" rel="noopener noreferrer" className="hover:text-blue-600">BLOG</a></li>
+            <li><Link to="/blog" className="hover:text-blue-600">BLOG</Link></li>
           </ul>
         </nav>
         <div className="m_wrapper_btn md:hidden">
@@ -108,7 +108,7 @@ const Header: React.FC = () => {
             </li>
 
             <li><Link to="/contact" className="block py-2 hover:text-blue-600" onClick={toggleMobileMenu}>CONTACT</Link></li>
-            <li><a href={site.blogUrl} target="_blank" rel="noopener noreferrer" className="block py-2 hover:text-blue-600" onClick={toggleMobileMenu}>BLOG</a></li>
+            <li><Link to="/blog" className="block py-2 hover:text-blue-600" onClick={toggleMobileMenu}>BLOG</Link></li>
           </ul>
         </nav>
       </div>

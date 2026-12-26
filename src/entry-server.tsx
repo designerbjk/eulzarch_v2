@@ -3,12 +3,16 @@ import { prerender } from 'react-dom/static';
 import { StaticRouter } from 'react-router';
 import App from './App';
 import { legalization } from './data/legalization';
+import { postPath, posts } from './data/posts';
 
 export { getPrerenderRoutes, getRouteMeta, notFoundMeta, renderHeadTags } from './seo/routeMeta';
 
 /** Sitemap dates, only for pages whose edit date is actually recorded. */
-export const getLastModified = (route: string): string | undefined =>
-  route === '/news' ? legalization.updatedAt : undefined;
+export const getLastModified = (route: string): string | undefined => {
+  if (route === '/news') return legalization.updatedAt;
+  if (route === '/blog') return posts.map((post) => post.updatedAt).sort().at(-1);
+  return posts.find((post) => postPath(post) === route)?.updatedAt;
+};
 
 /**
  * Renders one route to static HTML. Unlike renderToString, prerender waits for

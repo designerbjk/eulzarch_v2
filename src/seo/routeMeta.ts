@@ -1,4 +1,5 @@
 import { site } from '../config/site';
+import { postPath, posts, type PostMeta } from '../data/posts';
 import { projects_data, type Project } from '../data/Projects_Data';
 
 export interface RouteMeta {
@@ -7,6 +8,8 @@ export interface RouteMeta {
   /** Absolute canonical URL. Missing for pages that should not be indexed. */
   canonicalUrl?: string;
   noindex?: boolean;
+  /** 1200×630 공유 이미지. 없으면 회사 공통 이미지를 쓴다. */
+  shareImage?: { path: string; alt: string };
 }
 
 type HeadTag =
@@ -38,6 +41,11 @@ const staticPages: Record<string, Omit<RouteMeta, 'canonicalUrl'>> = {
     title: `위반건축물 양성화 대상·비용·신고 방법${titleSuffix}`,
     description:
       '2026년 12월 17일 시행된 특별조치법으로 위반건축물을 양성화할 수 있는 대상과 면적 기준, 과태료, 서류를 정리했습니다. 자가진단으로 신고 대상인지 확인해 보십시오.',
+  },
+  '/blog': {
+    title: `건축 허가·용도변경·규모검토 안내${titleSuffix}`,
+    description:
+      '일조권 사선제한, 건폐율·용적률, 용도변경, 대수선, 이행강제금, 물류창고와 호스텔 허가 기준을 최신 법령에 맞춰 정리한 을지엔지니어링 종합건축사사무소의 안내입니다.',
   },
   '/contact': {
     title: `오시는 길·문의${titleSuffix}`,
@@ -78,6 +86,12 @@ const projectDescription = (project: Project) => {
     .join(' ');
 };
 
+const postMeta = (post: PostMeta): Omit<RouteMeta, 'canonicalUrl'> => ({
+  title: `${post.seoTitle}${titleSuffix}`,
+  description: post.description,
+  shareImage: post.image && { path: `/post_img/og/${post.slug}.jpg`, alt: post.image.alt },
+});
+
 const normalizePath = (pathname: string) => {
   const trimmed = pathname.replace(/\/+$/, '');
   return trimmed === '' ? '/' : trimmed;
@@ -86,6 +100,7 @@ const normalizePath = (pathname: string) => {
 /** Every indexable page, in sitemap order. */
 export const getPrerenderRoutes = (): string[] => [
   ...Object.keys(staticPages),
+  ...posts.map(postPath),
   ...projects_data.map(projectPath),
 ];
 
@@ -95,6 +110,9 @@ export const getRouteMeta = (pathname: string): RouteMeta => {
 
   const staticPage = staticPages[path];
   if (staticPage) return { ...staticPage, canonicalUrl };
+
+  const post = posts.find((item) => postPath(item) === path);
+  if (post) return { ...postMeta(post), canonicalUrl };
 
   const project = projects_data.find((item) => projectPath(item) === path);
   if (project) {
@@ -109,6 +127,7 @@ export const getRouteMeta = (pathname: string): RouteMeta => {
 };
 
 const getHeadTags = (meta: RouteMeta): HeadTag[] => {
+  const shareImageUrl = meta.shareImage ? `${site.url}${meta.shareImage.path}` : ogImageUrl;
   const tags: HeadTag[] = [
     { kind: 'meta', attr: 'name', key: 'description', content: meta.description },
     { kind: 'meta', attr: 'name', key: 'robots', content: meta.noindex ? 'noindex,follow' : 'index,follow' },
@@ -131,14 +150,14 @@ const getHeadTags = (meta: RouteMeta): HeadTag[] => {
   }
 
   tags.push(
-    { kind: 'meta', attr: 'property', key: 'og:image', content: ogImageUrl },
+    { kind: 'meta', attr: 'property', key: 'og:image', content: shareImageUrl },
     { kind: 'meta', attr: 'property', key: 'og:image:width', content: OG_IMAGE_WIDTH },
     { kind: 'meta', attr: 'property', key: 'og:image:height', content: OG_IMAGE_HEIGHT },
-    { kind: 'meta', attr: 'property', key: 'og:image:alt', content: site.companyName },
+    { kind: 'meta', attr: 'property', key: 'og:image:alt', content: meta.shareImage?.alt ?? site.companyName },
     { kind: 'meta', attr: 'name', key: 'twitter:card', content: 'summary_large_image' },
     { kind: 'meta', attr: 'name', key: 'twitter:title', content: meta.title },
     { kind: 'meta', attr: 'name', key: 'twitter:description', content: meta.description },
-    { kind: 'meta', attr: 'name', key: 'twitter:image', content: ogImageUrl },
+    { kind: 'meta', attr: 'name', key: 'twitter:image', content: shareImageUrl },
   );
 
   return tags;

@@ -11,6 +11,7 @@
 		"build:ssr": "vite build --ssr src/entry-server.tsx --outDir .prerender-dist",
 		"build:prerender": "node scripts/prerender.mjs",
 		"optimize:project-images": "node scripts/optimize-project-images.mjs",
+		"post-images": "node scripts/make-post-share-images.mjs",
 		"lint": "eslint .",
 		"preview": "vite preview --host 127.0.0.1 --port 4173",
 		"preview:pages": "pnpm run build && wrangler pages dev",

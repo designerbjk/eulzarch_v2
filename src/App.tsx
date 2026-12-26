@@ -7,6 +7,8 @@ const Company = lazy(() => import('./pages/Company'));
 const Business = lazy(() => import('./pages/Business'));
 const Contact = lazy(() => import('./pages/Contact'));
 const News = lazy(() => import('./pages/News'));
+const Blog = lazy(() => import('./pages/Blog'));
+const BlogPost = lazy(() => import('./pages/BlogPost'));
 const ProjectGallery = lazy(() =>
   import('./components/ProjectGallery').then((module) => ({
     default: module.ProjectGallery,
@@ -79,6 +81,8 @@ function App() {
         <Route path="company" element={<LazyRoute><Company /></LazyRoute>} />
         <Route path="business" element={<LazyRoute><Business /></LazyRoute>} />
         <Route path="news" element={<LazyRoute><News /></LazyRoute>} />
+        <Route path="blog" element={<LazyRoute><Blog /></LazyRoute>} />
+        <Route path="blog/:postSlug" element={<LazyRoute><BlogPost /></LazyRoute>} />
         <Route path="project">
           <Route path="gallery" element={<LazyRoute><ProjectGallery /></LazyRoute>} />
           <Route path="gallery/:projectSlug" element={<LazyRoute><ProjectDetails /></LazyRoute>} />
