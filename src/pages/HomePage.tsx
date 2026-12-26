@@ -8,7 +8,7 @@ const RegularizationConsultationSection = React.lazy(
   () => import('../sections/RegularizationConsultationSection'),
 );
 const ProjectSection = React.lazy(() => import('../sections/ProjectSection'));
-const WhatBannerSection = React.lazy(() => import('../sections/WhatBannerSection'));
+const TimelineSection = React.lazy(() => import('../sections/TimelineSection'));
 const AboutSection = React.lazy(() => import('../sections/AboutSection'));
 const ContactSection = React.lazy(() => import('../sections/ContactSection'));
 
@@ -28,31 +28,31 @@ const HomePage: React.FC = () => {
       <MainVisualSection />
       <DeferredSection
         anchorId="regularization-consultation"
-        placeholderClassName="min-h-[1000px] sm:min-h-[800px] lg:min-h-[600px]"
+        placeholderClassName="min-h-[700px] bg-ink lg:min-h-[450px]"
       >
         <RegularizationConsultationSection />
       </DeferredSection>
       <DeferredSection
         anchorId="project"
-        placeholderClassName="min-h-[1800px] sm:min-h-[950px] lg:min-h-[600px]"
+        placeholderClassName="min-h-[2000px] sm:min-h-[1400px]"
       >
         <ProjectSection />
       </DeferredSection>
       <DeferredSection
-        anchorId="what-banner"
-        placeholderClassName="min-h-[450px] md:min-h-[350px]"
+        anchorId="timeline"
+        placeholderClassName="min-h-[1100px] md:min-h-[900px]"
       >
-        <WhatBannerSection />
+        <TimelineSection />
       </DeferredSection>
       <DeferredSection
         anchorId="about"
-        placeholderClassName="min-h-[1200px] md:min-h-[950px]"
+        placeholderClassName="min-h-[900px] bg-mist md:min-h-[650px]"
       >
         <AboutSection />
       </DeferredSection>
       <DeferredSection
         anchorId="contact"
-        placeholderClassName="min-h-[1100px] md:min-h-[850px]"
+        placeholderClassName="min-h-[1000px] md:min-h-[750px]"
       >
         <ContactSection />
       </DeferredSection>

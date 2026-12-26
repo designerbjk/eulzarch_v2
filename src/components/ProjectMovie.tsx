@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Play } from 'lucide-react';
 
 interface Video {
   title: string;
@@ -37,37 +38,34 @@ const ProjectMovie = () => {
   };
 
   return (
-    <div className="bg-white">
-      <div className="max-w-7xl mx-auto px-4 py-6 flex flex-col md:flex-row gap-4">
-        <div className="md:w-3/4">
-          <div className="h-[700px] bg-white rounded-lg overflow-hidden shadow-sm">
-            <iframe
-              src={getYouTubeEmbedUrl(currentVideo.url)}
-              title={currentVideo.title}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-              className="w-full h-full"
-            />
-          </div>
-        </div>
-        <div className="md:w-1/4">
-          <h1 className="text-xl font-semibold mb-3 text-gray-800">홍보영상</h1>
-          <div className="space-y-2 bg-gray-50 p-3 rounded-lg">
-            {videos.map((video) => (
-              <button
-                key={video.url}
-                onClick={() => setCurrentVideo(video)}
-                className={`w-full text-left p-4 rounded-lg transition-colors shadow-sm ${
-                  currentVideo.url === video.url
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-white hover:bg-gray-100'
-                }`}
-              >
-                {video.title}
-              </button>
-            ))}
-          </div>
-        </div>
+    <div className="shell pb-24 pt-10 md:pt-16">
+      <h1 className="page-title">홍보영상</h1>
+      <div className="mt-10 grid gap-8 lg:grid-cols-12 lg:gap-10">
+        <iframe
+          src={getYouTubeEmbedUrl(currentVideo.url)}
+          title={currentVideo.title}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowFullScreen
+          className="aspect-video w-full bg-ink lg:col-span-8"
+        />
+        <ul className="border-t border-line lg:col-span-4">
+          {videos.map((video) => {
+            const isCurrent = currentVideo.url === video.url;
+            return (
+              <li key={video.url} className="border-b border-line">
+                <button
+                  type="button"
+                  aria-pressed={isCurrent}
+                  onClick={() => setCurrentVideo(video)}
+                  className={`flex w-full items-center gap-3 py-4 text-left text-lg leading-7 hover:text-ink ${isCurrent ? 'font-semibold text-ink' : 'text-graphite'}`}
+                >
+                  <Play aria-hidden="true" size={16} className={`shrink-0 ${isCurrent ? 'fill-ink' : ''}`} />
+                  {video.title}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </div>
   );

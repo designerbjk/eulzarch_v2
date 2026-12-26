@@ -1,165 +1,114 @@
-import { useState } from 'react';
-import ReactPaginateModule from 'react-paginate';
-import { Link } from 'react-router'; // Changed to react-router-dom
-import type { Project, ProjectCategory } from '../data/Projects_Data';
-import { projects_data } from '../data/Projects_Data';
+import { useState, useSyncExternalStore } from 'react';
+import { Link, useSearchParams } from 'react-router';
+import { LayoutGrid, List } from 'lucide-react';
+import { categoryToSlug } from '../data/Projects_Data';
+import { projectCategories, projectDisplays, thumbnailSrcSet } from '../data/projectDisplay';
 
-// react-paginate ships CommonJS with `exports.default`. Since Vite 8, a default import
-// from a "type": "module" package gets the whole `module.exports` object, so unwrap it.
-const ReactPaginate =
-  (ReactPaginateModule as unknown as { default?: typeof ReactPaginateModule }).default ??
-  ReactPaginateModule;
-
-
-const ITEMS_PER_PAGE = 16;
-
-const projectCategories: ProjectCategory[] = [
-  '산업시설/기타',
-  '주상복합/공동주택',
-  '일반상업분야/업무시설',
-  '종교시설',
-  '인테리어',
+const filters = [
+  { label: '전체', slug: 'all', count: projectDisplays.length },
+  ...projectCategories.map((category) => ({
+    label: category,
+    slug: categoryToSlug[category],
+    count: projectDisplays.filter(({ project }) => project.category === category).length,
+  })),
 ];
-const categories: ProjectCategory[] = ['전체', ...projectCategories];
 
-interface ProjectGalleryProps {
-  projects?: Project[];
-}
+const noSubscription = () => () => {};
 
-export const ProjectGallery = ({ projects = projects_data }: ProjectGalleryProps) => {
-  const [currentCategory, setCurrentCategory] = useState<ProjectCategory>('전체');
-  const [currentPage, setCurrentPage] = useState(0);
+export const ProjectGallery = () => {
+  const [searchParams] = useSearchParams();
+  const [view, setView] = useState<'photos' | 'list'>('photos');
+  // The prerendered HTML always lists every project, so ?type= applies only after hydration.
+  const isHydrated = useSyncExternalStore(noSubscription, () => true, () => false);
 
-  // Filter projects based on selected category
-  const filteredProjects = projects.filter(project =>
-    currentCategory === '전체' ? true : project.category === currentCategory
+  const requestedType = isHydrated ? searchParams.get('type') : null;
+  const currentFilter = filters.find(({ slug }) => slug === requestedType) ?? filters[0];
+  const works = projectDisplays.filter(
+    ({ project }) => currentFilter.slug === 'all' || project.category === currentFilter.label,
   );
 
-  // Calculate pagination
-  const pageCount = Math.ceil(filteredProjects.length / ITEMS_PER_PAGE);
-  const offset = currentPage * ITEMS_PER_PAGE;
-  const currentProjects = filteredProjects.slice(offset, offset + ITEMS_PER_PAGE);
-
-  // Handle page change
-  const handlePageChange = ({ selected }: { selected: number }) => {
-    setCurrentPage(selected);
-  };
-
   return (
-    <div className="container mx-auto px-4 py-8"> {/* Added padding */}
-      <div className="text-center mb-8">
-        <h1 className="text-3xl font-bold mb-2">건축설계사례</h1>
-        <p className="text-lg text-gray-700">(주)을지와 500개 이상의 업체가 함께 했습니다.</p>
-      </div>
-      {/* Category Filter Buttons */}
-      <div className="flex flex-wrap justify-center gap-4 mb-8"> {/* Centered buttons */}
-        {categories.map((category) => (
-          <button
-            key={category}
-            onClick={() => {
-              setCurrentCategory(category);
-              setCurrentPage(0); // Reset to first page when changing category
-            }}
-            className={`px-4 py-2 rounded-lg transition-colors text-sm md:text-base ${ /* Adjusted button size */
-              currentCategory === category
-                ? 'bg-blue-600 text-white shadow-md' // Added shadow for active
-                : 'bg-gray-200 hover:bg-gray-300 text-gray-700'
-            }`}
-          >
-            {category}
-          </button>
-        ))}
-      </div>
+    <div className="shell pb-24 pt-10 md:pt-16">
+      <h1 className="page-title">설계사례</h1>
+      <p className="mt-4 leading-7 text-graphite">(주)을지와 500개 이상의 업체가 함께 했습니다.</p>
 
-      {/* Projects Grid */}
-      {/* Use Link component to wrap each project item */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-8"> {/* Adjusted grid columns */}
-        {currentProjects.map((project, index) => (
-          <Link
-            key={project.id}
-            to={`/project/gallery/${project.slug}`} // Link to the detail page using the slug
-            className="block bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow" // Added hover effect
-          >
-            {/* The content inside the Link remains the same */}
-            {project.imageUrl && (
-              <div className="aspect-square overflow-hidden bg-gray-100">
-                <img
-                  src={project.imageUrl}
-                  srcSet={[
-                    `/project_img/optimized/${project.id}-320.webp 320w`,
-                    `/project_img/optimized/${project.id}-640.webp 640w`,
-                    `/project_img/optimized/${project.id}-790.webp 790w`,
-                  ].join(', ')}
-                  sizes="(min-width: 1280px) 280px, (min-width: 1024px) 30vw, (min-width: 640px) 45vw, calc(100vw - 2rem)"
-                  alt={project.title}
-                  width="790"
-                  height="790"
-                  loading={index === 0 ? 'eager' : 'lazy'}
-                  fetchPriority={index === 0 ? 'high' : 'auto'}
-                  decoding="async"
-                  className="h-full w-full object-cover"
-                />
-              </div>
-            )}
-            <div className="p-4">
-              <h3 className="text-lg font-semibold mb-2 text-gray-800">{project.title}</h3> 
-              {project.description && (
-                <p className="text-gray-600 text-sm">{project.description}</p>
-              )}
-            </div>
-          </Link>
-        ))}
-      </div>
-
-      {/* Pagination */}
-      {pageCount > 1 && (
-        <ReactPaginate
-          previousLabel="Previous"
-          nextLabel="Next"
-          pageCount={pageCount}
-          onPageChange={handlePageChange}
-          containerClassName="flex justify-center gap-2 items-center my-8"
-          pageClassName="rounded text-gray-700 text-lg min-w-[40px] text-center overflow-hidden" // Container for page buttons
-          pageLinkClassName="block px-4 py-2 w-full h-full hover:bg-gray-200" // This makes the entire area clickable
-          previousClassName="rounded text-gray-700 text-lg overflow-hidden" // Container for previous button
-          previousLinkClassName="block px-4 py-2 hover:bg-gray-200" // This makes the entire area clickable
-          nextClassName="rounded text-gray-700 text-lg overflow-hidden" // Container for next button
-          nextLinkClassName="block px-4 py-2 hover:bg-gray-200" // This makes the entire area clickable
-          activeClassName="bg-blue-600 text-white font-semibold" // Style for active page
-          activeLinkClassName="hover:bg-blue-600" // Prevent hover color change on active button
-          disabledClassName="text-gray-400 cursor-not-allowed"
-          breakClassName="px-3 py-1" // Style for break label (...)
-        />
-      )}
-
-      {/* The grid only links to the current page of projects, so list them all here:
-          search engines do not press the page buttons. */}
-      <details className="mt-10 rounded-lg border border-gray-200 bg-white">
-        <summary className="cursor-pointer rounded-lg px-5 py-4 font-semibold text-gray-800 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700">
-          전체 사례 {projects.length}건 목록으로 보기
-        </summary>
-        <div className="space-y-8 border-t border-gray-200 px-5 py-6">
-          {projectCategories.map((category) => (
-            <section key={category}>
-              <h2 className="mb-2 text-lg font-bold text-gray-900">{category}</h2>
-              <ul className="gap-x-8 sm:columns-2 lg:columns-3">
-                {projects
-                  .filter((project) => project.category === category)
-                  .map((project) => (
-                    <li key={project.id} className="break-inside-avoid">
-                      <Link
-                        to={`/project/gallery/${project.slug}`}
-                        className="block break-keep py-2 text-sm leading-6 text-gray-700 hover:text-blue-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
-                      >
-                        {project.title}
-                      </Link>
-                    </li>
-                  ))}
-              </ul>
-            </section>
+      <div className="mt-10 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-b border-line pb-4">
+        <nav aria-label="용도별 보기">
+          <ul className="flex flex-wrap gap-x-6 gap-y-1">
+            {filters.map(({ label, slug, count }) => {
+              const isCurrent = slug === currentFilter.slug;
+              return (
+                <li key={slug}>
+                  <Link
+                    to={slug === 'all' ? '/project/gallery' : `/project/gallery?type=${slug}`}
+                    replace
+                    preventScrollReset
+                    aria-current={isCurrent ? 'true' : undefined}
+                    className={`inline-flex min-h-11 items-center gap-1.5 hover:text-ink ${isCurrent ? 'font-semibold text-ink' : 'text-graphite'}`}
+                  >
+                    <span className={isCurrent ? 'underline decoration-2 underline-offset-8' : ''}>{label}</span>
+                    <span className="text-sm font-normal tabular-nums">{count}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+        <div role="group" aria-label="보기 방식" className="flex">
+          {([['photos', '사진', LayoutGrid], ['list', '목록', List]] as const).map(([id, label, Icon]) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={view === id}
+              onClick={() => setView(id)}
+              className={`inline-flex min-h-11 items-center gap-2 px-3 text-[15px] ${view === id ? 'font-semibold text-ink' : 'text-graphite hover:text-ink'}`}
+            >
+              <Icon aria-hidden="true" size={18} strokeWidth={view === id ? 2.25 : 1.75} />
+              {label}
+            </button>
           ))}
         </div>
-      </details>
+      </div>
+
+      {view === 'photos' ? (
+        <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-9 md:grid-cols-3 md:gap-x-5 md:gap-y-12 xl:grid-cols-4">
+          {works.map(({ project, year, name, size, path }, index) => (
+            <li key={project.id}>
+              <Link to={path} className="group block">
+                <img
+                  src={project.imageUrl}
+                  srcSet={thumbnailSrcSet(project.id)}
+                  sizes="(min-width: 1280px) 370px, (min-width: 768px) 32vw, 48vw"
+                  alt=""
+                  width={790}
+                  height={790}
+                  loading={index < 4 ? 'eager' : 'lazy'}
+                  fetchPriority={index === 0 ? 'high' : 'auto'}
+                  decoding="async"
+                  className="aspect-square w-full bg-mist object-cover"
+                />
+                <h2 className="mt-3 font-semibold leading-6 group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4 md:text-lg md:leading-7">{name}</h2>
+                <p className="mt-1 text-sm leading-6 text-graphite">
+                  {[year, size].filter(Boolean).join(' · ')}
+                </p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <ul className="mt-2">
+          {works.map(({ project, year, name, size, path }) => (
+            <li key={project.id} className="border-b border-line">
+              <Link to={path} className="group grid grid-cols-[3.5rem_1fr] gap-x-4 py-3 leading-7 hover:bg-mist md:grid-cols-[5rem_1fr_13rem_22rem] md:gap-x-6">
+                <span className="tabular-nums text-graphite">{year}</span>
+                <span className="font-semibold">{name}</span>
+                <span className="col-start-2 text-sm leading-7 text-graphite md:col-start-auto">{project.category}</span>
+                <span className="col-start-2 text-sm leading-7 text-graphite md:col-start-auto">{size}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 };

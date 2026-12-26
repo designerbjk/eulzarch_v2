@@ -3,7 +3,7 @@ import ContactSection from '../sections/ContactSection';
 
 const Contact: React.FC = () => {
   return (
-    <div className="min-h-screen">
+    <div>
       <ContactSection titleAs="h1" />
     </div>
   );

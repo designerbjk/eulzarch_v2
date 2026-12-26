@@ -13,12 +13,12 @@ const PenaltyRates: React.FC<{ className?: string }> = ({ className = '' }) => (
   <dl className={`space-y-3 ${className}`}>
     {rates.map(([name, percent]) => (
       <div key={name} className="grid grid-cols-[6rem_1fr_3rem] items-center gap-3 text-sm">
-        <dt className="font-semibold text-slate-800">{name}</dt>
+        <dt className="font-semibold text-ink">{name}</dt>
         <dd className="contents">
-          <span aria-hidden="true" className="h-5 rounded-sm bg-slate-200">
-            <span className="block h-full rounded-sm bg-blue-800" style={{ width: `${percent}%` }} />
+          <span aria-hidden="true" className="h-5 bg-line">
+            <span className="block h-full bg-ink" style={{ width: `${percent}%` }} />
           </span>
-          <span className="text-right font-bold text-slate-900">{percent}%</span>
+          <span className="text-right font-semibold text-ink">{percent}%</span>
         </dd>
       </div>
     ))}

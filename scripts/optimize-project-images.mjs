@@ -53,10 +53,13 @@ await Promise.all([
 
 for (const projectId of projectIds) {
   const sourcePath = join(gallerySourceDir, `${projectId}.jpg`);
-  await writeWebpVariants(sourcePath, join(galleryOutputDir, projectId), [320, 640, 790], {
+  await writeWebpVariants(sourcePath, join(galleryOutputDir, projectId), [96, 320, 640, 790], {
     quality: 74,
   });
 }
+
+// Bundled with the app, so project pages know their photos without another request.
+const imageIndex = {};
 
 for (const projectId of projectIds) {
   const sourceDirectory = join(detailSourceDir, projectId);
@@ -77,6 +80,10 @@ for (const projectId of projectIds) {
       [640, 1280],
       { quality: 78 },
     );
+    imageIndex[projectId] = [
+      ...(imageIndex[projectId] ?? []),
+      [dimensions.width, dimensions.height, outputName, dimensions.widths],
+    ];
     images.push({
       altIndex: images.length + 1,
       width: dimensions.width,
@@ -94,3 +101,19 @@ for (const projectId of projectIds) {
     'utf8',
   );
 }
+
+await writeFile(
+  join(rootDir, 'src', 'data', 'projectImages.json'),
+  `{\n${Object.entries(imageIndex)
+    .map(([projectId, images]) => `  "${projectId}": ${JSON.stringify(images)}`)
+    .join(',\n')}\n}\n`,
+  'utf8',
+);
+
+// First photo of the homepage (src/sections/MainVisualSection.tsx, preloaded in index.html).
+await writeWebpVariants(
+  join(detailSourceDir, '86', 'image_2.jpg'),
+  join(rootDir, 'public', 'hero', 'gallery-86'),
+  [480, 800, 1230],
+  { quality: 72 },
+);

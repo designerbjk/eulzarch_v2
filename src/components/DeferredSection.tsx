@@ -25,11 +25,11 @@ class SectionLoadErrorBoundary extends React.Component<
     if (this.state.hasError) {
       return (
         <div id={this.props.anchorId} className={this.props.className} role="alert">
-          <div className="container mx-auto px-4 py-12 text-center">
+          <div className="shell py-12 text-center">
             <p>이 섹션을 불러오지 못했습니다.</p>
             <button
               type="button"
-              className="mt-4 rounded-md bg-blue-800 px-4 py-2 font-semibold text-white"
+              className="mt-4 bg-ink px-4 py-2 font-semibold text-white"
               onClick={() => window.location.reload()}
             >
               다시 시도

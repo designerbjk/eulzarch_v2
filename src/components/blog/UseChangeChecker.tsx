@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { fieldClass, toolClass } from './styles';
+import { fieldClass, toolClass } from '../styles';
 
 interface BuildingUse {
   id: string;
@@ -63,7 +63,7 @@ const getProcedure = (from: BuildingUse, to: BuildingUse): { title: string; reas
 };
 
 const UseSelect: React.FC<{ label: string; value: string; onChange: (id: string) => void }> = ({ label, value, onChange }) => (
-  <label className="block text-sm font-semibold text-slate-800">
+  <label className="block text-sm font-semibold text-ink">
     {label}
     <select value={value} onChange={(event) => onChange(event.target.value)} className={fieldClass}>
       {uses.map((use) => (
@@ -84,9 +84,9 @@ const UseChangeChecker: React.FC = () => {
         <UseSelect label="지금 용도" value={fromId} onChange={setFromId} />
         <UseSelect label="바꿀 용도" value={toId} onChange={setToId} />
       </div>
-      <div aria-live="polite" className="mt-5 rounded-md bg-slate-100 p-4">
-        <p className="text-xl font-bold text-slate-900">{title}</p>
-        <p className="mt-1 leading-7 text-slate-700">{reason}</p>
+      <div aria-live="polite" className="mt-5 bg-mist p-4">
+        <p className="text-xl font-semibold text-ink">{title}</p>
+        <p className="mt-1 leading-7 text-ink">{reason}</p>
       </div>
     </div>
   );

@@ -31,3 +31,5 @@ if (shouldHydrate) {
   root.replaceChildren()
   createRoot(root).render(app)
 }
+
+void import('./fonts')

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router';
-import { linkClass } from './styles';
+import { linkClass } from '../styles';
 
 const LINK_PATTERN = /\[([^\]]+)\]\(([^)]+)\)/g;
 const UNIT_PATTERN = /([\d,.]+(?:㎡|%)[가-힣]*)/;

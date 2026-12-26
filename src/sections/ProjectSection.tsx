@@ -1,69 +1,56 @@
 import React from 'react';
-import { Link } from 'react-router'; // Changed to react-router-dom
-import ProjectCard from '../components/ProjectCard';
-import { projects_data } from '../data/Projects_Data';
+import { Link } from 'react-router';
+import { linkClass } from '../components/styles';
+import { categoryToSlug } from '../data/Projects_Data';
+import { getProjectPhotos, projectCategories, projectDisplays } from '../data/projectDisplay';
 
-const featuredProjects = [
-  { slug: 'gallery-86', imageSrc: '/images/1.jpg', type: '신축' },
-  { slug: 'gallery-22', imageSrc: '/images/2.jpg', type: '신축' },
-  { slug: 'gallery-85', imageSrc: '/images/3.png', type: '근린생활시설, 도시형생활주택(단지형연립주택)' },
-  { slug: 'gallery-3', imageSrc: '/images/4.jpg', type: '대한예수교 장로회' },
-].flatMap(({ slug, ...card }) => {
-  const project = projects_data.find((item) => item.slug === slug);
-  return project ? [{ ...card, project }] : [];
-});
-
-const ProjectSection: React.FC = () => {
-  // Function to handle click on the More button
-  const handleMoreClick = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth'
-    });
-  };
-
-  return (
-    <section id="project" aria-labelledby="project-title" className="pt-6 pb-10 md:pt-4 lg:pt-8 bg-gray-50">
-      <div className="container mx-auto px-4">
-        <div
-          className="sec-tit mb-8 text-center md:text-left"
-          data-aos="fade-right"
-          data-aos-offset="300"
-          data-aos-duration="1000"
-          data-aos-easing="ease-in-sine"
-        >
-          {/* Decorative span, can be styled with Tailwind or CSS */}
-          <span className="block w-10 h-1 bg-blue-600 mb-2 mx-auto md:mx-0"></span>
-          <div className="h3-tit">
-            <h3 id="project-title" className="text-3xl font-bold text-gray-800">PROJECT</h3>
-            <p className="text-gray-600">(주)을지와 500개 이상의 업체가 함께 했습니다.</p>
-          </div>
-        </div>
-        <div className="inner">
-          <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {featuredProjects.map((card) => (
-              <ProjectCard
-                key={card.project.id}
-                {...card}
-                aosData={{ animation: "fade-up" }}
-              />
-            ))}
-          </ul>
-        </div>
-        <div className="more-btn text-center mt-8">
-          <Link
-            to="/project/gallery"
-            className="inline-block px-6 py-3 bg-blue-600 text-white font-semibold rounded-md hover:bg-blue-700 transition-colors"
-            onClick={handleMoreClick}
-          >
-            MORE <span className="visually-hidden"> 프로젝트 더보기</span>
-            {/* Decorative div/span, can be styled or removed */}
-            {/* <div><span></span></div> */}
-          </Link>
-        </div>
-      </div>
-    </section>
-  );
+/** 용도별 대표 사진: [사례 번호, 사진 순서] */
+const covers: Record<(typeof projectCategories)[number], [string, number]> = {
+  '산업시설/기타': ['74', 1],
+  '주상복합/공동주택': ['24', 0],
+  '일반상업분야/업무시설': ['41', 0],
+  종교시설: ['10', 0],
+  인테리어: ['80', 0],
 };
+
+const ProjectSection: React.FC = () => (
+  <section id="project" aria-labelledby="project-title" className="scroll-mt-20 pt-16 md:pt-28">
+    <div className="shell">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3">
+        <h2 id="project-title" className="section-title">용도별 설계사례</h2>
+        <Link to="/project/gallery" className={linkClass}>전체 {projectDisplays.length}건 보기</Link>
+      </div>
+      <ul className="mt-8 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-6">
+        {projectCategories.map((category, index) => {
+          const [projectId, photoIndex] = covers[category];
+          const photo = getProjectPhotos(projectId)[photoIndex];
+          const count = projectDisplays.filter(({ project }) => project.category === category).length;
+
+          return (
+            <li key={category} className={index < 2 ? 'lg:col-span-3' : 'lg:col-span-2'}>
+              <Link to={`/project/gallery?type=${categoryToSlug[category]}`} className="group block">
+                <img
+                  src={photo.src}
+                  srcSet={photo.srcSet}
+                  sizes={index < 2 ? '(min-width: 640px) 48vw, 100vw' : '(min-width: 1024px) 32vw, (min-width: 640px) 48vw, 100vw'}
+                  width={photo.width}
+                  height={photo.height}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className={`w-full bg-mist object-cover ${index < 2 ? 'aspect-[3/2]' : 'aspect-[4/3]'}`}
+                />
+                <span className="mt-4 flex items-baseline justify-between gap-4 text-lg">
+                  <span className="font-semibold group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4">{category}</span>
+                  <span className="shrink-0 tabular-nums text-graphite">{count}건</span>
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </section>
+);
 
 export default ProjectSection;

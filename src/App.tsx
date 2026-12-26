@@ -21,7 +21,7 @@ const RouteFallback: React.FC = () => (
   <div
     role="status"
     aria-live="polite"
-    className="container mx-auto min-h-screen px-4 py-16 text-center text-gray-600"
+    className="shell min-h-screen px-4 py-16 text-center text-graphite"
   >
     페이지를 불러오는 중입니다…
   </div>
@@ -42,13 +42,13 @@ class RouteErrorBoundary extends React.Component<
       return (
         <div
           role="alert"
-          className="container mx-auto min-h-[40vh] px-4 py-16 text-center text-gray-700"
+          className="shell min-h-[40vh] px-4 py-16 text-center text-ink"
         >
           <p className="mb-4">페이지를 불러오지 못했습니다.</p>
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="rounded-md bg-blue-700 px-5 py-3 font-semibold text-white transition hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2"
+            className="bg-ink px-5 py-3 font-semibold text-white transition hover:bg-graphite"
           >
             다시 시도
           </button>
@@ -67,8 +67,8 @@ const LazyRoute: React.FC<React.PropsWithChildren> = ({ children }) => (
 );
 
 const PlaceholderPage: React.FC<{ title: string }> = ({ title }) => (
-  <div className="container mx-auto p-4">
-    <h1 className="text-2xl font-bold">{title}</h1>
+  <div className="shell p-4">
+    <h1 className="text-2xl font-semibold">{title}</h1>
     <p>This is a placeholder page for {title}.</p>
   </div>
 );

@@ -30,9 +30,6 @@ const verdictContent: Record<Verdict, { title: string; summary: string; classNam
   },
 };
 
-const buttonFocus =
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2';
-
 interface QuestionFieldProps {
   number: number;
   question: CheckQuestion;
@@ -44,16 +41,16 @@ const QuestionField: React.FC<QuestionFieldProps> = ({ number, question, value, 
   const helpId = `${SECTION_ID}-${question.id}-help`;
 
   return (
-    <fieldset aria-describedby={helpId} className="border-t border-slate-200 pt-6">
-      <legend className="float-left mb-1 w-full text-lg font-bold leading-7 text-slate-900">
+    <fieldset aria-describedby={helpId} className="border-t border-line pt-6">
+      <legend className="float-left mb-1 w-full text-lg font-semibold leading-7 text-ink">
         {number}. {question.title}
       </legend>
-      <p id={helpId} className="clear-both text-sm leading-6 text-slate-600">{question.help}</p>
+      <p id={helpId} className="clear-both text-sm leading-6 text-graphite">{question.help}</p>
       <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         {question.options.map((option) => (
           <label
             key={option.value}
-            className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md border border-slate-300 bg-white px-4 py-2 leading-6 text-slate-800 transition hover:border-blue-700 has-[:checked]:border-blue-800 has-[:checked]:bg-blue-50 has-[:checked]:font-semibold has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blue-700 has-[:focus-visible]:ring-offset-2"
+            className="flex min-h-11 cursor-pointer items-center gap-3 border border-line bg-white px-4 py-2 leading-6 text-ink transition hover:border-ink has-[:checked]:border-ink has-[:checked]:bg-mist has-[:checked]:font-semibold has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2"
           >
             <input
               type="radio"
@@ -61,7 +58,7 @@ const QuestionField: React.FC<QuestionFieldProps> = ({ number, question, value, 
               value={option.value}
               checked={value === option.value}
               onChange={() => onSelect(option.value)}
-              className="h-4 w-4 shrink-0 accent-blue-800 focus:outline-none"
+              className="h-4 w-4 shrink-0 accent-ink focus:outline-none"
             />
             {option.label}
           </label>
@@ -114,10 +111,10 @@ const LegalizationSelfCheck: React.FC = () => {
       ref={sectionRef}
       id={SECTION_ID}
       aria-labelledby={`${SECTION_ID}-title`}
-      className="mt-10 scroll-mt-24 rounded-2xl bg-white p-6 shadow-sm sm:p-8"
+      className="mt-10 scroll-mt-24 border-t-2 border-ink pt-6 sm:pt-8"
     >
-      <h2 id={`${SECTION_ID}-title`} className="text-2xl font-bold text-slate-900">우리 집도 신고할 수 있을까?</h2>
-      <p className="mt-3 leading-7 text-slate-700">
+      <h2 id={`${SECTION_ID}-title`} className="text-2xl font-semibold text-ink">우리 집도 신고할 수 있을까?</h2>
+      <p className="mt-3 leading-7 text-ink">
         질문에 답하면 신고 대상인지 바로 확인할 수 있습니다. 답변은 저장되거나 전송되지 않습니다.
       </p>
 
@@ -134,17 +131,17 @@ const LegalizationSelfCheck: React.FC = () => {
       </div>
 
       <div
-        className={`mt-8 rounded-xl border p-5 sm:p-6 ${verdict ? verdict.className : 'border-slate-300 bg-slate-50'}`}
+        className={`mt-8 border p-5 sm:p-6 ${verdict ? verdict.className : 'border-line bg-mist'}`}
       >
         <div role="status">
           {verdict ? (
             <>
-              <p className="text-sm font-semibold text-slate-700">자가진단 결과</p>
-              <p className="mt-1 text-2xl font-bold text-slate-900">{verdict.title}</p>
-              <p className="mt-2 leading-7 text-slate-800">{verdict.summary}</p>
+              <p className="text-sm font-semibold text-ink">자가진단 결과</p>
+              <p className="mt-1 text-2xl font-semibold text-ink">{verdict.title}</p>
+              <p className="mt-2 leading-7 text-ink">{verdict.summary}</p>
             </>
           ) : (
-            <p className="leading-7 text-slate-700">
+            <p className="leading-7 text-ink">
               {answeredCount === 0
                 ? '질문에 모두 답하시면 여기에 결과가 나옵니다.'
                 : `${questions.length}개 중 ${answeredCount}개에 답하셨습니다. 모두 답하시면 결과가 나옵니다.`}
@@ -153,11 +150,11 @@ const LegalizationSelfCheck: React.FC = () => {
         </div>
 
         {result && result.findings.length > 0 && (
-          <ul className="mt-4 list-disc space-y-3 pl-5 leading-7 text-slate-800">
+          <ul className="mt-4 list-disc space-y-3 pl-5 leading-7 text-ink">
             {result.findings.map((finding) => (
               <li key={`${finding.text}${finding.basis}`}>
                 {finding.text}
-                <span className="block text-sm text-slate-600">근거: {finding.basis}</span>
+                <span className="block text-sm text-graphite">근거: {finding.basis}</span>
               </li>
             ))}
           </ul>
@@ -165,13 +162,13 @@ const LegalizationSelfCheck: React.FC = () => {
 
         {result && (
           <>
-            <p className="mt-5 text-sm leading-6 text-slate-700">
+            <p className="mt-5 text-sm leading-6 text-ink">
               이 결과는 참고용이며 승인을 보장하지 않습니다. 상담하실 때 건축물대장과 이행강제금 고지서가 있으면 더 정확히 안내해 드릴 수 있습니다.
             </p>
             <div className="mt-4 flex flex-col gap-3 sm:flex-row">
               <a
                 href={site.phoneHref}
-                className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-blue-800 px-5 py-3 font-semibold text-white transition hover:bg-blue-900 ${buttonFocus}`}
+                className={`inline-flex min-h-11 items-center justify-center gap-2 bg-ink px-5 py-3 font-semibold text-white transition hover:bg-graphite`}
               >
                 <Phone aria-hidden="true" size={18} />
                 전화 상담 {site.phone}
@@ -179,7 +176,7 @@ const LegalizationSelfCheck: React.FC = () => {
               <button
                 type="button"
                 onClick={restart}
-                className={`inline-flex min-h-11 items-center justify-center rounded-md border border-blue-800 bg-white px-5 py-3 font-semibold text-blue-800 transition hover:bg-blue-50 ${buttonFocus}`}
+                className={`inline-flex min-h-11 items-center justify-center border border-ink bg-white px-5 py-3 font-semibold text-ink transition hover:bg-mist`}
               >
                 처음부터 다시 하기
               </button>

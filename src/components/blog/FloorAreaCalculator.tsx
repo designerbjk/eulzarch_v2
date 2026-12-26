@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { fieldClass, toolClass } from './styles';
+import { fieldClass, toolClass } from '../styles';
 
 interface Zone {
   name: string;
@@ -37,11 +37,11 @@ const parsePositive = (text: string): number | undefined => {
 };
 
 const Result: React.FC<{ label: string; area: number | undefined }> = ({ label, area }) => (
-  <div className="rounded-md bg-slate-100 p-4">
-    <dt className="text-sm font-semibold text-slate-700">{label}</dt>
-    <dd className="mt-1 text-2xl font-bold text-slate-900">
+  <div className="bg-mist p-4">
+    <dt className="text-sm font-semibold text-ink">{label}</dt>
+    <dd className="mt-1 text-2xl font-semibold text-ink">
       {area === undefined ? '-' : `${formatArea(area)}㎡`}
-      {area !== undefined && <span className="ml-2 text-base font-medium text-slate-600">{toPyeong(area)}평</span>}
+      {area !== undefined && <span className="ml-2 text-base font-medium text-graphite">{toPyeong(area)}평</span>}
     </dd>
   </div>
 );
@@ -62,7 +62,7 @@ const FloorAreaCalculator: React.FC = () => {
   return (
     <div className={toolClass}>
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="block text-sm font-semibold text-slate-800">
+        <label className="block text-sm font-semibold text-ink">
           대지면적(㎡)
           <input
             type="text"
@@ -72,7 +72,7 @@ const FloorAreaCalculator: React.FC = () => {
             className={fieldClass}
           />
         </label>
-        <label className="block text-sm font-semibold text-slate-800">
+        <label className="block text-sm font-semibold text-ink">
           용도지역
           <select value={zoneName} onChange={(event) => setZoneName(event.target.value)} className={fieldClass}>
             <optgroup label="서울">
@@ -85,11 +85,11 @@ const FloorAreaCalculator: React.FC = () => {
         </label>
         {!zone && (
           <>
-            <label className="block text-sm font-semibold text-slate-800">
+            <label className="block text-sm font-semibold text-ink">
               건폐율(%)
               <input type="text" inputMode="decimal" value={coverageText} onChange={(event) => setCoverageText(event.target.value)} className={fieldClass} />
             </label>
-            <label className="block text-sm font-semibold text-slate-800">
+            <label className="block text-sm font-semibold text-ink">
               용적률(%)
               <input type="text" inputMode="decimal" value={ratioText} onChange={(event) => setRatioText(event.target.value)} className={fieldClass} />
             </label>
