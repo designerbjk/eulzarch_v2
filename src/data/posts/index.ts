@@ -11,6 +11,13 @@ export const legalizationCostBars: PostBar[] = [
   { label: '특별법, 낸 적 없음', value: '3,000만 원', percent: 100 },
 ];
 
+/** 1㎡당 시가표준액 60만 원, 20㎡를 위반한 상가의 이행강제금 1회분. 목록 카드와 본문에서 함께 쓴다. */
+export const retroactivePermitBars: PostBar[] = [
+  { label: '용도만 바꿈', value: '120만 원', percent: 20 },
+  { label: '신고 없이 늘림', value: '420만 원', percent: 70 },
+  { label: '허가 없이 늘림', value: '600만 원', percent: 100 },
+];
+
 /** 목록에 나오는 순서 */
 export const posts: PostMeta[] = [
   {
@@ -46,6 +53,17 @@ export const posts: PostMeta[] = [
       alt: '지상 4층 규모의 연희동 다가구주택 조감도',
       caption: '연희동 다가구주택(2019) 조감도. 지하 1층, 지상 4층.',
     },
+  },
+  {
+    slug: 'retroactive-building-permit',
+    title: '허가 없이 늘린 상가, 나중에 허가받을 수 있을까 (추인)',
+    seoTitle: '추인허가 뜻과 절차, 허가 없이 늘린 상가 정리하기',
+    description:
+      '허가 없이 늘리거나 용도를 바꾼 상가를 뒤늦게 허가받는 추인의 뜻과 조건입니다. 지금 기준에 맞는지 보는 법, 진행 순서, 이행강제금과 벌금, 안 될 때의 방법을 정리했습니다.',
+    category: '위반건축물',
+    publishedAt: '2027-01-18',
+    updatedAt: '2027-01-18',
+    bars: retroactivePermitBars,
   },
   {
     slug: 'legalization-cost',
