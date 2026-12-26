@@ -118,6 +118,12 @@ const News: React.FC = () => (
           도시계획시설 부지, 접도구역, 보전산지, 상습재해구역, 환경정비구역의 건축물은 제외됩니다. 개발제한구역, 군사시설
           보호구역, 도시개발구역, 정비구역도 원칙적으로 제외되지만 예외가 있습니다.
         </p>
+        <p className="mt-4 leading-7 text-ink">
+          면적 계산은 <Link to="/blog/rooftop-balcony-legalization" className={linkClass}>옥탑방·베란다 양성화</Link>, 주차장
+          문제는 <Link to="/blog/shop-villa-legalization-parking" className={linkClass}>근생빌라 양성화</Link>, 금액 비교는{' '}
+          <Link to="/blog/penalty-or-legalization" className={linkClass}>이행강제금과 양성화 비교</Link>에 예시와 함께
+          정리했습니다.
+        </p>
       </Section>
 
       <Section id="news-cost-title" title="과태료와 비용">

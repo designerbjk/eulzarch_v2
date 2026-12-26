@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router';
 import { postPath, type PostMeta } from '../../data/posts';
 import PenaltyRates from './PenaltyRates';
+import PostBars from './PostBars';
 import { cardLinkClass } from '../styles';
 
 const PostCard: React.FC<{ post: PostMeta; heading: 'h2' | 'h3' }> = ({ post, heading: Heading }) => (
@@ -19,7 +20,7 @@ const PostCard: React.FC<{ post: PostMeta; heading: 'h2' | 'h3' }> = ({ post, he
         />
       ) : (
         <div aria-hidden="true" className="absolute inset-0 flex flex-col justify-center px-6">
-          <PenaltyRates />
+          {post.bars ? <PostBars bars={post.bars} /> : <PenaltyRates />}
         </div>
       )}
     </div>

@@ -190,7 +190,7 @@ export const neighborhoodFacility: PostBody = {
         },
         {
           type: 'p',
-          text: '2023년 12월 31일 이전부터 집으로 쓴 근생빌라는 [위반건축물 양성화](/news)로 정리할 수 있는지 살펴볼 수 있습니다. 정리하지 않으면 [이행강제금](/blog/building-penalty-charge)이 반복해서 나올 수 있습니다.',
+          text: '2023년 12월 31일 이전부터 집으로 쓴 근생빌라는 [위반건축물 양성화](/news)로 정리할 수 있는지 살펴볼 수 있습니다. 주차장 의무는 [근생빌라 양성화](/blog/shop-villa-legalization-parking)에서 다룹니다. 정리하지 않으면 [이행강제금](/blog/building-penalty-charge)이 반복해서 나올 수 있습니다.',
         },
       ],
     },
@@ -418,7 +418,7 @@ export const penaltyCharge: PostBody = {
         },
         {
           type: 'p',
-          text: '어느 방법이 되는지는 건축물대장과 현장을 비교한 실측 도면이 있어야 판단할 수 있습니다.',
+          text: '그대로 두는 것과 양성화의 금액 차이는 [이행강제금과 양성화 비교](/blog/penalty-or-legalization)에 있습니다. 어느 방법이 되는지는 건축물대장과 현장을 비교한 실측 도면이 있어야 판단할 수 있습니다.',
         },
       ],
     },

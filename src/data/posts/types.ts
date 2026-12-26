@@ -10,6 +10,13 @@ export interface PostSection {
   blocks: Block[];
 }
 
+/** percent는 막대 길이(0~100) */
+export interface PostBar {
+  label: string;
+  value: string;
+  percent: number;
+}
+
 export interface PostImage {
   src: string;
   width: number;
@@ -29,7 +36,9 @@ export interface PostMeta {
   category: string;
   publishedAt: string;
   updatedAt: string;
-  /** 없으면 목록에 이행강제금 막대그림이 나온다. */
+  /** 사진이 없는 글의 목록 막대그림 */
+  bars?: PostBar[];
+  /** 없으면 목록에 bars가, bars도 없으면 이행강제금 막대그림이 나온다. */
   image?: PostImage;
 }
 
