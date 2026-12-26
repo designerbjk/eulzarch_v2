@@ -1,7 +1,9 @@
 import React from 'react';
 import { Link, useParams } from 'react-router';
+import { postPath } from '../data/posts';
 import { categoryToSlug } from '../data/Projects_Data';
 import { getProjectPhotos, projectDisplays, thumbnailSrcSet, type ProjectDisplay } from '../data/projectDisplay';
+import { getProjectPosts } from '../data/projectPosts';
 import { linkClass, primaryButtonClass, secondaryButtonClass } from './styles';
 
 const NeighborLink: React.FC<{ item?: ProjectDisplay; label: string; align?: 'right' }> = ({ item, label, align }) =>
@@ -134,6 +136,20 @@ const ProjectDetails: React.FC = () => {
           )}
         </div>
       </div>
+
+      <section aria-labelledby="project-posts-title" className="mt-16 border-t border-line pt-8">
+        <h2 id="project-posts-title" className="text-2xl font-semibold">함께 볼 안내 글</h2>
+        <ul className="mt-6 grid gap-8 md:grid-cols-3">
+          {getProjectPosts(project).map((post) => (
+            <li key={post.slug}>
+              <h3 className="text-balance text-lg font-semibold leading-7">
+                <Link to={postPath(post)} className={linkClass}>{post.title}</Link>
+              </h3>
+              <p className="mt-2 leading-7 text-graphite">{post.description}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <nav aria-label="다른 설계사례" className="mt-16 grid gap-6 border-t border-line pt-8 sm:grid-cols-[1fr_auto_1fr] sm:items-start">
         <NeighborLink item={projectDisplays[index - 1]} label="이전 사례" />

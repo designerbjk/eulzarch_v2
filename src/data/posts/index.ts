@@ -66,7 +66,7 @@ export const posts: PostMeta[] = [
       '허가 없이 올린 옥탑방, 지붕과 창을 단 베란다, 빌라 옥상 증축을 양성화할 수 있는 조건입니다. 늘린 면적을 어떻게 더하는지 다가구·다세대주택 예시로 계산했습니다.',
     category: '위반건축물',
     publishedAt: '2026-12-26',
-    updatedAt: '2026-12-26',
+    updatedAt: '2026-12-27',
     bars: [
       { label: '다세대, 한 세대', value: '85㎡까지', percent: 13 },
       { label: '단독주택', value: '165㎡까지', percent: 25 },
@@ -81,7 +81,7 @@ export const posts: PostMeta[] = [
       '근생빌라를 양성화하려면 주차장을 설치하거나 비용을 내야 합니다. 의무가 면제되는 경우, 서울 종로구와 강남구 조례, 주차장 말고도 맞춰야 할 조건을 정리했습니다.',
     category: '위반건축물',
     publishedAt: '2026-12-26',
-    updatedAt: '2026-12-26',
+    updatedAt: '2026-12-27',
     bars: [
       { label: '옥탑방 증축', value: '주차장 의무 없음', percent: 0 },
       { label: '방쪼개기', value: '의무 있음', percent: 100 },
@@ -96,7 +96,7 @@ export const posts: PostMeta[] = [
       '양성화 과태료는 이행강제금 5회분까지이고 한 번으로 끝납니다. 부과 이력별 과태료와 그대로 둘 때 쌓이는 금액을 비교하고, 추인이나 철거가 나은 경우도 정리했습니다.',
     category: '위반건축물',
     publishedAt: '2026-12-26',
-    updatedAt: '2026-12-26',
+    updatedAt: '2026-12-27',
     bars: [
       { label: '양성화 과태료, 한 번', value: '1,500만 원', percent: 25 },
       { label: '그대로 5년, 연 2회', value: '3,000만 원', percent: 50 },
