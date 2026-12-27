@@ -1,4 +1,5 @@
 import { buildingUseChange, majorRepair, neighborhoodFacility, penaltyCharge } from './existing';
+import { hostelData } from './hostelData';
 import { farmShelter, hostelConversion, multiHousehold, warehousePermit } from './newBuild';
 import { floorAreaRatio, sunlightSetback } from './scale';
 import { legalizationCost, penaltyOrLegalization, rooftopBalcony, shopVillaParking } from './legalizationQuestions';
@@ -20,6 +21,7 @@ export const postBodies: Record<string, PostBody> = {
   'neighborhood-facility-types': neighborhoodFacility,
   'major-repair-scope': majorRepair,
   'warehouse-building-permit': warehousePermit,
+  'seoul-hostel-conversion-data': hostelData,
   'hostel-hotel-conversion': hostelConversion,
   'farm-hut-rural-shelter': farmShelter,
 };

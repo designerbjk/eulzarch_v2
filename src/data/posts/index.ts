@@ -18,6 +18,13 @@ export const retroactivePermitBars: PostBar[] = [
   { label: '허가 없이 늘림', value: '600만 원', percent: 100 },
 ];
 
+/** 서울에서 처음 숙박시설이 된 건물 수, 해마다 1~11월. 목록 카드와 본문에서 함께 쓴다. */
+export const hostelTrendBars: PostBar[] = [
+  { label: '2024년', value: '11곳', percent: 9 },
+  { label: '2025년', value: '40곳', percent: 34 },
+  { label: '2026년', value: '117곳', percent: 100 },
+];
+
 /** 목록에 나오는 순서 */
 export const posts: PostMeta[] = [
   {
@@ -215,6 +222,17 @@ export const posts: PostMeta[] = [
       alt: '준공한 여주시 강천면 걸은리 물류센터',
       caption: '여주시 강천면 걸은리 물류센터. 2026년 6월 사용승인을 받았습니다.',
     },
+  },
+  {
+    slug: 'seoul-hostel-conversion-data',
+    title: '서울에서 호스텔로 바뀐 건물, 허가 기록 117곳을 세어 봤습니다',
+    seoTitle: '호스텔 용도변경 통계, 서울 117곳의 면적과 이전 용도',
+    description:
+      '2026년 1~11월 서울에서 처음 숙박시설이 된 건물 117곳의 면적, 위치, 이전 용도를 허가 기록으로 집계했습니다. 면적이 300㎡ 바로 아래에 몰린 모습과 그 면적에서 달라지는 소방 기준도 정리했습니다.',
+    category: '창고·숙박',
+    publishedAt: '2026-12-28',
+    updatedAt: '2026-12-28',
+    bars: hostelTrendBars,
   },
   {
     slug: 'hostel-hotel-conversion',
