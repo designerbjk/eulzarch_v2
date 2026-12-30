@@ -116,8 +116,160 @@ export const buildingAct2027Bars: PostBar[] = [
   { label: '3년 차부터', value: '+50% 가중', percent: 100 },
 ];
 
+/** 건축주 직영 시공 제한 연면적 기준 변천(건설산업기본법 제41조, 2018년 6월 개정 전·후). 목록 카드와 본문에서 함께 쓴다. */
+export const constructionDeliveryBars: PostBar[] = [
+  { label: '현행 직영 한도(전 용도)', value: '200㎡ 이하', percent: 30 },
+  { label: '옛 비주거 기준(2018년 폐지)', value: '495㎡ 이하', percent: 75 },
+  { label: '옛 주거 기준(2018년 폐지)', value: '661㎡ 이하', percent: 100 },
+];
+
+/** 용도별 바닥 설계 활하중(Live Load) 비교(20 kN/㎡ 기준 비율). 목록 카드와 본문에서 함께 쓴다. */
+export const dataCenterLoadBars: PostBar[] = [
+  { label: '일반 오피스 (사무실)', value: '2.5~3.0 kN/㎡', percent: 15 },
+  { label: '일반 물류창고 · 전산실', value: '10~15 kN/㎡', percent: 70 },
+  { label: 'AI 고밀도 랙 · UPS · 배터리실', value: '15~20 kN/㎡+', percent: 100 },
+];
+
+/** 공공건축 발주 전 필수 절차 및 설계공모 의무 기준(설계비 추정가격 5억 원 기준 비율). 목록 카드와 본문에서 함께 쓴다. */
+export const publicArchitectureThresholdBars: PostBar[] = [
+  { label: '공공건축심의(건축기획)', value: '5천만 원 이상', percent: 10 },
+  { label: '사전검토 · 설계공모 우선 적용', value: '1억 원 이상', percent: 20 },
+  { label: '공모 미적용 시 중앙건축위 심의', value: '5억 원 이상', percent: 100 },
+];
+
+/** 서울 4층 노후 꼬마빌딩(연면적 450㎡, 현 시세 40억 원) 밸류애드(총 투입 46.6억 원) 전후 자산가치 비교 예시(Cap Rate 3.0% 가정). 목록 카드와 본문에서 함께 쓴다. */
+export const smallBuildingValueAddBars: PostBar[] = [
+  { label: '리모델링 전 자산가치', value: '40.0억 원', percent: 73 },
+  { label: '총 투입원가 (매입+공사·부대)', value: '46.6억 원', percent: 85 },
+  { label: '밸류애드 후 환산가치 (Cap 3.0%)', value: '54.6억 원', percent: 100 },
+];
+
+/** 제로에너지건축물(ZEB)·녹색건축 인증별 용적률·높이 최대 완화 비율(최대 15% 한도 기준). 목록 카드와 본문에서 함께 쓴다. */
+export const greenRemodelingZebBars: PostBar[] = [
+  { label: '녹색건축 최우수 (G-SEED)', value: '최대 6% 완화', percent: 40 },
+  { label: 'ZEB 5등급 (자립률 20%+)', value: '최대 11% 완화', percent: 73 },
+  { label: 'ZEB 1·플러스·중첩 상한', value: '최대 15% 완화', percent: 100 },
+];
+
+/** 병의원 개원·용도변경 시 주요 면적 기준(600㎡ 기준 비율). 목록 카드와 본문에서 함께 쓴다. */
+export const clinicHospitalThresholdBars: PostBar[] = [
+  { label: '의료시설 직통계단 2개소(층)', value: '200㎡ 이상', percent: 33 },
+  { label: '의원 장애인편의 확대·설계 의무', value: '500㎡ 이상', percent: 83 },
+  { label: '병원급 전층 스프링클러', value: '600㎡ 이상', percent: 100 },
+];
+
+/** 제3종일반주거지역(서울 조례 기본 250%, 국토계획법 법정 상한 300%) 기준 정비방식별 용적률 상한 비교. 목록 카드와 본문에서 함께 쓴다. */
+export const smallScaleRedevelopmentBars: PostBar[] = [
+  { label: '개별 신축 (서울 3종 기본)', value: '250%', percent: 56 },
+  { label: '소규모정비 특례 (법정상한 120%)', value: '360%', percent: 80 },
+  { label: '노후계획도시 특례 (법정상한 150%)', value: '450%', percent: 100 },
+];
+
+/** 시니어 시설(데이케어센터·요양시설) 인허가 시 핵심 면적 기준(600㎡ 기준 비율). 목록 카드와 본문에서 함께 쓴다. */
+export const seniorFacilityThresholdBars: PostBar[] = [
+  { label: '주·야간보호 최소 전용면적', value: '90㎡ 이상', percent: 15 },
+  { label: '3층 이상 직통계단 2개소', value: '200㎡ 이상', percent: 33 },
+  { label: '간이·정식 스프링클러(이용)', value: '300 / 600㎡', percent: 100 },
+];
+
 /** 목록에 나오는 순서 */
 export const posts: PostMeta[] = [
+  {
+    slug: 'senior-residence-daycare-guide',
+    title: '시니어 레지던스(노인복지주택)·데이케어센터·요양시설 건축 기준과 용도변경 체크리스트',
+    seoTitle: '시니어 레지던스·데이케어센터·요양시설 건축 기준과 용도변경 5대 관문',
+    description:
+      '노인복지주택(시니어 레지던스), 노인요양시설·공동생활가정, 주·야간보호(데이케어센터)의 건축법 용도와 소유권·사용권 제도 변화, 기존 상가·주택 용도변경 5대 관문(복합건축 금지·스프링클러·직통계단·장애인편의시설·무장애 리모델링)을 정리했습니다.',
+    category: '용도변경·대수선',
+    publishedAt: '2026-12-30',
+    updatedAt: '2026-12-30',
+    lawCheckedAt: '2026-12-30',
+    bars: seniorFacilityThresholdBars,
+  },
+  {
+    slug: 'small-scale-redevelopment-old-newtown',
+    title: '소규모주택정비사업(가로주택·자율주택·모아타운)과 노후계획도시 특별법 비교: 노후 필지·단지 소유자가 볼 기준',
+    seoTitle: '소규모주택정비사업(가로주택·자율주택·모아타운) vs 노후계획도시 특별법 비교',
+    description:
+      '2026년 개정 소규모주택정비법 4가지 유형(자율주택·가로주택·소규모재건축·소규모재개발) 비교표, 서울시 모아타운 용적률·종상향·사업성 보정계수와 갈등 변수, 노후계획도시 특별법(1기 신도시) 안전진단 면제·용적률 150%·공공기여 기준과 소유자 의사결정 비교표를 정리했습니다.',
+    category: '건축 규모',
+    publishedAt: '2026-12-30',
+    updatedAt: '2026-12-30',
+    lawCheckedAt: '2026-12-30',
+    bars: smallScaleRedevelopmentBars,
+  },
+  {
+    slug: 'clinic-hospital-building-conversion',
+    title: '의원·병원(클리닉) 개원·입점 건축 기준과 용도변경: 제1종 근생과 의료시설 차이부터 소방·주차·장애인편의시설까지',
+    seoTitle: '의원·병원 개원 건축 기준과 용도변경: 1종 근생·의료시설·소방·주차·장애인편의시설',
+    description:
+      '피부과·성형외과·치과·한의원·내과·정형외과·동물병원 개원 및 메디컬 임차인 유치를 위한 제1종 근린생활시설과 의료시설 구분, 용도변경·기재내용 변경, 2025년 개정 장애인편의시설, 입원실 소방, 부설주차장·정화조, 방사선 차폐·바닥 하중 체크리스트를 정리했습니다.',
+    category: '용도변경·대수선',
+    publishedAt: '2026-12-30',
+    updatedAt: '2026-12-30',
+    lawCheckedAt: '2026-12-30',
+    bars: clinicHospitalThresholdBars,
+  },
+  {
+    slug: 'green-remodeling-zeb-guide',
+    title: '그린리모델링 지원 조건과 민간 건축물 ZEB(제로에너지건축물) 의무화 기준: 신축·리모델링 설계 시 달라지는 것',
+    seoTitle: '그린리모델링 지원 조건·민간 ZEB 5등급 의무화 기준과 용적률 완화·취득세 감면',
+    description:
+      '2025년 통합된 ZEB 6단계 등급과 공공 4등급·민간 1,000㎡ 이상 ZEB 5등급 수준 의무화 기준, 단열·창호·설비·신재생 설계 변화, 용적률·높이 최대 15% 완화와 취득세 감면, 2026년 재개된 민간 그린리모델링 이자지원과 공공 2.0 실무를 정리했습니다.',
+    category: '건축 규모',
+    publishedAt: '2026-12-30',
+    updatedAt: '2026-12-30',
+    lawCheckedAt: '2026-12-30',
+    bars: greenRemodelingZebBars,
+  },
+  {
+    slug: 'small-building-value-add-remodeling',
+    title: '도심 꼬마빌딩·노후 상가 밸류애드 리모델링: 파사드 변경·대수선·용도변경 인허가와 수익성 검토',
+    seoTitle: '꼬마빌딩 밸류애드 리모델링: 파사드 대수선·용도변경 인허가와 NOI 수익성 검토',
+    description:
+      '고공사비와 비주거 PF 규제 속에 신축 대신 꼬마빌딩·노후 상가를 고치는 밸류애드 리모델링 실무를 정리했습니다. 외벽 마감재 30㎡ 대수선·방화 기준, 4대 핵심 작업별 인허가·비용 변수, NOI·Cap Rate 수익성 시뮬레이션과 설계·인테리어·CM 연계 점검표를 담았습니다.',
+    category: '용도변경·대수선',
+    publishedAt: '2026-12-30',
+    updatedAt: '2026-12-30',
+    lawCheckedAt: '2026-12-30',
+    bars: smallBuildingValueAddBars,
+  },
+  {
+    slug: 'public-architecture-renewal-competition',
+    title: '공공건축 설계공모·건축기획과 노후 공공시설 리뉴얼: 의무 대상, 발주 절차, 대가 기준 정리',
+    seoTitle: '공공건축 설계공모·건축기획·사전검토와 노후 공공시설 리뉴얼 대가 기준',
+    description:
+      '설계비 추정가격 5천만 원·1억 원·5억 원 기준 공공건축 건축기획·AURI 사전검토·공공건축심의 절차, 일반·2단계·제안·지명 설계공모 비교, 국토부 공공발주 설계대가 요율(리모델링 1.5배·ZEB·BIM·BF 가산)과 노후 공공시설 리뉴얼 체크리스트를 정리했습니다.',
+    category: '설계비·계약',
+    publishedAt: '2026-12-30',
+    updatedAt: '2026-12-30',
+    lawCheckedAt: '2026-12-30',
+    bars: publicArchitectureThresholdBars,
+  },
+  {
+    slug: 'data-center-building-permit-guide',
+    title: 'AI 데이터센터 건축허가와 입지 기준: 용도지역·전력계통영향평가·구조·냉각 설비 체크리스트',
+    seoTitle: 'AI 데이터센터 건축허가·입지 기준, 전력계통영향평가·활하중·냉각·용도변경 비교',
+    description:
+      '방송통신시설(데이터센터) 용도지역 허용 범위, 10MW 이상 전력계통영향평가(2026년 11월 정식 고시 수도권 75점)와 비수도권 특례, AI 고밀도 랙 바닥 활하중·층고·수랭·액침냉각·배터리실 방화구획, 기존 공장·물류창고·오피스 전환 비교를 정리했습니다.',
+    category: '창고·숙박',
+    publishedAt: '2026-12-30',
+    updatedAt: '2026-12-30',
+    lawCheckedAt: '2026-12-30',
+    bars: dataCenterLoadBars,
+  },
+  {
+    slug: 'construction-delivery-turnkey-cm-guide',
+    title: '건축 발주 방식 비교: 설계·시공 분리 vs 턴키(일괄) vs CM(건설사업관리)·자체개발, 언제 무엇이 유리한가',
+    seoTitle: '건축 발주 방식 비교: 설계·시공 분리 vs 턴키 vs CM·마스터리스 선택 기준',
+    description:
+      '고공사비 시대에 사옥·꼬마빌딩 신축이나 리모델링을 추진할 때 설계·시공 분리, 민간 턴키, CM(건설사업관리)·사전 VE, 운영사 협업(마스터리스) 4가지 방식을 비교하고 건설산업기본법 제41조 직영 제한(200㎡), 감리 독립성, 2026년 민간 표준도급계약서 체크리스트를 정리했습니다.',
+    category: '설계비·계약',
+    publishedAt: '2026-12-30',
+    updatedAt: '2026-12-30',
+    lawCheckedAt: '2026-12-30',
+    bars: constructionDeliveryBars,
+  },
   {
     slug: 'ai-architecture-feasibility-tools-comparison',
     title: 'AI 건축 규모검토·설계 프로그램 비교: 플렉시티·랜드북·빌드잇·해외 툴까지 흐름·가격·대상 정리',

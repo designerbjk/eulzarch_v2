@@ -2,27 +2,43 @@ import { aiArchitectureTools } from './aiArchitectureTools';
 import { buildingAct2027 } from './buildingAct2027';
 import { buildingAgreement } from './buildingAgreement';
 import { cafeRestaurantConversion } from './cafeRestaurantConversion';
+import { clinicHospitalConversion } from './clinicHospitalConversion';
+import { constructionDeliveryCm } from './constructionDeliveryCm';
 import { constructionSupervision } from './constructionSupervision';
+import { dataCenterPermit } from './dataCenterPermit';
 import { demolitionPermit } from './demolitionPermit';
 import { designFeeContract } from './designFeeContract';
 import { buildingUseChange, majorRepair, neighborhoodFacility, penaltyCharge } from './existing';
 import { existingBuildingElevator } from './existingBuildingElevator';
 import { feasibilityStudy } from './feasibilityStudy';
+import { greenRemodelingZeb } from './greenRemodelingZeb';
 import { hostelData } from './hostelData';
 import { mechanicalParking } from './mechanicalParking';
 import { farmShelter, hostelConversion, multiHousehold, warehousePermit } from './newBuild';
 import { oldBuildingRemodel } from './oldBuildingRemodel';
+import { publicArchitectureRenewal } from './publicArchitectureRenewal';
 import { floorAreaRatio, sunlightSetback } from './scale';
 import { legalizationCost, penaltyOrLegalization, rooftopBalcony, shopVillaParking } from './legalizationQuestions';
 import { legalizationCases } from './legalizationCases';
 import { retroactivePermit } from './retroactivePermit';
+import { seniorResidenceDaycare } from './seniorResidenceDaycare';
 import { seoulLodgingFinancing } from './seoulLodgingFinancing';
 import { servicedResidenceConversion } from './servicedResidenceConversion';
+import { smallBuildingValueAdd } from './smallBuildingValueAdd';
+import { smallScaleRedevelopment } from './smallScaleRedevelopment';
 import { violationRelease } from './violationRelease';
 import type { PostBody } from './types';
 
 /** 글 주소(slug)별 본문. 글 화면에서만 불러온다. */
 export const postBodies: Record<string, PostBody> = {
+  'senior-residence-daycare-guide': seniorResidenceDaycare,
+  'small-scale-redevelopment-old-newtown': smallScaleRedevelopment,
+  'clinic-hospital-building-conversion': clinicHospitalConversion,
+  'green-remodeling-zeb-guide': greenRemodelingZeb,
+  'small-building-value-add-remodeling': smallBuildingValueAdd,
+  'public-architecture-renewal-competition': publicArchitectureRenewal,
+  'data-center-building-permit-guide': dataCenterPermit,
+  'construction-delivery-turnkey-cm-guide': constructionDeliveryCm,
   'ai-architecture-feasibility-tools-comparison': aiArchitectureTools,
   'architect-design-fee-contract-checklist': designFeeContract,
   'house-to-cafe-restaurant-conversion': cafeRestaurantConversion,
