@@ -17,6 +17,7 @@ import { mechanicalParking } from './mechanicalParking';
 import { farmShelter, hostelConversion, multiHousehold, warehousePermit } from './newBuild';
 import { oldBuildingRemodel } from './oldBuildingRemodel';
 import { publicArchitectureRenewal } from './publicArchitectureRenewal';
+import { redevelopmentLegalization } from './redevelopmentLegalization';
 import { floorAreaRatio, sunlightSetback } from './scale';
 import { legalizationCost, penaltyOrLegalization, rooftopBalcony, shopVillaParking } from './legalizationQuestions';
 import { legalizationCases } from './legalizationCases';
@@ -31,6 +32,7 @@ import type { PostBody } from './types';
 
 /** 글 주소(slug)별 본문. 글 화면에서만 불러온다. */
 export const postBodies: Record<string, PostBody> = {
+  'redevelopment-violation-legalization-guide': redevelopmentLegalization,
   'senior-residence-daycare-guide': seniorResidenceDaycare,
   'small-scale-redevelopment-old-newtown': smallScaleRedevelopment,
   'clinic-hospital-building-conversion': clinicHospitalConversion,

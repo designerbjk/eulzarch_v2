@@ -172,8 +172,27 @@ export const seniorFacilityThresholdBars: PostBar[] = [
   { label: '간이·정식 스프링클러(이용)', value: '300 / 600㎡', percent: 100 },
 ];
 
+/** 2026년 12월 시행 위반건축물 양성화 시 유형별 추가 요건·검토 범위 비교. 목록 카드와 본문에서 함께 쓴다. */
+export const redevelopmentLegalizationBars: PostBar[] = [
+  { label: '베란다·옥탑방 (증축 면적만)', value: '과태료·설계비', percent: 35 },
+  { label: '근생빌라 (호실 전체·최초 포함)', value: '+ 주차장·소방', percent: 75 },
+  { label: '정비구역 내 근생빌라', value: '+ 구청·조합 확인', percent: 100 },
+];
+
 /** 목록에 나오는 순서 */
 export const posts: PostMeta[] = [
+  {
+    slug: 'redevelopment-violation-legalization-guide',
+    title: '위반건축물 양성화 핵심 정리: 4가지 통과 조건과 재개발 입주권·감정평가 기준',
+    seoTitle: '위반건축물 양성화 4가지 조건과 재개발 구역 입주권·감정평가·계약 체크리스트',
+    description:
+      '12년 만에 시행된 위반건축물 양성화(2026.12.17~2028.06.16)의 4가지 통과 조건, 근생빌라 추가 비용, 재개발 구역 지정 전·후 예외와 입주권·감정평가 기준, 소유자·매수자 체크리스트를 핵심만 간결하게 정리했습니다.',
+    category: '위반건축물',
+    publishedAt: '2026-12-30',
+    updatedAt: '2026-12-30',
+    lawCheckedAt: '2026-12-30',
+    bars: redevelopmentLegalizationBars,
+  },
   {
     slug: 'senior-residence-daycare-guide',
     title: '시니어 레지던스(노인복지주택)·데이케어센터·요양시설 건축 기준과 용도변경 체크리스트',
