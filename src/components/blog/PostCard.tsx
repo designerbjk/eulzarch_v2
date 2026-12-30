@@ -5,7 +5,7 @@ import PenaltyRates from './PenaltyRates';
 import PostBars from './PostBars';
 import { cardLinkClass } from '../styles';
 
-const PostCard: React.FC<{ post: PostMeta; heading: 'h2' | 'h3' }> = ({ post, heading: Heading }) => (
+const PostCard: React.FC<{ post: PostMeta; heading: 'h2' | 'h3' | 'h4' }> = ({ post, heading: Heading }) => (
   <li className="relative flex flex-col overflow-hidden border border-line bg-white">
     <div className="relative aspect-[4/3] overflow-hidden bg-mist">
       {post.image ? (

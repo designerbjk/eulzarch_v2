@@ -1,0 +1,33 @@
+export interface InteractiveTool {
+  title: string;
+  description: string;
+  to: string;
+}
+
+export const interactiveTools: InteractiveTool[] = [
+  {
+    title: '2026 개정 정북일조 이격거리 계산기',
+    description: '높이 10~17m 5m 완화 적용 시 북측 이격거리와 상층부 깊이 비교',
+    to: '/blog/sunlight-setback-2026#sunlight-calculator',
+  },
+  {
+    title: '건축 공사감리 대상 자가진단기',
+    description: '상주감리·허가권자 지정감리·비상주감리 및 설계자 감리 가능 여부 판정',
+    to: '/blog/construction-supervision-types-guide#supervision-checker',
+  },
+  {
+    title: '건폐율·용적률 계산기',
+    description: '서울 용도지역별 건축면적·지상 연면적 및 한시 완화 한도 계산',
+    to: '/blog/floor-area-ratio-calculator',
+  },
+  {
+    title: '건물 용도변경 허가·신고 확인기',
+    description: '9개 시설군 기준 허가·신고·건축물대장 변경 신청 여부 확인',
+    to: '/blog/building-use-change',
+  },
+  {
+    title: '위반건축물 양성화 자가진단',
+    description: '특정건축물 특별조치법(2026.12.17 시행) 신고 대상 여부 점검',
+    to: '/news#self-check',
+  },
+];

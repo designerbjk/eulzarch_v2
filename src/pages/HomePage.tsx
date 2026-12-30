@@ -8,6 +8,7 @@ const RegularizationConsultationSection = React.lazy(
   () => import('../sections/RegularizationConsultationSection'),
 );
 const ProjectSection = React.lazy(() => import('../sections/ProjectSection'));
+const BlogToolsSection = React.lazy(() => import('../sections/BlogToolsSection'));
 const TimelineSection = React.lazy(() => import('../sections/TimelineSection'));
 const AboutSection = React.lazy(() => import('../sections/AboutSection'));
 const ContactSection = React.lazy(() => import('../sections/ContactSection'));
@@ -37,6 +38,12 @@ const HomePage: React.FC = () => {
         placeholderClassName="min-h-[2000px] sm:min-h-[1400px]"
       >
         <ProjectSection />
+      </DeferredSection>
+      <DeferredSection
+        anchorId="blog-preview"
+        placeholderClassName="min-h-[1200px] md:min-h-[950px]"
+      >
+        <BlogToolsSection />
       </DeferredSection>
       <DeferredSection
         anchorId="timeline"

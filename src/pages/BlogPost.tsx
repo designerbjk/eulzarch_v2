@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
-import { Phone } from 'lucide-react';
+import { ChevronDown, MessageCircle, Phone } from 'lucide-react';
+import ConsultationForm from '../components/ConsultationForm';
 import PostBlock from '../components/blog/PostBlock';
 import PostCard from '../components/blog/PostCard';
 import RichText from '../components/blog/RichText';
@@ -15,6 +16,15 @@ import { projects_data } from '../data/Projects_Data';
 const getStructuredData = (post: PostMeta, body: PostBody) => {
   const url = `${site.url}${postPath(post)}`;
   const organization = { '@type': 'Organization', '@id': site.organizationId, name: site.companyName };
+  const author = site.principalArchitect
+    ? {
+        '@type': 'Person',
+        name: site.principalArchitect.name,
+        jobTitle: site.principalArchitect.title,
+        ...(site.principalArchitect.licenseNo ? { identifier: site.principalArchitect.licenseNo } : {}),
+        worksFor: organization,
+      }
+    : organization;
 
   return {
     '@context': 'https://schema.org',
@@ -26,11 +36,11 @@ const getStructuredData = (post: PostMeta, body: PostBody) => {
         articleSection: post.category,
         url,
         mainEntityOfPage: url,
-        image: `${site.url}${post.image?.src ?? site.ogImagePath}`,
+        image: `${site.url}/post_img/og/${post.slug}.jpg`,
         inLanguage: 'ko',
         datePublished: post.publishedAt,
         dateModified: post.lawCheckedAt ?? post.updatedAt,
-        author: organization,
+        author,
         publisher: organization,
         citation: body.sources.map(({ href }) => href),
       },
@@ -59,9 +69,43 @@ const formatDate = (date: string) => {
   return `${year}년 ${month}월 ${day}일`;
 };
 
+const getMidCtaHeadline = (category: string): string => {
+  switch (category) {
+    case '위반건축물':
+      return '위반건축물 양성화·추인 가능 여부, 필지 기준으로 먼저 확인해 보세요';
+    case '용도변경·대수선':
+      return '우리 건물의 용도변경·대수선 가능 여부와 주차·소방 조건이 궁금하신가요?';
+    case '건축 규모':
+      return '매입 예정 토지나 보유 필지의 건축 가능 규모를 무료로 검토해 드립니다';
+    case '설계비·계약':
+      return '프로젝트 규모별 설계 범위·협력설계·발주 방식을 함께 검토해 드립니다';
+    case '공사감리':
+      return '착공 전 공사감리 대상 판정과 감리 계약 범위 확인이 필요하신가요?';
+    case '창고·숙박':
+      return '부지 입지 검토나 기존 건물의 숙박·물류·특수용도 전환을 검토 중이신가요?';
+    case '주택':
+      return '보유 필지의 다가구·다세대·단독주택 신축 규모가 궁금하신가요?';
+    default:
+      return '개정 건축 법령이 내 건물·필지에 어떻게 적용되는지 확인해 드립니다';
+  }
+};
+
+const getDivisionLabel = (category: string): string => {
+  switch (category) {
+    case '건축 규모':
+    case '주택':
+    case '창고·숙박':
+      return '설계/감리 사업본부 · 지구단위 계획팀';
+    case '용도변경·대수선':
+      return '설계/감리 사업본부 · 인테리어 리모델링팀';
+    default:
+      return '설계/감리 사업본부';
+  }
+};
+
 const Section: React.FC<React.PropsWithChildren<{ id: string; title: string }>> = ({ id, title, children }) => (
   <section aria-labelledby={id} className="mt-12">
-    <h2 id={id} className="text-2xl font-semibold text-ink">{title}</h2>
+    <h2 id={id} className="scroll-mt-24 text-2xl font-semibold text-ink">{title}</h2>
     {children}
   </section>
 );
@@ -90,6 +134,18 @@ const BlogPost: React.FC = () => {
 
   const projects = (body.projects ?? []).flatMap((slug) => projects_data.filter((project) => project.slug === slug));
   const relatedPosts = body.related.flatMap((slug) => findPost(slug) ?? []);
+  const checkedDate = post.lawCheckedAt ?? post.updatedAt;
+  const midCtaAfterIndex = body.sections.length >= 3 ? Math.floor(body.sections.length / 2) - 1 : -1;
+
+  const tocItems: Array<{ id: string; label: string }> = [
+    ...body.sections.map((section, index) => ({
+      id: `section-${index + 1}`,
+      label: section.title,
+    })),
+    { id: 'faq', label: '자주 묻는 질문' },
+    ...(projects.length > 0 ? [{ id: 'projects', label: '관련 설계 사례' }] : []),
+    { id: 'contact', label: '상담 안내' },
+  ];
 
   return (
     <div className="py-10 md:py-16">
@@ -105,11 +161,11 @@ const BlogPost: React.FC = () => {
           <span aria-hidden="true">·</span>
           <span>
             법령 확인 기준일{' '}
-            <time dateTime={post.lawCheckedAt ?? post.updatedAt}>
-              {formatDate(post.lawCheckedAt ?? post.updatedAt)}
+            <time dateTime={checkedDate}>
+              {formatDate(checkedDate)}
             </time>
           </span>
-          {post.publishedAt !== (post.lawCheckedAt ?? post.updatedAt) && (
+          {post.publishedAt !== checkedDate && (
             <>
               <span aria-hidden="true">·</span>
               <span>
@@ -134,6 +190,33 @@ const BlogPost: React.FC = () => {
           </aside>
         )}
 
+        <nav aria-labelledby="toc-title" className="mt-6">
+          <details open className="group border border-line bg-white">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-3.5 text-sm font-semibold text-ink sm:px-6 [&::-webkit-details-marker]:hidden">
+              <span id="toc-title">
+                이 글의 목차 <span className="ml-1 font-normal tabular-nums text-graphite">({tocItems.length})</span>
+              </span>
+              <ChevronDown
+                aria-hidden="true"
+                size={18}
+                className="shrink-0 text-graphite transition-transform group-open:rotate-180"
+              />
+            </summary>
+            <ol className="grid gap-x-6 gap-y-2 border-t border-line px-5 py-4 text-sm leading-6 text-ink sm:grid-cols-2 sm:px-6">
+              {tocItems.map((item, index) => (
+                <li key={item.id} className="flex items-baseline gap-2.5">
+                  <span className="shrink-0 font-semibold tabular-nums text-graphite">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <a href={`#${item.id}`} className={cardLinkClass}>
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </details>
+        </nav>
+
         {post.image && (
           <figure className="mt-8">
             <img
@@ -149,9 +232,50 @@ const BlogPost: React.FC = () => {
         )}
 
         {body.sections.map((section, index) => (
-          <Section key={section.title} id={`section-${index + 1}`} title={section.title}>
-            {section.blocks.map((block, blockIndex) => <PostBlock key={blockIndex} block={block} />)}
-          </Section>
+          <React.Fragment key={section.title}>
+            <Section id={`section-${index + 1}`} title={section.title}>
+              {section.blocks.map((block, blockIndex) => <PostBlock key={blockIndex} block={block} />)}
+            </Section>
+
+            {index === midCtaAfterIndex && (
+              <aside
+                aria-label="필지·건물 무료 상담 안내"
+                className="mt-10 border border-ink/20 bg-mist p-5 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-6"
+              >
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold tracking-wide text-graphite">
+                    {post.category} · 무료 사전 검토
+                  </p>
+                  <p className="mt-1 text-base font-semibold leading-6 text-ink">
+                    {getMidCtaHeadline(post.category)}
+                  </p>
+                  <p className="mt-1 text-sm leading-6 text-graphite">
+                    지번이나 건물 주소를 알려주시면 건축물대장과 토지이용계획을 확인해 무료로 안내해 드립니다.
+                  </p>
+                </div>
+                <div className="mt-4 flex shrink-0 flex-wrap gap-2.5 sm:mt-0 sm:flex-col">
+                  <a href="#contact" className={`${primaryButtonClass} min-h-10 px-4 py-2 text-sm`}>
+                    간편 상담 작성
+                  </a>
+                  <a href={site.phoneHref} className={`${secondaryButtonClass} min-h-10 gap-1.5 bg-white px-4 py-2 text-sm`}>
+                    <Phone aria-hidden="true" size={16} />
+                    {site.phone}
+                  </a>
+                  {site.kakaoChannelUrl && (
+                    <a
+                      href={site.kakaoChannelUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`${secondaryButtonClass} min-h-10 gap-1.5 bg-white px-4 py-2 text-sm`}
+                    >
+                      <MessageCircle aria-hidden="true" size={16} />
+                      카카오톡 상담
+                    </a>
+                  )}
+                </div>
+              </aside>
+            )}
+          </React.Fragment>
         ))}
 
         <Section id="faq" title="자주 묻는 질문">
@@ -196,13 +320,17 @@ const BlogPost: React.FC = () => {
             상담은 무료입니다. 건물 주소나 땅의 지번을 알려 주시면 건축물대장과 토지이용계획을 확인하고 상담해 드립니다. 이
             글은 일반적인 안내이며 법률 자문이 아닙니다. 조례와 허가 조건은 지역마다 다르고, 최종 판단은 관할기관이 합니다.
           </p>
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <a href={site.phoneHref} className={primaryButtonClass}>
-              <Phone aria-hidden="true" size={18} />
-              전화 상담 {site.phone}
-            </a>
-            <Link to="/contact" className={secondaryButtonClass}>이메일·오시는 길</Link>
+          <div className="mt-6">
+            <ConsultationForm
+              key={post.slug}
+              defaultCategory={post.category}
+              contextTitle={post.title}
+              idPrefix="post-contact"
+            />
           </div>
+          <p className="mt-4 text-sm text-graphite">
+            사무소 방문 위치와 지도는 <Link to="/contact" className={linkClass}>오시는 길·문의 페이지</Link>에서 확인하실 수 있습니다.
+          </p>
         </Section>
 
         <Section id="sources" title="근거 자료">
@@ -214,6 +342,57 @@ const BlogPost: React.FC = () => {
             ))}
           </ul>
         </Section>
+
+        <aside
+          aria-labelledby="editorial-info-title"
+          className="mt-12 border border-line border-t-2 border-t-ink bg-mist/60 p-5 sm:p-6"
+        >
+          <h2 id="editorial-info-title" className="text-base font-semibold text-ink">
+            작성 · 감수 정보
+          </h2>
+          <dl className="mt-4 grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
+            <div>
+              <dt className="text-graphite">작성 사무소</dt>
+              <dd className="mt-0.5 font-semibold text-ink">{site.companyName}</dd>
+            </div>
+            <div>
+              <dt className="text-graphite">담당 본부</dt>
+              <dd className="mt-0.5 font-semibold text-ink">{getDivisionLabel(post.category)}</dd>
+            </div>
+            {site.principalArchitect && (
+              <div className="sm:col-span-2">
+                <dt className="text-graphite">감수 건축사</dt>
+                <dd className="mt-0.5 font-semibold text-ink">
+                  {site.principalArchitect.name} · {site.principalArchitect.title}
+                  {site.principalArchitect.licenseNo && ` (${site.principalArchitect.licenseNo})`}
+                </dd>
+              </div>
+            )}
+            <div>
+              <dt className="text-graphite">소재지</dt>
+              <dd className="mt-0.5 text-ink">{site.address}</dd>
+            </div>
+            <div>
+              <dt className="text-graphite">법령 확인 기준일</dt>
+              <dd className="mt-0.5 text-ink">
+                <time dateTime={checkedDate}>{formatDate(checkedDate)}</time>
+                {post.publishedAt !== checkedDate && (
+                  <span className="ml-2 text-graphite">
+                    (최초 작성 <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>)
+                  </span>
+                )}
+              </dd>
+            </div>
+          </dl>
+          <p className="mt-4 border-t border-line pt-4 text-xs leading-5 text-graphite">
+            국가법령정보센터·지자체 자치법규·세움터 등 1차 공식 출처를 기준으로 작성·검토했습니다. 개별 필지 인허가는 관할 허가권자 협의 기준에 따라 달라질 수 있습니다.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-ink">
+            <Link to="/company" className={linkClass}>회사소개</Link>
+            <Link to="/business" className={linkClass}>업무내용·진행 과정</Link>
+            <Link to="/project/gallery" className={linkClass}>건축설계사례</Link>
+          </div>
+        </aside>
 
         <Section id="related" title="함께 볼 글">
           <ul className="mt-5 grid gap-4 sm:grid-cols-3">

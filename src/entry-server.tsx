@@ -9,6 +9,56 @@ import { projects_data } from './data/Projects_Data';
 
 export { getPrerenderRoutes, getRouteMeta, notFoundMeta, renderHeadTags } from './seo/routeMeta';
 
+const escapeXml = (value: string) =>
+  value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+
+const toRfc822Date = (isoDate: string) => new Date(`${isoDate}T09:00:00+09:00`).toUTCString();
+
+/** Generates RSS 2.0 feed (/rss.xml) at build time, sorted newest-first. */
+export const renderRssXml = (): string => {
+  const sortedPosts = [...posts].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+  const latestDate =
+    posts
+      .map((post) => post.lawCheckedAt ?? post.updatedAt ?? post.publishedAt)
+      .sort()
+      .at(-1) ?? '2026-12-30';
+
+  const items = sortedPosts.map((post) => {
+    const link = `${site.url}${postPath(post)}`;
+    return [
+      '    <item>',
+      `      <title>${escapeXml(post.title)}</title>`,
+      `      <link>${escapeXml(link)}</link>`,
+      `      <guid isPermaLink="true">${escapeXml(link)}</guid>`,
+      `      <pubDate>${toRfc822Date(post.publishedAt)}</pubDate>`,
+      `      <description>${escapeXml(post.description)}</description>`,
+      `      <category>${escapeXml(post.category)}</category>`,
+      '    </item>',
+    ].join('\n');
+  });
+
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+    '  <channel>',
+    `    <title>${escapeXml(`${site.companyName} 블로그`)}</title>`,
+    `    <link>${escapeXml(`${site.url}/blog`)}</link>`,
+    `    <atom:link href="${escapeXml(`${site.url}/rss.xml`)}" rel="self" type="application/rss+xml" />`,
+    `    <description>${escapeXml('대한민국 건축법·시행령·지자체 조례 기준 건축설계, 공사감리, 용도변경, 규모검토, 위반건축물 양성화 실무 가이드')}</description>`,
+    '    <language>ko</language>',
+    `    <lastBuildDate>${toRfc822Date(latestDate)}</lastBuildDate>`,
+    ...items,
+    '  </channel>',
+    '</rss>',
+    '',
+  ].join('\n');
+};
+
 /** Sitemap dates, only for pages whose edit date is actually recorded. */
 export const getLastModified = (route: string): string | undefined => {
   if (route === '/news') return legalization.updatedAt;

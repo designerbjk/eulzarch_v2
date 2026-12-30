@@ -16,10 +16,12 @@ export interface RouteMeta {
 
 type HeadTag =
   | { kind: 'meta'; attr: 'name' | 'property'; key: string; content: string }
-  | { kind: 'link'; rel: string; href: string };
+  | { kind: 'link'; rel: string; href: string; type?: string; title?: string };
 
 const titleSuffix = ` | ${site.companyName}`;
 const ogImageUrl = `${site.url}${site.ogImagePath}`;
+const rssFeedUrl = `${site.url}/rss.xml`;
+const rssFeedTitle = `${site.companyName} 블로그`;
 const OG_IMAGE_WIDTH = '1200';
 const OG_IMAGE_HEIGHT = '630';
 
@@ -91,7 +93,10 @@ const projectDescription = (project: Project) => {
 const postMeta = (post: PostMeta): Omit<RouteMeta, 'canonicalUrl'> => ({
   title: `${post.seoTitle}${titleSuffix}`,
   description: post.description,
-  shareImage: post.image && { path: `/post_img/og/${post.slug}.jpg`, alt: post.image.alt },
+  shareImage: {
+    path: `/post_img/og/${post.slug}.jpg`,
+    alt: post.image?.alt ?? `${post.title} — ${site.companyName}`,
+  },
   article: {
     publishedAt: post.publishedAt,
     updatedAt: post.lawCheckedAt ?? post.updatedAt,
@@ -144,6 +149,14 @@ const getHeadTags = (meta: RouteMeta): HeadTag[] => {
     tags.push({ kind: 'link', rel: 'canonical', href: meta.canonicalUrl });
   }
 
+  tags.push({
+    kind: 'link',
+    rel: 'alternate',
+    type: 'application/rss+xml',
+    title: rssFeedTitle,
+    href: rssFeedUrl,
+  });
+
   tags.push(
     { kind: 'meta', attr: 'property', key: 'og:type', content: meta.article ? 'article' : 'website' },
     { kind: 'meta', attr: 'property', key: 'og:site_name', content: site.companyName },
@@ -189,11 +202,18 @@ const escapeHtml = (value: string) =>
 export const renderHeadTags = (meta: RouteMeta): string =>
   [
     `<title>${escapeHtml(meta.title)}</title>`,
-    ...getHeadTags(meta).map((tag) =>
-      tag.kind === 'link'
-        ? `<link rel="${tag.rel}" href="${escapeHtml(tag.href)}">`
-        : `<meta ${tag.attr}="${tag.key}" content="${escapeHtml(tag.content)}">`,
-    ),
+    ...getHeadTags(meta).map((tag) => {
+      if (tag.kind === 'link') {
+        const attrs = [
+          `rel="${tag.rel}"`,
+          ...(tag.type ? [`type="${escapeHtml(tag.type)}"`] : []),
+          ...(tag.title ? [`title="${escapeHtml(tag.title)}"`] : []),
+          `href="${escapeHtml(tag.href)}"`,
+        ];
+        return `<link ${attrs.join(' ')}>`;
+      }
+      return `<meta ${tag.attr}="${tag.key}" content="${escapeHtml(tag.content)}">`;
+    }),
   ].join('\n    ');
 
 const managedMetaKeys: Array<{ attr: 'name' | 'property'; key: string }> = getHeadTags({
