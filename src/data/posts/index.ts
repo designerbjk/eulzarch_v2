@@ -109,6 +109,13 @@ export const aiArchitecturePricingBars: PostBar[] = [
   { label: '랜드북 Plus / Pro (월)', value: '8.9~25.9만 원', percent: 100 },
 ];
 
+/** 국토교통부 시행령 입법예고안(2026-11-27) 기준 최초 부과 이후 연차별 이행강제금 가중 비율. 목록 카드와 본문에서 함께 쓴다. */
+export const buildingAct2027Bars: PostBar[] = [
+  { label: '다음 해 (1년 차)', value: '+10% 가중', percent: 20 },
+  { label: '2년 차', value: '+20% 가중', percent: 40 },
+  { label: '3년 차부터', value: '+50% 가중', percent: 100 },
+];
+
 /** 목록에 나오는 순서 */
 export const posts: PostMeta[] = [
   {
@@ -158,6 +165,18 @@ export const posts: PostMeta[] = [
     updatedAt: '2026-12-30',
     lawCheckedAt: '2026-12-30',
     bars: supervisionThresholdBars,
+  },
+  {
+    slug: 'building-act-changes-2027',
+    title: '2027년 달라지는 건축법: 2월 위반건축물 단속부터 8월 방화 기준까지',
+    seoTitle: '2027년 달라지는 건축법, 시행일별 개정 핵심 정리',
+    description:
+      '2027년 2월 12일 위반건축물 연 1회 조사와 이행강제금 가중, 4월 외벽 마감재, 8월 내화채움구조 개정 일정을 정리했습니다. 2026년 11월 이미 시행된 다가구 4층·일조 완화도 함께 구분했습니다.',
+    category: '건축 법령',
+    publishedAt: '2026-12-30',
+    updatedAt: '2026-12-30',
+    lawCheckedAt: '2026-12-30',
+    bars: buildingAct2027Bars,
   },
   {
     slug: 'feasibility-study-before-buying-land',
@@ -334,7 +353,7 @@ export const posts: PostMeta[] = [
       '위반건축물 이행강제금은 시가표준액의 50%에 위반면적과 위반별 비율을 곱해 계산합니다. 부과 횟수, 감경 사유, 2027년 2월 12일부터 바뀌는 내용을 정리했습니다.',
     category: '위반건축물',
     publishedAt: '2026-12-26',
-    updatedAt: '2026-12-26',
+    updatedAt: '2026-12-30',
   },
   {
     slug: 'mechanical-parking-removal',

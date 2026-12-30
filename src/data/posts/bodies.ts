@@ -1,4 +1,5 @@
 import { aiArchitectureTools } from './aiArchitectureTools';
+import { buildingAct2027 } from './buildingAct2027';
 import { buildingAgreement } from './buildingAgreement';
 import { cafeRestaurantConversion } from './cafeRestaurantConversion';
 import { constructionSupervision } from './constructionSupervision';
@@ -26,6 +27,7 @@ export const postBodies: Record<string, PostBody> = {
   'architect-design-fee-contract-checklist': designFeeContract,
   'house-to-cafe-restaurant-conversion': cafeRestaurantConversion,
   'construction-supervision-types-guide': constructionSupervision,
+  'building-act-changes-2027': buildingAct2027,
   'feasibility-study-before-buying-land': feasibilityStudy,
   'old-building-remodel-vs-rebuild': oldBuildingRemodel,
   'sunlight-setback-2026': sunlightSetback,

@@ -395,6 +395,8 @@ export const penaltyCharge: PostBody = {
             ['해가 바뀌면', '가중 규정 없음', '처음 부과한 다음 해부터 가중'],
             ['위반 조사', '할 수 있음', '1년에 한 번 이상 해야 함'],
             ['영리·상습 위반', '100% 범위에서 가중', '50% 이상 100% 이하로 가중'],
+            ['사용승인 후 사후조사', '별도 규정 없음', '단독주택 등 승인대로 유지되는지 조사 신설(제22조의2)'],
+            ['시정비용 구상권', '별도 규정 없음', '자기 비용으로 시정한 경우 책임자에게 구상권 행사 근거 신설(제79조 제7항)'],
           ],
         },
         {
@@ -403,7 +405,7 @@ export const penaltyCharge: PostBody = {
         },
         {
           type: 'p',
-          text: '2027년 2월 12일 전에 시정명령을 받은 위반에는 종전 규정을 적용합니다.',
+          text: '2027년 2월 12일 전에 시정명령을 받은 위반에는 종전 규정을 적용합니다. 2월 12일 이후 4월·8월까지 이어지는 개정 일정 전체는 [2027년 달라지는 건축법 정리](/blog/building-act-changes-2027)에서 확인할 수 있습니다.',
         },
       ],
     },
@@ -435,7 +437,7 @@ export const penaltyCharge: PostBody = {
     {
       question: '위반건축물인 줄 모르고 샀습니다. 제가 내야 합니까?',
       answer:
-        '시정명령은 현재 소유자에게도 할 수 있으므로 새 소유자가 부담할 수 있습니다. 위반한 뒤 소유권이 바뀐 경우는 감경 사유에 해당하므로 구청에 확인해 보십시오.',
+        '시정명령은 현재 소유자에게도 할 수 있으므로 새 소유자가 부담할 수 있습니다. 위반한 뒤 소유권이 바뀐 경우는 감경 사유에 해당하므로 구청에 확인해 보십시오. 2027년 2월 12일부터는 자기 비용으로 시정명령을 이행한 경우 위반에 책임이 있는 자에게 구상권을 행사할 수 있는 근거(건축법 제79조 제7항)도 시행됩니다.',
     },
     {
       question: '이행강제금을 내지 않으면 어떻게 됩니까?',
@@ -449,11 +451,11 @@ export const penaltyCharge: PostBody = {
     },
   ],
   sources: [
-    { label: '건축법 제80조·제80조의2', href: 'https://www.law.go.kr/법령/건축법/제80조' },
+    { label: '건축법 제22조의2·제79조·제80조·제80조의2', href: 'https://www.law.go.kr/법령/건축법/제80조' },
     { label: '건축법 시행령 제115조의2~제115조의4, 별표 15', href: 'https://www.law.go.kr/법령/건축법시행령/제115조의3' },
     { label: '건축법 부칙(제21880호) 제1조·제5조', href: 'https://www.law.go.kr/법령/건축법' },
     { label: '건축법 시행령 개정안 입법예고 보도(헤럴드경제, 2026년 11월 30일)', href: 'https://biz.heraldcorp.com/article/10953051' },
     { label: '서울특별시 건축 조례 제45조', href: 'https://www.law.go.kr/자치법규/서울특별시건축조례' },
   ],
-  related: ['legalization-cost', 'building-use-change', 'neighborhood-facility-types'],
+  related: ['building-act-changes-2027', 'legalization-cost', 'building-use-change'],
 };
