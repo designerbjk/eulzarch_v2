@@ -25,6 +25,13 @@ export const hostelTrendBars: PostBar[] = [
   { label: '2026년', value: '117곳', percent: 100 },
 ];
 
+/** 2026년 1~11월 서울 기존건물 숙박 전환·수선(용도변경·증축·대수선, 신축 제외) 229곳의 연면적 분포. 목록 카드와 본문에서 함께 쓴다. */
+export const seoulLodgingSizeBars: PostBar[] = [
+  { label: '1,000㎡ 미만(소형)', value: '161곳 (70%)', percent: 100 },
+  { label: '1,000~3,000㎡', value: '42곳 (18%)', percent: 26 },
+  { label: '3,000㎡ 이상(중·대형)', value: '26곳 (11%)', percent: 16 },
+];
+
 /** 서울 제2종일반주거지역 200㎡ 땅의 기존 4층 상가(지상 480㎡, 용적률 240%) 선택지별 지상 연면적. 목록 카드와 본문에서 함께 쓴다. */
 export const oldBuildingAreaBars: PostBar[] = [
   { label: '기본 기준 신축 (200%)', value: '400㎡', percent: 80 },
@@ -365,6 +372,17 @@ export const posts: PostMeta[] = [
     publishedAt: '2026-12-30',
     updatedAt: '2026-12-30',
     bars: servicedResidenceCorridorBars,
+  },
+  {
+    slug: 'seoul-lodging-remodeling-financing',
+    title: '서울 숙박시설 리모델링·호스텔 전환, 어떤 자금으로 고치고 비용은 어디에 드나요',
+    seoTitle: '서울 호스텔·호텔 리모델링 자금 구조, 관광기금·대출·공사비 정리',
+    description:
+      '2026년 서울 기존건물 숙박 전환·수선 허가 229곳의 규모 분포를 바탕으로 개인 건물주·운영사·펀드별 자금 출처와 관광진흥개발기금·금융권 대출 조건, 소방·주차·하수도원인자부담금 등 비용 구조를 정리했습니다.',
+    category: '창고·숙박',
+    publishedAt: '2026-12-30',
+    updatedAt: '2026-12-30',
+    bars: seoulLodgingSizeBars,
   },
   {
     slug: 'seoul-hostel-conversion-data',

@@ -14,7 +14,7 @@ const rules: Array<{ matches: (project: Project) => boolean; slugs: string[] }> 
   },
   {
     matches: ({ title }) => /호텔|숙박|풀빌라/.test(title),
-    slugs: ['hostel-hotel-conversion', 'building-use-change'],
+    slugs: ['hostel-hotel-conversion', 'seoul-lodging-remodeling-financing', 'building-use-change'],
   },
   {
     matches: ({ title }) => /협정건축/.test(title),

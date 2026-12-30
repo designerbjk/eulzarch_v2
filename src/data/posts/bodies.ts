@@ -10,6 +10,7 @@ import { oldBuildingRemodel } from './oldBuildingRemodel';
 import { floorAreaRatio, sunlightSetback } from './scale';
 import { legalizationCost, penaltyOrLegalization, rooftopBalcony, shopVillaParking } from './legalizationQuestions';
 import { retroactivePermit } from './retroactivePermit';
+import { seoulLodgingFinancing } from './seoulLodgingFinancing';
 import { servicedResidenceConversion } from './servicedResidenceConversion';
 import { violationRelease } from './violationRelease';
 import type { PostBody } from './types';
@@ -37,6 +38,7 @@ export const postBodies: Record<string, PostBody> = {
   'building-demolition-permit-supervision': demolitionPermit,
   'warehouse-building-permit': warehousePermit,
   'serviced-residence-officetel-conversion': servicedResidenceConversion,
+  'seoul-lodging-remodeling-financing': seoulLodgingFinancing,
   'seoul-hostel-conversion-data': hostelData,
   'hostel-hotel-conversion': hostelConversion,
   'farm-hut-rural-shelter': farmShelter,
