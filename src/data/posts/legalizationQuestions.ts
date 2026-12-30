@@ -133,6 +133,7 @@ export const rooftopBalcony: PostBody = {
   ],
   sources: [
     { ...act, label: `${act.label} 제2조·제3조·제6조` },
+    { label: '집합건물의 소유 및 관리에 관한 법률 제15조(공용부분의 변경)', href: 'https://www.law.go.kr/법령/집합건물의소유및관리에관한법률/제15조' },
     { label: '국토교통부 업무처리 가이드 8쪽·9쪽, 18~22쪽, 태백시 게시본', href: guideUrl },
   ],
   related: ['shop-villa-legalization-parking', 'penalty-or-legalization', 'building-penalty-charge'],
@@ -258,6 +259,10 @@ export const shopVillaParking: PostBody = {
       label: '서울특별시 종로구 부설주차장 설치 특례에 관한 조례',
       href: 'https://www.law.go.kr/자치법규/서울특별시종로구부설주차장설치특례에관한조례',
     },
+    {
+      label: '서울특별시 강남구 주차장 설치 및 관리 조례',
+      href: 'https://www.law.go.kr/자치법규/서울특별시강남구주차장설치및관리조례',
+    },
     { label: '국토교통부 업무처리 가이드 9쪽, 15~16쪽, 20쪽, 22쪽, 태백시 게시본', href: guideUrl },
   ],
   related: ['neighborhood-facility-types', 'penalty-or-legalization', 'rooftop-balcony-legalization'],
@@ -370,6 +375,7 @@ export const penaltyOrLegalization: PostBody = {
     { ...act, label: `${act.label} 제6조·제8조·제9조, 부칙 제3조` },
     { label: '국토교통부 업무처리 가이드 14쪽, 17쪽, 23쪽, 태백시 게시본', href: guideUrl },
     { label: '건축법 제80조, 부칙(제21880호) 제5조', href: 'https://www.law.go.kr/법령/건축법/제80조' },
+    { label: '질서위반행위규제법 제18조(자진납부자에 대한 과태료 감경)', href: 'https://www.law.go.kr/법령/질서위반행위규제법/제18조' },
   ],
   related: ['legalization-cost', 'building-penalty-charge', 'rooftop-balcony-legalization'],
 };
@@ -535,7 +541,7 @@ export const legalizationCost: PostBody = {
     { label: '특정건축물 정리에 관한 특별조치법 제6조·제7조·제9조', href: 'https://www.law.go.kr/법령/특정건축물정리에관한특별조치법' },
     { label: '국토교통부 업무처리 가이드 14쪽·17쪽, 태백시 게시본', href: 'https://www.taebaek.go.kr/www/selectBbsNttView.do?key=351&bbsNo=24&nttNo=188793' },
     { label: '건축법 제80조(이행강제금), 제108조·제110조·제111조(벌칙)', href: 'https://www.law.go.kr/법령/건축법/제80조' },
-    { label: '추인 절차에 대한 마포구 설명 보도(뉴스티앤티, 2026년 3월 12일)', href: 'http://www.newstnt.com/news/articleView.html?idxno=595020' },
+    { label: '추인 절차에 대한 마포구 설명 보도(뉴스티앤티, 2026년 3월 12일)', href: 'https://www.newstnt.com/news/articleView.html?idxno=595020' },
     { label: '서울특별시 건축 조례 제45조', href: 'https://www.law.go.kr/자치법규/서울특별시건축조례' },
     { label: '종로구 부설주차장 설치 특례 조례', href: 'https://www.law.go.kr/자치법규/서울특별시종로구부설주차장설치특례에관한조례' },
     { label: '광명시 보도자료(2026년 12월 17일)', href: 'https://news.gm.go.kr/bbs/view.html?idxno=9209&sc_category=' },

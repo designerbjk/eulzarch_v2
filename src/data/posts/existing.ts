@@ -122,6 +122,8 @@ export const buildingUseChange: PostBody = {
     { label: '주차장법 시행령 제6조', href: 'https://www.law.go.kr/법령/주차장법시행령/제6조' },
     { label: '서울특별시 주차장 설치 및 관리 조례 별표 2', href: 'https://www.law.go.kr/자치법규/서울특별시주차장설치및관리조례' },
     { label: '하수도법 제61조', href: 'https://www.law.go.kr/법령/하수도법/제61조' },
+    { label: '서울특별시 하수도 사용 조례', href: 'https://www.law.go.kr/자치법규/서울특별시하수도사용조례' },
+    { label: '환경부 고시, 건축물의 용도별 오수발생량 및 정화조 처리대상인원 산정방법', href: 'https://www.law.go.kr/행정규칙/건축물의용도별오수발생량및정화조처리대상인원산정방법' },
   ],
   related: ['house-to-cafe-restaurant-conversion', 'neighborhood-facility-types', 'major-repair-scope'],
 };

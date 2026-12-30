@@ -481,6 +481,8 @@ export const hostelConversion: PostBody = {
   sources: [
     { label: '관광진흥법 제15조·제16조', href: 'https://www.law.go.kr/법령/관광진흥법/제16조' },
     { label: '관광진흥법 시행령 제13조·제14조, 별표 1', href: 'https://www.law.go.kr/법령/관광진흥법시행령/제13조' },
+    { label: '공중위생관리법 제3조(공중위생영업의 신고)', href: 'https://www.law.go.kr/법령/공중위생관리법/제3조' },
+    { label: '주차장법 시행령 제6조(부설주차장 설치기준 및 용도변경 예외)', href: 'https://www.law.go.kr/법령/주차장법시행령/제6조' },
     { label: '교육환경 보호에 관한 법률 제8조·제9조, 시행령 제22조', href: 'https://www.law.go.kr/법령/교육환경보호에관한법률/제9조' },
     { label: '소방시설 설치 및 관리에 관한 법률 시행령 별표 4', href: 'https://www.law.go.kr/법령/소방시설설치및관리에관한법률시행령' },
     { label: '서울특별시 도시계획 조례 제51조', href: 'https://www.law.go.kr/자치법규/서울특별시도시계획조례' },

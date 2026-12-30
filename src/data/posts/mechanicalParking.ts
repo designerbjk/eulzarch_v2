@@ -202,6 +202,14 @@ export const mechanicalParking: PostBody = {
     { label: '서울특별시 서초구 주차장 설치 및 관리 조례 제28조', href: 'https://www.law.go.kr/자치법규/서울특별시서초구주차장설치및관리조례' },
     { label: '서울특별시 마포구 주차장 설치 및 관리 조례 제21조의5', href: 'https://www.law.go.kr/자치법규/서울특별시마포구주차장설치및관리조례' },
     { label: '서울특별시 종로구 주차장 설치 및 관리 조례 제26조의2', href: 'https://www.law.go.kr/자치법규/서울특별시종로구주차장설치및관리조례' },
+    {
+      label: '법제처 해석 12-0659, 기계식주차장치 철거 시 부지 인근 단독 부설주차장 설치 여부',
+      href: 'https://www.law.go.kr/법령해석례/(12-0659)',
+    },
+    {
+      label: '법제처 해석 19-0532, 기계식주차장치 철거 후 일부 용도변경 시 설치기준 적용 대상',
+      href: 'https://www.law.go.kr/법령해석례/(19-0532)',
+    },
   ],
   projects: ['gallery-42', 'gallery-41', 'gallery-38'],
   related: ['building-use-change', 'major-repair-scope', 'neighborhood-facility-types'],

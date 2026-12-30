@@ -271,7 +271,7 @@ export const designFeeContract: PostBody = {
     { label: '건축법 시행령 제32조·제91조의3(구조안전 확인 및 관계전문기술자 협력)', href: 'https://www.law.go.kr/법령/건축법시행령/제91조의3' },
     { label: '저작권법 제4조·제46조(건축저작물 저작권 및 이용허락)', href: 'https://www.law.go.kr/법령/저작권법/제4조' },
     { label: '대한건축사협회(건축사 업무대가 및 자격 안내)', href: 'https://www.kira.or.kr/' },
-    { label: '건축공간연구원(건축서비스산업 실태조사)', href: 'https://www.auri.re.kr/' },
+    { label: '건축공간연구원 건축도시정책정보센터(건축서비스산업 실태조사)', href: 'https://www.aurum.re.kr/Research/Sub_01_09.aspx' },
   ],
   projects: ['gallery-38', 'gallery-42', 'gallery-60'],
   related: ['feasibility-study-before-buying-land', 'construction-supervision-types-guide', 'floor-area-ratio-calculator'],
