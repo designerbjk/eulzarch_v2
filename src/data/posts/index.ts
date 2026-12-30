@@ -157,6 +157,21 @@ export const posts: PostMeta[] = [
     },
   },
   {
+    slug: 'legalization-examples',
+    title: '양성화 가능한 건축물 사례 9가지, 안 되는 사례 3가지',
+    seoTitle: '불법건축물(위반건축물) 양성화 가능한 건축물 사례 12가지',
+    description:
+      '옥탑방, 베란다, 근생빌라, 방쪼개기, 맹지, 경계 침범, 무허가 주택을 양성화할 수 있는지 그림과 면적 계산으로 보여 줍니다. 신고할 수 없는 사례 3가지도 함께 정리했습니다.',
+    category: '위반건축물',
+    publishedAt: '2026-12-30',
+    updatedAt: '2026-12-30',
+    bars: [
+      { label: '신고 가능', value: '4가지', percent: 80 },
+      { label: '조건 확인', value: '5가지', percent: 100 },
+      { label: '신고 불가', value: '3가지', percent: 60 },
+    ],
+  },
+  {
     slug: 'violation-building-removal-release',
     title: '양성화도 추인도 안 될 때: 원상복구 후 위반건축물 표기 해제 절차',
     seoTitle: '위반건축물 원상복구(철거) 후 건축물대장 표기 해제·말소 절차',

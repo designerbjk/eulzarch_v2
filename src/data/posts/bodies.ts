@@ -9,6 +9,7 @@ import { farmShelter, hostelConversion, multiHousehold, warehousePermit } from '
 import { oldBuildingRemodel } from './oldBuildingRemodel';
 import { floorAreaRatio, sunlightSetback } from './scale';
 import { legalizationCost, penaltyOrLegalization, rooftopBalcony, shopVillaParking } from './legalizationQuestions';
+import { legalizationCases } from './legalizationCases';
 import { retroactivePermit } from './retroactivePermit';
 import { seoulLodgingFinancing } from './seoulLodgingFinancing';
 import { servicedResidenceConversion } from './servicedResidenceConversion';
@@ -22,6 +23,7 @@ export const postBodies: Record<string, PostBody> = {
   'sunlight-setback-2026': sunlightSetback,
   'building-agreement-narrow-lot': buildingAgreement,
   'multi-household-housing-types': multiHousehold,
+  'legalization-examples': legalizationCases,
   'violation-building-removal-release': violationRelease,
   'retroactive-building-permit': retroactivePermit,
   'legalization-cost': legalizationCost,

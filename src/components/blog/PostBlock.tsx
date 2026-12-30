@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Block } from '../../data/posts/types';
+import { CaseBlock, CaseIndex } from './CaseStudy';
 import FloorAreaCalculator from './FloorAreaCalculator';
 import PenaltyRates from './PenaltyRates';
 import PostBars from './PostBars';
@@ -62,6 +63,10 @@ const PostBlock: React.FC<{ block: Block }> = ({ block }) => {
       return <PostTable {...block} />;
     case 'bars':
       return <div className={toolClass}><PostBars bars={block.bars} /></div>;
+    case 'caseIndex':
+      return <CaseIndex cases={block.cases} />;
+    case 'case':
+      return <CaseBlock item={block.item} />;
     case 'tool':
       return <PostTool {...block} />;
   }

@@ -4,7 +4,46 @@ export type Block =
   | { type: 'list'; items: string[]; ordered?: boolean }
   | { type: 'table'; caption: string; headers: string[]; rows: string[][] }
   | { type: 'bars'; bars: PostBar[] }
+  | { type: 'caseIndex'; cases: CaseStudy[] }
+  | { type: 'case'; item: CaseStudy }
   | { type: 'tool'; tool: 'setback' | 'floorArea' | 'useChange' | 'penaltyRates' };
+
+/** yes: 기준에 맞음, check: 조건을 더 맞춰야 함, no: 신고 대상이 아님 */
+export type CaseVerdict = 'yes' | 'check' | 'no';
+
+/** 건물 단면의 한 층. 위층부터 적는다. width는 전체 너비(100)에 대한 비율이다. */
+export interface CaseFloor {
+  label: string;
+  use: 'home' | 'shop' | 'parking';
+  width?: number;
+  /** 허가 없이 늘리거나 바꾼 부분이면 빗금을 넣는다. */
+  violation?: boolean;
+  /** 층 옆에 허가 없이 붙인 부분. 두 줄로 적는다. */
+  added?: { label: [string, string]; width: number };
+}
+
+export type CaseDrawing =
+  | { type: 'floors'; floors: CaseFloor[] }
+  | { type: 'split' }
+  | { type: 'noRoad' }
+  | { type: 'boundary' }
+  | { type: 'house' };
+
+export interface CaseStudy {
+  /** 글 안에서 바로 가는 주소(#id) */
+  id: string;
+  title: string;
+  verdict: CaseVerdict;
+  drawing: CaseDrawing;
+  /** 그림을 못 보는 사람에게 읽어 줄 설명 */
+  drawingAlt: string;
+  situation: string;
+  /** fits가 없으면 맞는지 따로 확인해야 하는 항목이다. */
+  sums: Array<{ label: string; value: string; rule: string; fits?: boolean }>;
+  reason: string;
+  nextTitle: string;
+  next: string[];
+}
 
 export interface PostSection {
   title: string;
