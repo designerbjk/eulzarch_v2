@@ -6,7 +6,9 @@ import PenaltyRates from './PenaltyRates';
 import PostBars from './PostBars';
 import RichText from './RichText';
 import SetbackDiagram from './SetbackDiagram';
-import { toolClass } from '../styles';
+import SunlightSetbackCalculator from './SunlightSetbackCalculator';
+import SupervisionChecker from './SupervisionChecker';
+import { linkClass, toolClass } from '../styles';
 import UseChangeChecker from './UseChangeChecker';
 
 const PostTable: React.FC<Extract<Block, { type: 'table' }>> = ({ caption, headers, rows }) => (
@@ -34,16 +36,76 @@ const PostTable: React.FC<Extract<Block, { type: 'table' }>> = ({ caption, heade
   </div>
 );
 
+const PostLawBox: React.FC<Extract<Block, { type: 'lawBox' }>> = ({ title, checkedAt, items, note }) => (
+  <aside
+    aria-label={title}
+    className="mt-5 border border-line border-t-2 border-t-ink bg-white p-4 sm:p-6"
+  >
+    <div className="flex flex-wrap items-baseline justify-between gap-2">
+      <h3 className="text-base font-semibold text-ink">{title}</h3>
+      {checkedAt && (
+        <span className="text-xs font-medium text-graphite">
+          법령 확인 기준일 <time dateTime={checkedAt}>{checkedAt.replace(/-/g, '.')}</time>
+        </span>
+      )}
+    </div>
+    <dl className="mt-4 divide-y divide-line border-t border-line">
+      {items.map((item) => (
+        <div key={item.statute} className="py-3">
+          <dt className="text-sm font-semibold text-ink">
+            {item.href ? (
+              <a href={item.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                {item.statute} (새 창)
+              </a>
+            ) : (
+              item.statute
+            )}
+          </dt>
+          <dd className="mt-1 text-sm leading-6 text-ink">
+            <RichText text={item.summary} />
+          </dd>
+        </div>
+      ))}
+    </dl>
+    {note && <p className="mt-3 text-xs leading-5 text-graphite">{note}</p>}
+  </aside>
+);
+
+const PostChecklist: React.FC<Extract<Block, { type: 'checklist' }>> = ({ title, items }) => (
+  <div role="region" aria-label={title} className="mt-5 border border-line bg-mist/60 p-4 sm:p-6">
+    <h3 className="text-base font-semibold text-ink">{title}</h3>
+    <ol className="mt-4 divide-y divide-line border-t border-line">
+      {items.map((item, index) => (
+        <li key={item.label} className="py-3.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex h-6 min-w-6 items-center justify-center bg-ink px-1.5 text-xs font-semibold text-white">
+              {item.badge ?? `${index + 1}`}
+            </span>
+            <span className="font-semibold text-ink">{item.label}</span>
+          </div>
+          <p className="mt-1.5 text-[15px] leading-7 text-ink sm:text-base">
+            <RichText text={item.detail} />
+          </p>
+        </li>
+      ))}
+    </ol>
+  </div>
+);
+
 const PostTool: React.FC<Extract<Block, { type: 'tool' }>> = ({ tool }) => {
   switch (tool) {
     case 'setback':
       return <SetbackDiagram />;
+    case 'sunlightCalc':
+      return <SunlightSetbackCalculator />;
     case 'floorArea':
       return <FloorAreaCalculator />;
     case 'useChange':
       return <UseChangeChecker />;
     case 'penaltyRates':
       return <PenaltyRates className={toolClass} />;
+    case 'supervision':
+      return <SupervisionChecker />;
   }
 };
 
@@ -67,6 +129,10 @@ const PostBlock: React.FC<{ block: Block }> = ({ block }) => {
       return <CaseIndex cases={block.cases} />;
     case 'case':
       return <CaseBlock item={block.item} />;
+    case 'lawBox':
+      return <PostLawBox {...block} />;
+    case 'checklist':
+      return <PostChecklist {...block} />;
     case 'tool':
       return <PostTool {...block} />;
   }

@@ -81,8 +81,65 @@ export const servicedResidenceCorridorBars: PostBar[] = [
   { label: '일반 오피스텔(양쪽 거실)', value: '1.8m 이상', percent: 100 },
 ];
 
+/** 신축 총예산 구성 예시(순수 시공비 100 기준 부대비용 비중 비교). 목록 카드와 본문에서 함께 쓴다. */
+export const designFeeCostBars: PostBar[] = [
+  { label: '설계·협력설계·감리비', value: '약 7~12%', percent: 35 },
+  { label: '측량·지반·인입·취득세 등 부대비', value: '약 15~20%', percent: 65 },
+  { label: '순수 시공비 외 합계(예비비 포함)', value: '약 20~30%', percent: 100 },
+];
+
+/** 카페·일반음식점 용도변경 시 면적별 핵심 규제 기준(300㎡ 기준 비율). 목록 카드와 본문에서 함께 쓴다. */
+export const cafeConversionThresholdBars: PostBar[] = [
+  { label: '장애인편의시설(매개시설)', value: '50㎡ 이상', percent: 17 },
+  { label: '다중이용업소(지하 / 지상2층+)', value: '66㎡ / 100㎡', percent: 33 },
+  { label: '1종→2종 근생 · 편의시설 확대', value: '300㎡ 이상', percent: 100 },
+];
+
+/** 건축 공사감리 유형별 주요 면적 기준(5,000㎡ 기준 비율). 목록 카드와 본문에서 함께 쓴다. */
+export const supervisionThresholdBars: PostBar[] = [
+  { label: '직영 시공 제한 · 지정감리 경계', value: '200㎡', percent: 10 },
+  { label: '연속 5개 층 이상 상주감리', value: '3,000㎡', percent: 60 },
+  { label: '일반 건축물 상주감리', value: '5,000㎡', percent: 100 },
+];
+
 /** 목록에 나오는 순서 */
 export const posts: PostMeta[] = [
+  {
+    slug: 'architect-design-fee-contract-checklist',
+    title: '건축 설계비 포함·별도 항목과 계약 전 체크리스트 (협력설계·실시설계·특약)',
+    seoTitle: '건축 설계비 포함·별도 항목과 계약 체크리스트(협력설계·실시설계)',
+    description:
+      '단독·상가주택 설계비에 구조·토목·기계·전기·소방 협력설계비가 포함인지 별도인지, 허가용 도면과 실시설계 도면의 차이, 수정 횟수·CAD(DWG) 저작권·중도해지 특약 체크리스트를 법령 기준으로 정리했습니다.',
+    category: '설계비·계약',
+    publishedAt: '2026-12-30',
+    updatedAt: '2026-12-30',
+    lawCheckedAt: '2026-12-30',
+    bars: designFeeCostBars,
+  },
+  {
+    slug: 'house-to-cafe-restaurant-conversion',
+    title: '단독주택·상가 카페·음식점 용도변경 5대 관문 (주차·정화조·장애인편의시설·소방)',
+    seoTitle: '단독주택·상가 카페·음식점 용도변경 5대 관문과 50㎡·100㎡ 기준',
+    description:
+      '단독주택이나 1층 사무실을 카페(휴게음식점)·일반음식점으로 용도변경할 때 꼭 걸리는 부설주차장(5년·1,000㎡ 예외), 정화조·그리스트랩, 장애인편의시설(50㎡/300㎡), 다중이용업소 소방(66㎡/100㎡), 배기덕트 기준을 정리했습니다.',
+    category: '용도변경·대수선',
+    publishedAt: '2026-12-30',
+    updatedAt: '2026-12-30',
+    lawCheckedAt: '2026-12-30',
+    bars: cafeConversionThresholdBars,
+  },
+  {
+    slug: 'construction-supervision-types-guide',
+    title: '건축 공사감리 종류와 대상 기준: 비상주·상주·허가권자 지정감리, 설계의도 구현',
+    seoTitle: '건축 공사감리 종류·대상 자가진단(비상주·상주·허가권자 지정감리)',
+    description:
+      '용도·연면적·층수·직영 여부에 따라 비상주감리, 허가권자 지정감리, 상주감리 대상을 바로 확인하는 자가진단기와 설계자 감리 가능 예외, 설계의도 구현 계약, 감리비 산정, 착공 후 체크리스트를 정리했습니다.',
+    category: '공사감리',
+    publishedAt: '2026-12-30',
+    updatedAt: '2026-12-30',
+    lawCheckedAt: '2026-12-30',
+    bars: supervisionThresholdBars,
+  },
   {
     slug: 'feasibility-study-before-buying-land',
     title: '토지 매입·사옥 신축 전 ‘가설계(규모검토)’로 무엇을 확인하나요 (항목·준비물·절차)',
@@ -114,12 +171,13 @@ export const posts: PostMeta[] = [
   {
     slug: 'sunlight-setback-2026',
     title: '일조권 사선제한 완화: 높이 17m까지는 5m만 띄웁니다',
-    seoTitle: '일조권 사선제한 완화, 2026년 11월 바뀐 정북일조 기준',
+    seoTitle: '일조권 사선제한 완화, 2026년 11월 바뀐 정북일조 기준·계산기',
     description:
-      '2026년 11월 12일부터 높이 10m 초과 17m 이하 부분은 북쪽 대지경계선에서 5m만 띄우면 됩니다. 종전 기준과의 차이, 적용 시점, 적용되지 않는 땅을 정리했습니다.',
+      '2026년 11월 12일부터 높이 10m 초과 17m 이하 부분은 북쪽 대지경계선에서 5m만 띄우면 됩니다. 종전 기준과의 차이, 정북일조 이격거리 계산기, 적용 시점, 실무 체크리스트를 정리했습니다.',
     category: '건축 규모',
     publishedAt: '2026-12-26',
-    updatedAt: '2026-12-26',
+    updatedAt: '2026-12-30',
+    lawCheckedAt: '2026-12-30',
     image: {
       src: '/project_img/optimized/62-790.webp',
       width: 790,

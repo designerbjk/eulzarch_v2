@@ -123,7 +123,7 @@ export const buildingUseChange: PostBody = {
     { label: '서울특별시 주차장 설치 및 관리 조례 별표 2', href: 'https://www.law.go.kr/자치법규/서울특별시주차장설치및관리조례' },
     { label: '하수도법 제61조', href: 'https://www.law.go.kr/법령/하수도법/제61조' },
   ],
-  related: ['neighborhood-facility-types', 'major-repair-scope', 'hostel-hotel-conversion'],
+  related: ['house-to-cafe-restaurant-conversion', 'neighborhood-facility-types', 'major-repair-scope'],
 };
 
 export const neighborhoodFacility: PostBody = {

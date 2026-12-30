@@ -10,6 +10,8 @@ export interface RouteMeta {
   noindex?: boolean;
   /** 1200×630 공유 이미지. 없으면 회사 공통 이미지를 쓴다. */
   shareImage?: { path: string; alt: string };
+  /** 블로그 글 전용 article 메타 태그 */
+  article?: { publishedAt: string; updatedAt: string; section: string };
 }
 
 type HeadTag =
@@ -43,9 +45,9 @@ const staticPages: Record<string, Omit<RouteMeta, 'canonicalUrl'>> = {
       '2026년 12월 17일 시행된 특별조치법으로 불법건축물(위반건축물)을 양성화할 수 있는 대상과 면적 기준, 과태료, 서류를 정리했습니다. 자가진단으로 신고 대상인지 확인해 보십시오.',
   },
   '/blog': {
-    title: `건축 허가·용도변경·규모검토 안내${titleSuffix}`,
+    title: `건축 허가·설계비·감리·용도변경 안내${titleSuffix}`,
     description:
-      '일조권 사선제한, 건폐율·용적률, 용도변경, 대수선, 이행강제금, 물류창고와 호스텔 허가 기준을 최신 법령에 맞춰 정리한 을지엔지니어링 종합건축사사무소의 안내입니다.',
+      '일조권 사선제한 계산기, 건축설계비 계약 체크리스트, 공사감리 자가진단, 단독주택 카페 용도변경, 건폐율·용적률, 대수선, 위반건축물 정리 기준을 최신 법령에 맞춰 정리한 을지엔지니어링 종합건축사사무소의 안내입니다.',
   },
   '/contact': {
     title: `오시는 길·문의${titleSuffix}`,
@@ -90,6 +92,11 @@ const postMeta = (post: PostMeta): Omit<RouteMeta, 'canonicalUrl'> => ({
   title: `${post.seoTitle}${titleSuffix}`,
   description: post.description,
   shareImage: post.image && { path: `/post_img/og/${post.slug}.jpg`, alt: post.image.alt },
+  article: {
+    publishedAt: post.publishedAt,
+    updatedAt: post.lawCheckedAt ?? post.updatedAt,
+    section: post.category,
+  },
 });
 
 const normalizePath = (pathname: string) => {
@@ -138,12 +145,20 @@ const getHeadTags = (meta: RouteMeta): HeadTag[] => {
   }
 
   tags.push(
-    { kind: 'meta', attr: 'property', key: 'og:type', content: 'website' },
+    { kind: 'meta', attr: 'property', key: 'og:type', content: meta.article ? 'article' : 'website' },
     { kind: 'meta', attr: 'property', key: 'og:site_name', content: site.companyName },
     { kind: 'meta', attr: 'property', key: 'og:locale', content: 'ko_KR' },
     { kind: 'meta', attr: 'property', key: 'og:title', content: meta.title },
     { kind: 'meta', attr: 'property', key: 'og:description', content: meta.description },
   );
+
+  if (meta.article) {
+    tags.push(
+      { kind: 'meta', attr: 'property', key: 'article:published_time', content: meta.article.publishedAt },
+      { kind: 'meta', attr: 'property', key: 'article:modified_time', content: meta.article.updatedAt },
+      { kind: 'meta', attr: 'property', key: 'article:section', content: meta.article.section },
+    );
+  }
 
   if (meta.canonicalUrl) {
     tags.push({ kind: 'meta', attr: 'property', key: 'og:url', content: meta.canonicalUrl });
@@ -184,6 +199,7 @@ export const renderHeadTags = (meta: RouteMeta): string =>
 const managedMetaKeys: Array<{ attr: 'name' | 'property'; key: string }> = getHeadTags({
   ...notFoundMeta,
   canonicalUrl: site.url,
+  article: { publishedAt: '2026-01-01', updatedAt: '2026-01-01', section: '' },
 }).flatMap((tag) => (tag.kind === 'meta' ? [{ attr: tag.attr, key: tag.key }] : []));
 
 /** Keeps the document head in sync during client-side navigation. */

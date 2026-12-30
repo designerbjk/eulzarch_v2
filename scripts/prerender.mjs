@@ -100,6 +100,7 @@ try {
     'utf8',
   );
   await writeFile(join(distDir, 'sitemap.xml'), renderSitemap(sitemapUrls), 'utf8');
+  await writeFile(join(distDir, 'llms.txt'), serverEntry.renderLlmsTxt(), 'utf8');
   await rm(spaHtmlPath, { force: true });
 
   const copiedOriginalThumbnails = (await readdir(join(distDir, 'project_img')))
@@ -110,7 +111,7 @@ try {
     ),
   );
 
-  console.log(`Prerendered ${routes.length} pages, 404.html and sitemap.xml.`);
+  console.log(`Prerendered ${routes.length} pages, 404.html, sitemap.xml and llms.txt.`);
 } finally {
   await rm(ssrDir, { recursive: true, force: true });
 }

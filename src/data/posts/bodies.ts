@@ -1,5 +1,8 @@
 import { buildingAgreement } from './buildingAgreement';
+import { cafeRestaurantConversion } from './cafeRestaurantConversion';
+import { constructionSupervision } from './constructionSupervision';
 import { demolitionPermit } from './demolitionPermit';
+import { designFeeContract } from './designFeeContract';
 import { buildingUseChange, majorRepair, neighborhoodFacility, penaltyCharge } from './existing';
 import { existingBuildingElevator } from './existingBuildingElevator';
 import { feasibilityStudy } from './feasibilityStudy';
@@ -18,6 +21,9 @@ import type { PostBody } from './types';
 
 /** 글 주소(slug)별 본문. 글 화면에서만 불러온다. */
 export const postBodies: Record<string, PostBody> = {
+  'architect-design-fee-contract-checklist': designFeeContract,
+  'house-to-cafe-restaurant-conversion': cafeRestaurantConversion,
+  'construction-supervision-types-guide': constructionSupervision,
   'feasibility-study-before-buying-land': feasibilityStudy,
   'old-building-remodel-vs-rebuild': oldBuildingRemodel,
   'sunlight-setback-2026': sunlightSetback,

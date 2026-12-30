@@ -1,5 +1,5 @@
-import React from 'react';
-import { Link, useParams } from 'react-router';
+import React, { useEffect } from 'react';
+import { Link, useLocation, useParams } from 'react-router';
 import { Phone } from 'lucide-react';
 import PostBlock from '../components/blog/PostBlock';
 import PostCard from '../components/blog/PostCard';
@@ -23,14 +23,16 @@ const getStructuredData = (post: PostMeta, body: PostBody) => {
         '@type': 'Article',
         headline: post.title,
         description: post.description,
+        articleSection: post.category,
         url,
         mainEntityOfPage: url,
         image: `${site.url}${post.image?.src ?? site.ogImagePath}`,
         inLanguage: 'ko',
         datePublished: post.publishedAt,
-        dateModified: post.updatedAt,
+        dateModified: post.lawCheckedAt ?? post.updatedAt,
         author: organization,
         publisher: organization,
+        citation: body.sources.map(({ href }) => href),
       },
       {
         '@type': 'FAQPage',
@@ -43,8 +45,9 @@ const getStructuredData = (post: PostMeta, body: PostBody) => {
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: '블로그', item: `${site.url}/blog` },
-          { '@type': 'ListItem', position: 2, name: post.title, item: url },
+          { '@type': 'ListItem', position: 1, name: '홈', item: `${site.url}/` },
+          { '@type': 'ListItem', position: 2, name: '블로그', item: `${site.url}/blog` },
+          { '@type': 'ListItem', position: 3, name: post.title, item: url },
         ],
       },
     ],
@@ -64,7 +67,15 @@ const Section: React.FC<React.PropsWithChildren<{ id: string; title: string }>> 
 );
 
 const BlogPost: React.FC = () => {
-  const post = findPost(useParams().postSlug);
+  const { postSlug } = useParams();
+  const { hash } = useLocation();
+  const post = findPost(postSlug);
+
+  useEffect(() => {
+    if (!hash) return;
+    const target = document.getElementById(hash.slice(1));
+    target?.scrollIntoView();
+  }, [hash, postSlug]);
 
   const body = post && postBodies[post.slug];
 
@@ -89,9 +100,39 @@ const BlogPost: React.FC = () => {
         </p>
         <h1 className="mt-3 text-3xl font-semibold leading-tight text-ink sm:text-4xl">{post.title}</h1>
         <p className="mt-5 text-lg leading-8 text-ink"><RichText text={body.lead} /></p>
-        <p className="mt-4 text-sm text-graphite">
-          {site.companyName} · 최종 수정 <time dateTime={post.updatedAt}>{formatDate(post.updatedAt)}</time>
+        <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-graphite">
+          <span>{site.companyName}</span>
+          <span aria-hidden="true">·</span>
+          <span>
+            법령 확인 기준일{' '}
+            <time dateTime={post.lawCheckedAt ?? post.updatedAt}>
+              {formatDate(post.lawCheckedAt ?? post.updatedAt)}
+            </time>
+          </span>
+          {post.publishedAt !== (post.lawCheckedAt ?? post.updatedAt) && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>
+                작성 <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
+              </span>
+            </>
+          )}
         </p>
+
+        {body.summary && (
+          <aside aria-labelledby="tldr-title" className="mt-8 border-l-4 border-ink bg-mist p-5 sm:p-6">
+            <h2 id="tldr-title" className="text-base font-semibold text-ink">
+              {body.summary.title ?? '핵심 결론 요약'}
+            </h2>
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-[15px] leading-7 text-ink sm:text-base">
+              {body.summary.points.map((point) => (
+                <li key={point}>
+                  <RichText text={point} />
+                </li>
+              ))}
+            </ul>
+          </aside>
+        )}
 
         {post.image && (
           <figure className="mt-8">

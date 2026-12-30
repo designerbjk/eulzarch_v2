@@ -1,4 +1,16 @@
 /** 문단 안 링크는 [글자](/경로) 또는 [글자](https://주소)로 쓴다. */
+export interface LawCitationItem {
+  statute: string;
+  summary: string;
+  href?: string;
+}
+
+export interface ChecklistItem {
+  label: string;
+  detail: string;
+  badge?: string;
+}
+
 export type Block =
   | { type: 'p'; text: string }
   | { type: 'list'; items: string[]; ordered?: boolean }
@@ -6,7 +18,12 @@ export type Block =
   | { type: 'bars'; bars: PostBar[] }
   | { type: 'caseIndex'; cases: CaseStudy[] }
   | { type: 'case'; item: CaseStudy }
-  | { type: 'tool'; tool: 'setback' | 'floorArea' | 'useChange' | 'penaltyRates' };
+  | { type: 'lawBox'; title: string; checkedAt?: string; items: LawCitationItem[]; note?: string }
+  | { type: 'checklist'; title: string; items: ChecklistItem[] }
+  | {
+      type: 'tool';
+      tool: 'setback' | 'sunlightCalc' | 'floorArea' | 'useChange' | 'penaltyRates' | 'supervision';
+    };
 
 /** yes: 기준에 맞음, check: 조건을 더 맞춰야 함, no: 신고 대상이 아님 */
 export type CaseVerdict = 'yes' | 'check' | 'no';
@@ -76,14 +93,23 @@ export interface PostMeta {
   category: string;
   publishedAt: string;
   updatedAt: string;
+  /** 법령·조례 확인 기준일(YYYY-MM-DD). 생략하면 updatedAt을 쓴다. */
+  lawCheckedAt?: string;
   /** 사진이 없는 글의 목록 막대그림 */
   bars?: PostBar[];
   /** 없으면 목록에 bars가, bars도 없으면 이행강제금 막대그림이 나온다. */
   image?: PostImage;
 }
 
+export interface PostSummary {
+  title?: string;
+  points: string[];
+}
+
 export interface PostBody {
   lead: string;
+  /** 본문 상단 결론 선행(TL;DR) 요약 박스 */
+  summary?: PostSummary;
   sections: PostSection[];
   /** 구조화 데이터에도 그대로 들어가므로 링크를 넣지 않는다. */
   faq: Array<{ question: string; answer: string }>;
