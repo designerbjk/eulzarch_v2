@@ -1,3 +1,4 @@
+import { aiArchitectureTools } from './aiArchitectureTools';
 import { buildingAgreement } from './buildingAgreement';
 import { cafeRestaurantConversion } from './cafeRestaurantConversion';
 import { constructionSupervision } from './constructionSupervision';
@@ -21,6 +22,7 @@ import type { PostBody } from './types';
 
 /** 글 주소(slug)별 본문. 글 화면에서만 불러온다. */
 export const postBodies: Record<string, PostBody> = {
+  'ai-architecture-feasibility-tools-comparison': aiArchitectureTools,
   'architect-design-fee-contract-checklist': designFeeContract,
   'house-to-cafe-restaurant-conversion': cafeRestaurantConversion,
   'construction-supervision-types-guide': constructionSupervision,

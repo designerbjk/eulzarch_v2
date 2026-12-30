@@ -102,8 +102,27 @@ export const supervisionThresholdBars: PostBar[] = [
   { label: '일반 건축물 상주감리', value: '5,000㎡', percent: 100 },
 ];
 
+/** 국내 AI 건축 규모검토 주요 서비스의 단건·구독 진입 가격대(랜드북 Pro 월 25.9만 원 기준 비율). 목록 카드와 본문에서 함께 쓴다. */
+export const aiArchitecturePricingBars: PostBar[] = [
+  { label: '플렉시티 스탠다드 (단건)', value: '19,800원', percent: 8 },
+  { label: '밸류맵 AI (단건 DWG)', value: '약 5만 원', percent: 19 },
+  { label: '랜드북 Plus / Pro (월)', value: '8.9~25.9만 원', percent: 100 },
+];
+
 /** 목록에 나오는 순서 */
 export const posts: PostMeta[] = [
+  {
+    slug: 'ai-architecture-feasibility-tools-comparison',
+    title: 'AI 건축 규모검토·설계 프로그램 비교: 플렉시티·랜드북·빌드잇·해외 툴까지 흐름·가격·대상 정리',
+    seoTitle: 'AI 건축 규모검토·설계 프로그램 비교: 플렉시티·랜드북·빌드잇·TestFit 흐름·가격·ICP',
+    description:
+      '플렉시티(Flexity), 랜드북, 빌드잇, 밸류맵 AI, 하우빌드, 짓다와 TestFit·Zenerate·Autodesk Forma·Snaptrude 등 국내외 AI 건축 프로그램의 작업 흐름(규모검토→사업성→CAD/BIM), 요금제, 편의성, 핵심 고객(ICP)과 건축사 실무 관점의 한계를 정리했습니다.',
+    category: '건축 규모',
+    publishedAt: '2026-12-30',
+    updatedAt: '2026-12-30',
+    lawCheckedAt: '2026-12-30',
+    bars: aiArchitecturePricingBars,
+  },
   {
     slug: 'architect-design-fee-contract-checklist',
     title: '건축 설계비 포함·별도 항목과 계약 전 체크리스트 (협력설계·실시설계·특약)',
