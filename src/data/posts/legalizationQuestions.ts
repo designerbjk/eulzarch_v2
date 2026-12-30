@@ -326,7 +326,7 @@ export const penaltyOrLegalization: PostBody = {
             ['지금 건축 기준에 맞는 위반', '뒤늦게 허가나 신고를 하는 [추인](/blog/retroactive-building-permit)'],
             ['뜯기 쉬운 지붕이나 창고', '철거 비용과 비교'],
             ['단속된 적 없음', '양성화 대상인지부터 확인. 과태료는 5회분'],
-            ['2024년 이후 공사했거나 면적 기준을 넘음', '양성화 대상이 아님. 추인이나 철거를 검토'],
+            ['2024년 이후 공사했거나 면적 기준을 넘음', '양성화 대상이 아님. 추인이나 [원상복구 뒤 해제](/blog/violation-building-removal-release)를 검토'],
           ],
         },
         {

@@ -486,5 +486,5 @@ export const hostelConversion: PostBody = {
     { label: '서울특별시 도시계획 조례 제51조', href: 'https://www.law.go.kr/자치법규/서울특별시도시계획조례' },
   ],
   projects: ['gallery-81', 'gallery-69', 'gallery-46'],
-  related: ['seoul-hostel-conversion-data', 'building-use-change', 'major-repair-scope'],
+  related: ['serviced-residence-officetel-conversion', 'seoul-hostel-conversion-data', 'building-use-change'],
 };

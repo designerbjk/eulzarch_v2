@@ -17,7 +17,11 @@ const rules: Array<{ matches: (project: Project) => boolean; slugs: string[] }> 
     slugs: ['hostel-hotel-conversion', 'building-use-change'],
   },
   {
-    matches: ({ title }) => /다가구|도시형|협정건축/.test(title),
+    matches: ({ title }) => /협정건축/.test(title),
+    slugs: ['building-agreement-narrow-lot', 'floor-area-ratio-calculator', 'sunlight-setback-2026'],
+  },
+  {
+    matches: ({ title }) => /다가구|도시형/.test(title),
     slugs: ['multi-household-housing-types', 'sunlight-setback-2026', 'floor-area-ratio-calculator'],
   },
   {

@@ -161,5 +161,5 @@ export const hostelData: PostBody = {
     { label: '관광진흥법 제15조, 시행령 제14조', href: 'https://www.law.go.kr/법령/관광진흥법시행령/제14조' },
     { label: '서울특별시 도시계획 조례 별표 8·별표 9', href: 'https://www.law.go.kr/자치법규/서울특별시도시계획조례' },
   ],
-  related: ['hostel-hotel-conversion', 'building-use-change', 'major-repair-scope'],
+  related: ['hostel-hotel-conversion', 'serviced-residence-officetel-conversion', 'building-use-change'],
 };

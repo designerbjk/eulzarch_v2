@@ -295,6 +295,7 @@ export const majorRepair: PostBody = {
             '불법 증축 부분이 있으면 대수선 허가 전에 정리할 방법을 함께 정합니다.',
             '외벽 마감재를 바꾸는 건물이 화재 기준 대상(3층 이상, 높이 9m 이상, 1층 필로티 주차장 등)인지 확인합니다.',
             '업종도 함께 바꾼다면 [용도변경](/blog/building-use-change)과 한 번에 진행할 수 있는지 봅니다.',
+            '기존 건물에 승강기를 새로 놓는 경우 외부 증축과 내부 설치의 기준은 [기존 건물 엘리베이터 설치](/blog/existing-building-elevator)에서 따로 정리했습니다.',
           ],
         },
       ],
@@ -330,7 +331,7 @@ export const majorRepair: PostBody = {
     { label: '공동주택관리법 제35조, 시행령 별표 3', href: 'https://www.law.go.kr/법령/공동주택관리법/제35조' },
   ],
   projects: ['gallery-69'],
-  related: ['building-use-change', 'building-penalty-charge'],
+  related: ['existing-building-elevator', 'building-use-change', 'building-penalty-charge'],
 };
 
 export const penaltyCharge: PostBody = {
@@ -411,7 +412,7 @@ export const penaltyCharge: PostBody = {
           type: 'list',
           ordered: true,
           items: [
-            '위반 부분을 철거하거나 원래대로 되돌립니다.',
+            '위반 부분을 철거하거나 원래대로 되돌려 [위반건축물 표기를 해제](/blog/violation-building-removal-release)합니다.',
             '지금 기준에 맞는 위반이라면 허가나 신고 절차를 뒤늦게 밟아 정리합니다. 흔히 [추인](/blog/retroactive-building-permit)이라고 합니다.',
             '2023년 12월 31일 이전에 완공된 소규모 주거용 건축물이라면 [위반건축물 양성화](/news) 대상인지 확인합니다. 신고는 2028년 6월 16일까지이고, 이행강제금 5회분까지 과태료가 나올 수 있습니다.',
           ],

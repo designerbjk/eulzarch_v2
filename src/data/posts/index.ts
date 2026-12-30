@@ -25,8 +25,85 @@ export const hostelTrendBars: PostBar[] = [
   { label: '2026년', value: '117곳', percent: 100 },
 ];
 
+/** 서울 제2종일반주거지역 200㎡ 땅의 기존 4층 상가(지상 480㎡, 용적률 240%) 선택지별 지상 연면적. 목록 카드와 본문에서 함께 쓴다. */
+export const oldBuildingAreaBars: PostBar[] = [
+  { label: '기본 기준 신축 (200%)', value: '400㎡', percent: 80 },
+  { label: '대수선 유지 (240%)', value: '480㎡', percent: 96 },
+  { label: '한시 완화 신축 (250%)', value: '500㎡', percent: 100 },
+];
+
+/** 서울 제1종일반주거지역(조례 용적률 150%, 법정 상한 200%) 기준. 목록 카드와 본문에서 함께 쓴다. */
+export const buildingAgreementBars: PostBar[] = [
+  { label: '기본 용적률', value: '150%', percent: 75 },
+  { label: '협정 20% 완화', value: '180%', percent: 90 },
+  { label: '국토계획법 상한', value: '200%', percent: 100 },
+];
+
+/** 1㎡당 시가표준액 60만 원, 허가 없이 20㎡ 증축(1회분 600만 원)을 시정한 시점별 이행강제금. 목록 카드와 본문에서 함께 쓴다. */
+export const violationReleaseBars: PostBar[] = [
+  { label: '부과 전 원상복구', value: '0원', percent: 0 },
+  { label: '1회 부과 뒤 복구', value: '600만 원', percent: 33 },
+  { label: '3회 부과 뒤 복구', value: '1,800만 원', percent: 100 },
+];
+
+/** 서울 업무시설 1,000㎡(2단 기계식 10대)를 철거할 때 필요한 자주식 주차 대수. 목록 카드와 본문에서 함께 쓴다. */
+export const mechanicalParkingBars: PostBar[] = [
+  { label: '철거 전, 기계식', value: '10대', percent: 100 },
+  { label: '조례 1/2 완화 후', value: '5대', percent: 50 },
+  { label: '2.5m 폭, 현장 4대만 가능', value: '4대(1대 부족)', percent: 40 },
+];
+
+/** 기존 건물에 엘리베이터를 설치할 때 건축면적·바닥면적 산입 여부. 목록 카드와 본문에서 함께 쓴다. */
+export const elevatorAreaBars: PostBar[] = [
+  { label: '장애인용 승강로', value: '면적 제외', percent: 0 },
+  { label: '앞쪽 승강장', value: '면적 산입', percent: 100 },
+  { label: '일반 승강로', value: '면적 산입', percent: 100 },
+];
+
+/** 건물 철거 전 확인하는 연면적 기준(500㎡ 기준 비율). 목록 카드와 본문에서 함께 쓴다. */
+export const demolitionThresholdBars: PostBar[] = [
+  { label: '상가 기관석면조사', value: '50㎡ 이상', percent: 10 },
+  { label: '주택 기관석면조사', value: '200㎡ 이상', percent: 40 },
+  { label: '해체허가(연면적)', value: '500㎡ 이상', percent: 100 },
+];
+
+/** 오피스텔 복도 유효너비 기준. 목록 카드와 본문에서 함께 쓴다. */
+export const servicedResidenceCorridorBars: PostBar[] = [
+  { label: '편복도(한쪽 거실)', value: '1.2m 이상', percent: 67 },
+  { label: '생숙 완화 특례(양쪽 거실)', value: '1.5m 이상', percent: 83 },
+  { label: '일반 오피스텔(양쪽 거실)', value: '1.8m 이상', percent: 100 },
+];
+
 /** 목록에 나오는 순서 */
 export const posts: PostMeta[] = [
+  {
+    slug: 'feasibility-study-before-buying-land',
+    title: '토지 매입·사옥 신축 전 ‘가설계(규모검토)’로 무엇을 확인하나요 (항목·준비물·절차)',
+    seoTitle: '토지 매입·사옥 신축 전 가설계(규모검토) 항목·준비물·절차',
+    description:
+      '토지 계약 전 가설계(규모검토)로 확인하는 용도지역·지구단위계획, 도로·가각전제, 2026년 개정 정북일조, 주차·지하층, 코어 전용률, 철거 조건과 비용 구조·준비물을 정리했습니다.',
+    category: '건축 규모',
+    publishedAt: '2026-12-30',
+    updatedAt: '2026-12-30',
+    image: {
+      src: '/project_img/optimized/38-790.webp',
+      width: 790,
+      height: 790,
+      alt: '지하 1층, 지상 6층 규모의 강동구 길동 사옥 조감도',
+      caption: '강동구 길동 사옥(2022) 조감도. 지하 1층, 지상 6층, 연면적 3,000㎡.',
+    },
+  },
+  {
+    slug: 'old-building-remodel-vs-rebuild',
+    title: '노후 꼬마빌딩, 신축할까 리모델링할까: 기존 용적률 초과 건물 판단법',
+    seoTitle: '노후 꼬마빌딩 신축 vs 리모델링(대수선·증축), 기존 용적률 초과 판단법',
+    description:
+      '과거 기준으로 지어 현행 용적률을 넘긴 노후 상가·꼬마빌딩은 신축하면 면적이 오히려 줄 수 있습니다. 건축물대장 확인법, 대수선·증축·신축 비교표, 서울 4층 건물 시뮬레이션, 사전 검토 항목을 정리했습니다.',
+    category: '용도변경·대수선',
+    publishedAt: '2026-12-30',
+    updatedAt: '2026-12-30',
+    bars: oldBuildingAreaBars,
+  },
   {
     slug: 'sunlight-setback-2026',
     title: '일조권 사선제한 완화: 높이 17m까지는 5m만 띄웁니다',
@@ -45,6 +122,17 @@ export const posts: PostMeta[] = [
     },
   },
   {
+    slug: 'building-agreement-narrow-lot',
+    title: '좁은 땅·맹지, 협정건축·맞벽건축으로 신축하는 조건과 완화 혜택',
+    seoTitle: '협정건축·맞벽건축 차이와 완화 혜택, 좁은 땅·맹지 신축 조건',
+    description:
+      '좁은 땅이나 맹지도 이웃 필지와 건축협정을 맺으면 도로 접도, 건폐율, 지하층, 주차장을 통합 적용받고 최대 20% 완화 혜택을 검토할 수 있습니다. 맞벽건축과의 차이, 가능 구역, 절차, 20년 폐지 제한을 정리했습니다.',
+    category: '건축 규모',
+    publishedAt: '2026-12-30',
+    updatedAt: '2026-12-30',
+    bars: buildingAgreementBars,
+  },
+  {
     slug: 'multi-household-housing-types',
     title: '다가구주택과 다세대주택 차이, 2026년 11월 바뀐 기준',
     seoTitle: '다가구주택 다세대주택 차이, 1,000㎡·4개 층 새 기준',
@@ -60,6 +148,17 @@ export const posts: PostMeta[] = [
       alt: '지상 4층 규모의 연희동 다가구주택 조감도',
       caption: '연희동 다가구주택(2019) 조감도. 지하 1층, 지상 4층.',
     },
+  },
+  {
+    slug: 'violation-building-removal-release',
+    title: '양성화도 추인도 안 될 때: 원상복구 후 위반건축물 표기 해제 절차',
+    seoTitle: '위반건축물 원상복구(철거) 후 건축물대장 표기 해제·말소 절차',
+    description:
+      '특별법 양성화와 추인이 모두 어려운 위반건축물을 원상복구(철거)하고 건축물대장의 위반건축물 표기를 해제(말소)하는 절차입니다. 위반 유형별 철거 범위, 제출 서류, 이행강제금 처리, 임대차·매매 분쟁 시 확인할 점을 정리했습니다.',
+    category: '위반건축물',
+    publishedAt: '2026-12-30',
+    updatedAt: '2026-12-30',
+    bars: violationReleaseBars,
   },
   {
     slug: 'retroactive-building-permit',
@@ -139,6 +238,28 @@ export const posts: PostMeta[] = [
     updatedAt: '2026-12-26',
   },
   {
+    slug: 'mechanical-parking-removal',
+    title: '노후 빌딩 기계식주차장 철거하고 자주식으로 바꾸는 조건과 절차',
+    seoTitle: '기계식주차장 철거 조건과 자주식 전환 절차, 주차대수 1/2 완화',
+    description:
+      '설치 후 5년이 지나 노후·고장으로 못 쓰는 기계식주차장은 신고를 거쳐 철거하고 자주식으로 바꿀 수 있습니다. 지자체 조례의 2분의 1 완화 기준, 10대 규모 2단 기계식 계산 예시, 2.5m 주차구획 규격과 진행 절차를 정리했습니다.',
+    category: '용도변경·대수선',
+    publishedAt: '2026-12-30',
+    updatedAt: '2026-12-30',
+    bars: mechanicalParkingBars,
+  },
+  {
+    slug: 'existing-building-elevator',
+    title: '기존 건물에 엘리베이터 설치할 때: 외부 증축 vs 내부 계단실, 인허가와 기준',
+    seoTitle: '기존 건물 엘리베이터 설치, 외부 증축·내부 계단실 인허가와 기준',
+    description:
+      '3~5층 상가·근린생활시설·다가구주택에 엘리베이터를 새로 설치할 때 외부 증축과 내부 설치의 차이, 증축·대수선 인허가 기준, 장애인용 승강기 면적 제외 특례와 주의점, 진행 순서와 비용 항목을 정리했습니다.',
+    category: '용도변경·대수선',
+    publishedAt: '2026-12-30',
+    updatedAt: '2026-12-30',
+    bars: elevatorAreaBars,
+  },
+  {
     slug: 'building-use-change',
     title: '건물 용도변경, 허가와 신고는 어떻게 다를까',
     seoTitle: '건물 용도변경 허가·신고 차이, 절차와 비용 항목',
@@ -207,6 +328,17 @@ export const posts: PostMeta[] = [
     },
   },
   {
+    slug: 'building-demolition-permit-supervision',
+    title: '건물 철거 전 꼭 확인할 해체허가와 해체신고 기준, 건축사 감리 절차',
+    seoTitle: '건물 철거 해체허가·해체신고 기준과 건축사 상주감리 절차',
+    description:
+      '연면적 500㎡ 미만·높이 12m 미만·지상·지하 3개 층 이하 등 해체신고와 해체허가 기준, 해체계획서 심의, 허가권자 지정 상주감리, 석면 조사와 건축물대장 말소까지 정리했습니다.',
+    category: '용도변경·대수선',
+    publishedAt: '2026-12-30',
+    updatedAt: '2026-12-30',
+    bars: demolitionThresholdBars,
+  },
+  {
     slug: 'warehouse-building-permit',
     title: '물류창고 건축허가: 땅을 사기 전에 확인할 것',
     seoTitle: '물류창고 건축허가 조건, 용도지역·도로·소방 기준',
@@ -222,6 +354,17 @@ export const posts: PostMeta[] = [
       alt: '준공한 여주시 강천면 걸은리 물류센터',
       caption: '여주시 강천면 걸은리 물류센터. 2026년 6월 사용승인을 받았습니다.',
     },
+  },
+  {
+    slug: 'serviced-residence-officetel-conversion',
+    title: '생활형숙박시설(생숙) 오피스텔 용도변경: 2027년 말 유예 종료 전 확인할 4가지 관문',
+    seoTitle: '생활형숙박시설 오피스텔 용도변경, 2027년 말 유예 전 4가지 관문',
+    description:
+      '2025년 9월 말까지 신청한 생활형숙박시설의 이행강제금 부과 유예가 2027년 말 끝납니다. 지구단위계획, 복도폭 완화 특례, 부설주차장, 소유자 동의의 4가지 관문과 숙박업 영업신고 비교, 건축사 사전 타당성 검토 항목을 정리했습니다.',
+    category: '창고·숙박',
+    publishedAt: '2026-12-30',
+    updatedAt: '2026-12-30',
+    bars: servicedResidenceCorridorBars,
   },
   {
     slug: 'seoul-hostel-conversion-data',
