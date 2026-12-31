@@ -26,6 +26,16 @@ export const interactiveTools: InteractiveTool[] = [
     to: '/blog/building-use-change',
   },
   {
+    title: '다락·발코니 면적 제외 계산기',
+    description: '다락 가중평균높이(1.5m/1.8m) 및 발코니 1.5m 공제·산입 면적 계산',
+    to: '/blog/balcony-attic-piloti-area-exclusion#attic-balcony-calculator',
+  },
+  {
+    title: '에너지절약·ZEB 의무 판정기',
+    description: '연면적·용도·공공/민간별 에너지절약계획서 및 ZEB 등급 의무 판정',
+    to: '/blog/green-remodeling-zeb-guide#zeb-energy-checker',
+  },
+  {
     title: '위반건축물 양성화 자가진단',
     description: '특정건축물 특별조치법(2026.12.17 시행) 신고 대상 여부 점검',
     to: '/news#self-check',

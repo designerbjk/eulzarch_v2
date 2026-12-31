@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Block } from '../../data/posts/types';
+import AtticBalconyCalculator from './AtticBalconyCalculator';
 import { CaseBlock, CaseIndex } from './CaseStudy';
 import FloorAreaCalculator from './FloorAreaCalculator';
 import PenaltyRates from './PenaltyRates';
@@ -10,6 +11,7 @@ import SunlightSetbackCalculator from './SunlightSetbackCalculator';
 import SupervisionChecker from './SupervisionChecker';
 import { linkClass, toolClass } from '../styles';
 import UseChangeChecker from './UseChangeChecker';
+import ZebEnergyChecker from './ZebEnergyChecker';
 
 const PostTable: React.FC<Extract<Block, { type: 'table' }>> = ({ caption, headers, rows }) => (
   <div className="mt-5 overflow-x-auto" tabIndex={0} role="region" aria-label={caption}>
@@ -106,6 +108,10 @@ const PostTool: React.FC<Extract<Block, { type: 'tool' }>> = ({ tool }) => {
       return <PenaltyRates className={toolClass} />;
     case 'supervision':
       return <SupervisionChecker />;
+    case 'atticBalcony':
+      return <AtticBalconyCalculator />;
+    case 'zebChecker':
+      return <ZebEnergyChecker />;
   }
 };
 

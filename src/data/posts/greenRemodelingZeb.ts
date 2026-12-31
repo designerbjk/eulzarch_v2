@@ -33,6 +33,7 @@ export const greenRemodelingZeb: PostBody = {
           type: 'p',
           text: '통합 체계에서는 에너지자립률(%)과 연간 단위면적당 1차 에너지소요량(난방·냉방·급탕·조명·환기 5대 에너지 합산) 가운데 더 유리한 기준을 최종 등급으로 인정합니다. 여기에 건축물에너지관리시스템(BEMS) 또는 전자식 원격검침계량기 설치가 공통 필수 요건입니다.',
         },
+        { type: 'tool', tool: 'zebChecker' },
         {
           type: 'table',
           caption: '2025년 통합 개편된 제로에너지건축물(ZEB) 6단계 등급 기준',

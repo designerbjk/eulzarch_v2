@@ -89,7 +89,7 @@ const Blog: React.FC = () => {
           <h2 id="blog-tools-heading" className="text-base font-semibold text-ink">
             바로 쓰는 법규 계산기 · 자가진단 도구
           </h2>
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {interactiveTools.map((tool) => (
               <li key={tool.to} className="relative border border-line bg-white p-4">
                 <h3 className="text-sm font-semibold leading-5 text-ink">

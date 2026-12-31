@@ -1,38 +1,74 @@
+import { academyUseChange } from './academyUseChange';
 import { aiArchitectureTools } from './aiArchitectureTools';
+import { balconyAtticPiloti } from './balconyAtticPiloti';
 import { buildingAct2027 } from './buildingAct2027';
 import { buildingAgreement } from './buildingAgreement';
+import { buildingExtension } from './buildingExtension';
 import { buildingUseChangeCost } from './buildingUseChangeCost';
 import { cafeRestaurantConversion } from './cafeRestaurantConversion';
 import { clinicHospitalConversion } from './clinicHospitalConversion';
 import { constructionDeliveryCm } from './constructionDeliveryCm';
+import { constructionLoanDocs } from './constructionLoanDocs';
 import { constructionSupervision } from './constructionSupervision';
 import { dataCenterPermit } from './dataCenterPermit';
 import { demolitionPermit } from './demolitionPermit';
+import { designContractDispute } from './designContractDispute';
 import { designFeeContract } from './designFeeContract';
+import { designVeCost } from './designVeCost';
+import { detachedHouseRemodeling } from './detachedHouseRemodeling';
 import { buildingUseChange, majorRepair, neighborhoodFacility, penaltyCharge } from './existing';
 import { existingBuildingElevator } from './existingBuildingElevator';
 import { feasibilityStudy } from './feasibilityStudy';
+import { finalInspectionChecklist } from './finalInspectionChecklist';
+import { gangnamLegalization } from './gangnamLegalization';
 import { greenRemodelingZeb } from './greenRemodelingZeb';
 import { hostelData } from './hostelData';
 import { mechanicalParking } from './mechanicalParking';
+import { mixedUseHouseTax } from './mixedUseHouseTax';
+import { narrowRoadBlindLand } from './narrowRoadBlindLand';
 import { farmShelter, hostelConversion, multiHousehold, warehousePermit } from './newBuild';
 import { oldBuildingRemodel } from './oldBuildingRemodel';
+import { permitVsNotification } from './permitVsNotification';
 import { publicArchitectureRenewal } from './publicArchitectureRenewal';
+import { rcExteriorInsulation } from './rcExteriorInsulation';
 import { redevelopmentLegalization } from './redevelopmentLegalization';
 import { floorAreaRatio, sunlightSetback } from './scale';
 import { legalizationCost, penaltyOrLegalization, rooftopBalcony, shopVillaParking } from './legalizationQuestions';
 import { legalizationCases } from './legalizationCases';
 import { retroactivePermit } from './retroactivePermit';
+import { seismicStructural } from './seismicStructural';
 import { seniorResidenceDaycare } from './seniorResidenceDaycare';
 import { seoulLodgingFinancing } from './seoulLodgingFinancing';
 import { servicedResidenceConversion } from './servicedResidenceConversion';
+import { shopHouseParking } from './shopHouseParking';
+import { slopeSiteRetainingWall } from './slopeSiteRetainingWall';
 import { smallBuildingValueAdd } from './smallBuildingValueAdd';
 import { smallScaleRedevelopment } from './smallScaleRedevelopment';
+import { useChangeSelfFiling } from './useChangeSelfFiling';
+import { violationBuyingLease } from './violationBuyingLease';
 import { violationRelease } from './violationRelease';
 import type { PostBody } from './types';
 
 /** 글 주소(slug)별 본문. 글 화면에서만 불러온다. */
 export const postBodies: Record<string, PostBody> = {
+  'balcony-attic-piloti-area-exclusion': balconyAtticPiloti,
+  'mixed-use-house-capital-gains-tax-design': mixedUseHouseTax,
+  'academy-use-change-500sqm-checklist': academyUseChange,
+  'narrow-road-blind-land-building-permit': narrowRoadBlindLand,
+  'building-approval-final-inspection-checklist': finalInspectionChecklist,
+  'seismic-structural-engineer-requirements': seismicStructural,
+  'building-permit-vs-notification-seumter': permitVsNotification,
+  'shop-house-parking-circulation-planning': shopHouseParking,
+  'rc-exterior-insulation-thermal-bridge-condensation': rcExteriorInsulation,
+  'design-ve-cost-reduction-without-quality-loss': designVeCost,
+  'construction-loan-progress-documents': constructionLoanDocs,
+  'design-contract-termination-copyright-dispute': designContractDispute,
+  'slope-site-retaining-wall-soil-survey': slopeSiteRetainingWall,
+  'gangnam-violation-building-legalization': gangnamLegalization,
+  'building-extension-permit-vs-notification': buildingExtension,
+  'detached-house-remodeling-permit-guide': detachedHouseRemodeling,
+  'use-change-without-architect-self-filing': useChangeSelfFiling,
+  'violation-building-buying-lease-checklist': violationBuyingLease,
   'building-use-change-cost': buildingUseChangeCost,
   'redevelopment-violation-legalization-guide': redevelopmentLegalization,
   'senior-residence-daycare-guide': seniorResidenceDaycare,
