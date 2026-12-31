@@ -175,6 +175,20 @@ const BlogPost: React.FC = () => {
           )}
         </p>
 
+        {post.image && (
+          <figure className="mt-8">
+            <img
+              src={post.image.src}
+              alt={post.image.alt}
+              width={post.image.width}
+              height={post.image.height}
+              decoding="async"
+              className="mx-auto max-h-[36rem] w-full object-contain"
+            />
+            <figcaption className="mt-2 text-sm leading-6 text-graphite">{post.image.caption}</figcaption>
+          </figure>
+        )}
+
         {body.summary && (
           <aside aria-labelledby="tldr-title" className="mt-8 border-l-4 border-ink bg-mist p-5 sm:p-6">
             <h2 id="tldr-title" className="text-base font-semibold text-ink">
@@ -216,20 +230,6 @@ const BlogPost: React.FC = () => {
             </ol>
           </details>
         </nav>
-
-        {post.image && (
-          <figure className="mt-8">
-            <img
-              src={post.image.src}
-              alt={post.image.alt}
-              width={post.image.width}
-              height={post.image.height}
-              decoding="async"
-              className="max-h-[30rem] w-full object-cover"
-            />
-            <figcaption className="mt-2 text-sm text-graphite">{post.image.caption}</figcaption>
-          </figure>
-        )}
 
         {body.sections.map((section, index) => (
           <React.Fragment key={section.title}>

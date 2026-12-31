@@ -85,8 +85,10 @@ export interface PostImage {
 /** 목록, 검색 제목, 사이트맵에 쓰는 정보 */
 export interface PostMeta {
   slug: string;
-  /** 본문 제목(h1)과 목록 제목 */
+  /** 본문 제목(h1) */
   title: string;
+  /** 목록과 공유 이미지에 쓰는 짧은 제목 */
+  cardTitle?: string;
   /** 검색 결과에 나오는 제목. 회사 이름은 자동으로 붙는다. */
   seoTitle: string;
   description: string;
@@ -95,9 +97,8 @@ export interface PostMeta {
   updatedAt: string;
   /** 법령·조례 확인 기준일(YYYY-MM-DD). 생략하면 updatedAt을 쓴다. */
   lawCheckedAt?: string;
-  /** 사진이 없는 글의 목록 막대그림 */
+  /** 이전 글 형식과 호환하기 위한 수치. 목록에서는 사용하지 않는다. */
   bars?: PostBar[];
-  /** 없으면 목록에 bars가, bars도 없으면 이행강제금 막대그림이 나온다. */
   image?: PostImage;
 }
 

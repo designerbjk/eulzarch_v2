@@ -1,37 +1,41 @@
 import React from 'react';
 import { Link } from 'react-router';
-import { postPath, type PostMeta } from '../../data/posts';
-import PenaltyRates from './PenaltyRates';
-import PostBars from './PostBars';
+import { postCover, postPath, type PostMeta } from '../../data/posts';
 import { cardLinkClass } from '../styles';
 
-const PostCard: React.FC<{ post: PostMeta; heading: 'h2' | 'h3' | 'h4' }> = ({ post, heading: Heading }) => (
-  <li className="relative flex flex-col overflow-hidden border border-line bg-white">
-    <div className="relative aspect-[4/3] overflow-hidden bg-mist">
-      {post.image ? (
+interface PostCardProps {
+  post: PostMeta;
+  heading: 'h2' | 'h3' | 'h4';
+  featured?: boolean;
+}
+
+const PostCard: React.FC<PostCardProps> = ({ post, heading: Heading, featured = false }) => {
+  const image = postCover(post);
+  return (
+    <li className={`group relative ${featured ? 'col-span-full grid items-center bg-mist sm:grid-cols-2' : ''}`}>
+      <div className="aspect-[4/3] w-full overflow-hidden bg-mist">
         <img
-          src={post.image.src}
+          src={image.src}
           alt=""
-          width={post.image.width}
-          height={post.image.height}
-          loading="lazy"
+          width={image.width}
+          height={image.height}
+          loading={featured ? 'eager' : 'lazy'}
           decoding="async"
-          className="absolute inset-0 h-full w-full object-cover"
+          className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.025]"
         />
-      ) : (
-        <div aria-hidden="true" className="absolute inset-0 flex flex-col justify-center px-6">
-          {post.bars ? <PostBars bars={post.bars} /> : <PenaltyRates />}
+      </div>
+      <div className={featured ? 'p-5 md:p-8 xl:p-14' : 'pb-4 pt-4'}>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 text-sm">
+          <p className="font-semibold text-graphite">{post.category}</p>
+          <time dateTime={post.updatedAt} className="tabular-nums text-graphite">{post.updatedAt.replace(/-/g, '.')}</time>
         </div>
-      )}
-    </div>
-    <div className="flex flex-1 flex-col p-5">
-      <p className="text-sm font-semibold text-ink">{post.category}</p>
-      <Heading className="mt-2 text-balance text-lg font-semibold leading-7 text-ink">
-        <Link to={postPath(post)} className={`${cardLinkClass} after:absolute after:inset-0`}>{post.title}</Link>
-      </Heading>
-      <time dateTime={post.updatedAt} className="mt-auto pt-3 text-sm text-graphite">{post.updatedAt.replace(/-/g, '.')}</time>
-    </div>
-  </li>
-);
+        <Heading className={`mt-2 text-balance font-semibold text-ink ${featured ? 'text-2xl leading-snug lg:mt-5 lg:text-4xl lg:leading-tight' : 'text-lg leading-7'}`}>
+          <Link to={postPath(post)} className={`${cardLinkClass} after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-4`}>{post.cardTitle ?? post.title}</Link>
+        </Heading>
+        {featured && <p className="mt-5 hidden leading-7 text-graphite lg:block">{post.description}</p>}
+      </div>
+    </li>
+  );
+};
 
 export default PostCard;

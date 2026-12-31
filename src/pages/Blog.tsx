@@ -14,7 +14,7 @@ const categories = [ALL, ...Array.from(new Set(posts.map((post) => post.category
 
 const matchesQuery = (post: PostMeta, tokens: string[]) => {
   if (tokens.length === 0) return true;
-  const haystack = `${post.title} ${post.seoTitle} ${post.description} ${post.category}`.toLowerCase();
+  const haystack = `${post.title} ${post.cardTitle ?? ''} ${post.seoTitle} ${post.description} ${post.category}`.toLowerCase();
   return tokens.every((token) => haystack.includes(token));
 };
 
@@ -180,7 +180,14 @@ const Blog: React.FC = () => {
 
         {visiblePosts.length > 0 ? (
           <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {visiblePosts.map((post) => <PostCard key={post.slug} post={post} heading="h2" />)}
+            {visiblePosts.map((post, index) => (
+              <PostCard
+                key={post.slug}
+                post={post}
+                heading="h2"
+                featured={index === 0 && !trimmedQuery && selectedCategory === ALL}
+              />
+            ))}
           </ul>
         ) : (
           <div className="mt-8 border border-line bg-mist p-8 text-center">

@@ -8,7 +8,7 @@ const rates: Array<[string, number]> = [
   ['무신고 건축', 70],
 ];
 
-/** 위반별 비율 막대그림. 본문과 목록 카드에서 함께 쓴다. */
+/** 본문의 위반 유형별 비율 막대그림 */
 const PenaltyRates: React.FC<{ className?: string }> = ({ className = '' }) => (
   <dl className={`space-y-3 ${className}`}>
     {rates.map(([name, percent]) => (

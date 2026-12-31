@@ -1,7 +1,7 @@
 import React from 'react';
 import type { PostBar } from '../../data/posts/types';
 
-/** 사진이 없는 글의 목록 카드에 넣는 막대그림 */
+/** 본문에서 항목별 수치를 비교하는 막대그림 */
 const PostBars: React.FC<{ bars: PostBar[] }> = ({ bars }) => (
   <dl className="space-y-3">
     {bars.map(({ label, value, percent }) => (

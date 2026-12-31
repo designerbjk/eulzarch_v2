@@ -1,5 +1,5 @@
 import { site } from '../config/site';
-import { postPath, posts, type PostMeta } from '../data/posts';
+import { postCover, postPath, posts, type PostMeta } from '../data/posts';
 import { projects_data, type Project } from '../data/Projects_Data';
 
 export interface RouteMeta {
@@ -95,7 +95,7 @@ const postMeta = (post: PostMeta): Omit<RouteMeta, 'canonicalUrl'> => ({
   description: post.description,
   shareImage: {
     path: `/post_img/og/${post.slug}.jpg`,
-    alt: post.image?.alt ?? `${post.title} — ${site.companyName}`,
+    alt: `${post.cardTitle ?? post.title} — ${postCover(post).alt}`,
   },
   article: {
     publishedAt: post.publishedAt,
