@@ -89,7 +89,7 @@ export const buildingUseChange: PostBody = {
         },
         {
           type: 'p',
-          text: '같은 면적이라도 공사가 필요한지에 따라 총비용이 크게 달라집니다. 임대차 계약이나 매매 계약 전에 도면과 건축물대장으로 공사 범위부터 확인하는 편이 안전합니다.',
+          text: '같은 면적이라도 공사가 필요한지에 따라 총비용이 크게 달라집니다. 임대차 계약이나 매매 계약 전에 도면과 건축물대장으로 공사 범위부터 확인하는 편이 안전합니다. 항목별 비용 변수와 계약 전 체크리스트는 [용도변경 비용 정리](/blog/building-use-change-cost)에서 더 자세히 볼 수 있습니다.',
         },
       ],
     },
@@ -125,7 +125,7 @@ export const buildingUseChange: PostBody = {
     { label: '서울특별시 하수도 사용 조례', href: 'https://www.law.go.kr/자치법규/서울특별시하수도사용조례' },
     { label: '환경부 고시, 건축물의 용도별 오수발생량 및 정화조 처리대상인원 산정방법', href: 'https://www.law.go.kr/행정규칙/건축물의용도별오수발생량및정화조처리대상인원산정방법' },
   ],
-  related: ['house-to-cafe-restaurant-conversion', 'neighborhood-facility-types', 'major-repair-scope'],
+  related: ['building-use-change-cost', 'house-to-cafe-restaurant-conversion', 'neighborhood-facility-types'],
 };
 
 export const neighborhoodFacility: PostBody = {

@@ -179,8 +179,27 @@ export const redevelopmentLegalizationBars: PostBar[] = [
   { label: '정비구역 내 근생빌라', value: '+ 구청·조합 확인', percent: 100 },
 ];
 
+/** 용도변경 유형별 비용이 커지는 단계 비교. 목록 카드와 본문에서 함께 쓴다. */
+export const buildingUseChangeCostBars: PostBar[] = [
+  { label: '같은 시설군 (기재내용 변경)', value: '도면·접수 중심', percent: 25 },
+  { label: '신고·허가 (500㎡ 미만·무공사)', value: '사용승인 생략', percent: 55 },
+  { label: '주차·소방·구조·하수도 동반', value: '공사비·부담금 추가', percent: 100 },
+];
+
 /** 목록에 나오는 순서 */
 export const posts: PostMeta[] = [
+  {
+    slug: 'building-use-change-cost',
+    title: '용도변경 비용, 왜 건물마다 다를까요: 5가지 비용 항목과 주차·소방·계약 전 체크리스트',
+    seoTitle: '용도변경 비용 항목별 정리: 도면·구조·소방·주차·하수도 부담금과 계약 전 체크리스트',
+    description:
+      '용도변경 비용이 건물마다 크게 달라지는 이유를 도면·실측, 구조 검토, 소방·피난 공사, 주차장 확보, 하수도 원인자부담금 5가지 항목으로 정리했습니다. 사용승인 5년·1,000㎡ 미만 주차장 면제 조건과 예외, 임대차 계약 전 체크리스트와 견적 질문까지 확인하세요.',
+    category: '용도변경·대수선',
+    publishedAt: '2026-12-31',
+    updatedAt: '2026-12-31',
+    lawCheckedAt: '2026-12-31',
+    bars: buildingUseChangeCostBars,
+  },
   {
     slug: 'redevelopment-violation-legalization-guide',
     title: '위반건축물 양성화 핵심 정리: 4가지 통과 조건과 재개발 입주권·감정평가 기준',
@@ -463,12 +482,13 @@ export const posts: PostMeta[] = [
   {
     slug: 'legalization-cost',
     title: '위반건축물 양성화 비용, 설계비보다 과태료를 먼저 보세요',
-    seoTitle: '불법건축물(위반건축물) 양성화 비용: 설계비와 과태료',
+    seoTitle: '불법건축물(위반건축물) 양성화 비용: 설계비·과태료·견적 체크리스트 6가지',
     description:
-      '공개된 불법건축물 양성화 설계비는 200만~500만 원입니다. 여기에 이행강제금 5회분까지 과태료가 붙을 수 있습니다. 상황별 계산 예시와 견적을 받을 때 물어볼 것을 정리했습니다.',
+      '공개된 불법건축물 양성화 설계비는 200만~500만 원이며 구청 신고 수수료는 없습니다. 여기에 이행강제금 5회분까지 과태료가 붙을 수 있습니다. 상황별 계산 예시, 견적 전 준비 서류와 물어볼 6가지 체크리스트를 정리했습니다.',
     category: '위반건축물',
     publishedAt: '2026-12-26',
-    updatedAt: '2026-12-26',
+    updatedAt: '2026-12-31',
+    lawCheckedAt: '2026-12-31',
     bars: legalizationCostBars,
   },
   {

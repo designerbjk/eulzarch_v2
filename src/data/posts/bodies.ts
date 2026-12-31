@@ -1,6 +1,7 @@
 import { aiArchitectureTools } from './aiArchitectureTools';
 import { buildingAct2027 } from './buildingAct2027';
 import { buildingAgreement } from './buildingAgreement';
+import { buildingUseChangeCost } from './buildingUseChangeCost';
 import { cafeRestaurantConversion } from './cafeRestaurantConversion';
 import { clinicHospitalConversion } from './clinicHospitalConversion';
 import { constructionDeliveryCm } from './constructionDeliveryCm';
@@ -32,6 +33,7 @@ import type { PostBody } from './types';
 
 /** 글 주소(slug)별 본문. 글 화면에서만 불러온다. */
 export const postBodies: Record<string, PostBody> = {
+  'building-use-change-cost': buildingUseChangeCost,
   'redevelopment-violation-legalization-guide': redevelopmentLegalization,
   'senior-residence-daycare-guide': seniorResidenceDaycare,
   'small-scale-redevelopment-old-newtown': smallScaleRedevelopment,
