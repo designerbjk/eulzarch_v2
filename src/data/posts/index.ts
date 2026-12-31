@@ -199,6 +199,13 @@ export const posts: PostMeta[] = [
     publishedAt: '2026-12-31',
     updatedAt: '2026-12-31',
     lawCheckedAt: '2026-12-31',
+    image: {
+      src: '/post_img/covers/balcony-attic-piloti-area-exclusion.webp',
+      width: 716,
+      height: 537,
+      alt: '박공지붕 아래 다락과 발코니, 필로티 주차장을 드러낸 주택 단면 모형',
+      caption: '지붕 아래부터 기둥 사이까지 바닥면적을 따로 검토할 공간을 한눈에 보여 줍니다. (AI 생성 이미지)',
+    },
   },
   {
     slug: 'mixed-use-house-capital-gains-tax-design',
@@ -211,6 +218,13 @@ export const posts: PostMeta[] = [
     publishedAt: '2026-12-31',
     updatedAt: '2026-12-31',
     lawCheckedAt: '2026-12-31',
+    image: {
+      src: '/post_img/covers/mixed-use-house-capital-gains-tax-design.webp',
+      width: 716,
+      height: 537,
+      alt: '모퉁이 점포 위로 두 개 층에 주거 공간을 배치한 상가주택 모형',
+      caption: '저층 상가와 위층 주택이 한 건물에 들어선 예시입니다. (AI 생성 이미지)',
+    },
   },
   {
     slug: 'academy-use-change-500sqm-checklist',
@@ -223,6 +237,13 @@ export const posts: PostMeta[] = [
     publishedAt: '2026-12-31',
     updatedAt: '2026-12-31',
     lawCheckedAt: '2026-12-31',
+    image: {
+      src: '/post_img/covers/academy-use-change-500sqm-checklist.webp',
+      width: 716,
+      height: 537,
+      alt: '교탁과 칠판을 향해 책상을 배치한 학원 강의실 모형',
+      caption: '상가 내부를 강의실로 바꾼 모습을 가정했습니다. (AI 생성 이미지)',
+    },
   },
   {
     slug: 'narrow-road-blind-land-building-permit',
@@ -235,6 +256,13 @@ export const posts: PostMeta[] = [
     publishedAt: '2026-12-31',
     updatedAt: '2026-12-31',
     lawCheckedAt: '2026-12-31',
+    image: {
+      src: '/post_img/covers/narrow-road-blind-land-building-permit.webp',
+      width: 716,
+      height: 537,
+      alt: '건물이 밀집한 골목 끝에 나무색 주택이 있는 모형',
+      caption: '골목에서 대지로 이어지는 진입 경로를 위에서 본 모습입니다. (AI 생성 이미지)',
+    },
   },
   {
     slug: 'building-approval-final-inspection-checklist',
@@ -247,6 +275,13 @@ export const posts: PostMeta[] = [
     publishedAt: '2026-12-31',
     updatedAt: '2026-12-31',
     lawCheckedAt: '2026-12-31',
+    image: {
+      src: '/project_img/optimized/43-790.webp',
+      width: 790,
+      height: 790,
+      alt: '거리에서 올려다본 군자역 상업시설의 유리 외벽',
+      caption: '을지건축의 군자역 상업시설(2012). 지하 1층, 지상 11층 규모입니다.',
+    },
   },
   {
     slug: 'seismic-structural-engineer-requirements',
@@ -259,6 +294,13 @@ export const posts: PostMeta[] = [
     publishedAt: '2026-12-31',
     updatedAt: '2026-12-31',
     lawCheckedAt: '2026-12-31',
+    image: {
+      src: '/post_img/covers/seismic-structural-engineer-requirements.webp',
+      width: 716,
+      height: 537,
+      alt: '콘크리트 골조에 검은색 X자 가새를 설치한 구조 모형',
+      caption: '기둥과 보 사이에 대각선 보강재를 둔 예시입니다. (AI 생성 이미지)',
+    },
   },
   {
     slug: 'building-permit-vs-notification-seumter',
@@ -271,6 +313,13 @@ export const posts: PostMeta[] = [
     publishedAt: '2026-12-31',
     updatedAt: '2026-12-31',
     lawCheckedAt: '2026-12-31',
+    image: {
+      src: '/post_img/covers/building-permit-vs-notification-seumter.webp',
+      width: 716,
+      height: 537,
+      alt: '도면과 서류 위에 놓인 건물 모형과 나무 도장',
+      caption: '건축허가와 신고를 위해 도면과 서류를 준비하는 과정을 표현했습니다. (AI 생성 이미지)',
+    },
   },
   {
     slug: 'shop-house-parking-circulation-planning',
@@ -283,6 +332,13 @@ export const posts: PostMeta[] = [
     publishedAt: '2026-12-31',
     updatedAt: '2026-12-31',
     lawCheckedAt: '2026-12-31',
+    image: {
+      src: '/post_img/covers/shop-house-parking-circulation-planning.webp',
+      width: 716,
+      height: 537,
+      alt: '상가 출입구와 주차 구획 세 면, 계단실을 위에서 본 모형',
+      caption: '상가주택 1층의 보행 동선과 차량 진입 공간을 함께 살펴보는 예시입니다. (AI 생성 이미지)',
+    },
   },
   {
     slug: 'rc-exterior-insulation-thermal-bridge-condensation',
@@ -295,6 +351,13 @@ export const posts: PostMeta[] = [
     publishedAt: '2026-12-31',
     updatedAt: '2026-12-31',
     lawCheckedAt: '2026-12-31',
+    image: {
+      src: '/post_img/covers/rc-exterior-insulation-thermal-bridge-condensation.webp',
+      width: 716,
+      height: 537,
+      alt: '평지붕 가장자리의 단열재와 방수층을 드러낸 단면 모형',
+      caption: '외벽과 지붕이 만나는 모서리를 확대한 개념도입니다. (AI 생성 이미지)',
+    },
   },
   {
     slug: 'design-ve-cost-reduction-without-quality-loss',
@@ -307,6 +370,13 @@ export const posts: PostMeta[] = [
     publishedAt: '2026-12-31',
     updatedAt: '2026-12-31',
     lawCheckedAt: '2026-12-31',
+    image: {
+      src: '/post_img/covers/design-ve-cost-reduction-without-quality-loss.webp',
+      width: 716,
+      height: 537,
+      alt: '주택 모형 주변에 놓인 석재와 나무 마감재 견본, 계산기',
+      caption: '마감재를 바꿨을 때 공사비와 품질이 어떻게 달라질지 비교하는 모습입니다. (AI 생성 이미지)',
+    },
   },
   {
     slug: 'construction-loan-progress-documents',
@@ -319,6 +389,13 @@ export const posts: PostMeta[] = [
     publishedAt: '2026-12-31',
     updatedAt: '2026-12-31',
     lawCheckedAt: '2026-12-31',
+    image: {
+      src: '/post_img/covers/construction-loan-progress-documents.webp',
+      width: 716,
+      height: 537,
+      alt: '공정표 위에 놓인 골조 공사 현장 모형과 동전',
+      caption: '공사 진행 단계에 따라 필요한 자금을 표현했습니다. (AI 생성 이미지)',
+    },
   },
   {
     slug: 'design-contract-termination-copyright-dispute',
@@ -331,6 +408,13 @@ export const posts: PostMeta[] = [
     publishedAt: '2026-12-31',
     updatedAt: '2026-12-31',
     lawCheckedAt: '2026-12-31',
+    image: {
+      src: '/post_img/covers/design-contract-termination-copyright-dispute.webp',
+      width: 716,
+      height: 537,
+      alt: '두 쪽으로 나뉜 주택 모형과 설계도, 만년필',
+      caption: '도면과 모형을 나누어 설계 계약이 중간에 끝난 상황을 표현했습니다. (AI 생성 이미지)',
+    },
   },
   {
     slug: 'slope-site-retaining-wall-soil-survey',
@@ -343,6 +427,13 @@ export const posts: PostMeta[] = [
     publishedAt: '2026-12-31',
     updatedAt: '2026-12-31',
     lawCheckedAt: '2026-12-31',
+    image: {
+      src: '/post_img/covers/slope-site-retaining-wall-soil-survey.webp',
+      width: 716,
+      height: 537,
+      alt: '층층이 쌓은 지형 위에 주택과 계단식 옹벽을 배치한 모형',
+      caption: '경사지에서 대지 높이에 따라 옹벽을 여러 단으로 나눈 예시입니다. (AI 생성 이미지)',
+    },
   },
   {
     slug: 'gangnam-violation-building-legalization',
@@ -355,6 +446,13 @@ export const posts: PostMeta[] = [
     publishedAt: '2026-12-31',
     updatedAt: '2026-12-31',
     lawCheckedAt: '2026-12-31',
+    image: {
+      src: '/post_img/covers/gangnam-violation-building-legalization.webp',
+      width: 716,
+      height: 537,
+      alt: '돋보기로 벽돌 건물의 옥상 증축부를 살펴보는 그림',
+      caption: '옥상에 추가한 공간을 확인하는 가상의 장면입니다. (AI 생성 이미지)',
+    },
   },
   {
     slug: 'building-extension-permit-vs-notification',
@@ -367,6 +465,13 @@ export const posts: PostMeta[] = [
     publishedAt: '2026-12-31',
     updatedAt: '2026-12-31',
     lawCheckedAt: '2026-12-31',
+    image: {
+      src: '/post_img/covers/building-extension-permit-vs-notification.webp',
+      width: 716,
+      height: 537,
+      alt: '기존 흰색 주택 옆에 낮은 목조 공간을 덧붙인 모형',
+      caption: '기존 집의 한쪽 벽을 따라 실내 공간을 넓힌 수평 증축 예시입니다. (AI 생성 이미지)',
+    },
   },
   {
     slug: 'detached-house-remodeling-permit-guide',
@@ -379,6 +484,13 @@ export const posts: PostMeta[] = [
     publishedAt: '2026-12-31',
     updatedAt: '2026-12-31',
     lawCheckedAt: '2026-12-31',
+    image: {
+      src: '/project_img/optimized/63-790.webp',
+      width: 790,
+      height: 790,
+      alt: '마당을 향해 박공지붕과 창이 이어지는 대천 단독주택 외관',
+      caption: '을지건축의 대천 주택(2005) 준공 사진입니다. 지붕과 외벽 구성을 보여 줍니다.',
+    },
   },
   {
     slug: 'use-change-without-architect-self-filing',
@@ -391,6 +503,13 @@ export const posts: PostMeta[] = [
     publishedAt: '2026-12-31',
     updatedAt: '2026-12-31',
     lawCheckedAt: '2026-12-31',
+    image: {
+      src: '/post_img/covers/use-change-without-architect-self-filing.webp',
+      width: 716,
+      height: 537,
+      alt: '점포 모형 옆 노트북 화면에 열린 평면도',
+      caption: '직접 용도변경을 신청하기 전에 도면을 검토하는 모습입니다. (AI 생성 이미지)',
+    },
   },
   {
     slug: 'violation-building-buying-lease-checklist',
@@ -403,6 +522,13 @@ export const posts: PostMeta[] = [
     publishedAt: '2026-12-31',
     updatedAt: '2026-12-31',
     lawCheckedAt: '2026-12-31',
+    image: {
+      src: '/post_img/covers/violation-building-buying-lease-checklist.webp',
+      width: 716,
+      height: 537,
+      alt: '평면도 위에 놓인 건물 모형과 열쇠, 돋보기',
+      caption: '매매나 임대차 계약 전에 도면과 현장을 대조하는 과정을 표현했습니다. (AI 생성 이미지)',
+    },
   },
   {
     slug: 'building-use-change-cost',
