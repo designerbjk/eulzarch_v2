@@ -34,8 +34,14 @@ export interface SiteConfig {
   archiveStartYear?: number;
   /** 회사 핵심 전문 분야 (Organization.knowsAbout 및 회사소개 신뢰 정보) */
   specialties?: string[];
-  /** 카카오톡 채널 상담 URL. 값을 넣으면 상담 안내·간편 상담 폼에 버튼이 자동 노출됩니다. */
+  /** 카카오톡 채널 상담 URL. 값을 넣으면 상담 안내·간편 상담 폼과 조직 sameAs에 자동 반영됩니다. */
   kakaoChannelUrl?: string;
+  /** 구글 비즈니스 프로필 URL. 값을 넣으면 조직 JSON-LD sameAs에 자동 반영됩니다. */
+  googleBusinessProfileUrl?: string;
+  /** 네이버 플레이스 URL. 값을 넣으면 조직 JSON-LD sameAs에 자동 반영됩니다. */
+  naverPlaceUrl?: string;
+  /** 유튜브 채널 URL. 값을 넣으면 조직 JSON-LD sameAs에 자동 반영됩니다. */
+  youtubeUrl?: string;
   /** 대표자·감수자 정보. 값을 넣으면 회사소개, 블로그 감수 정보 박스, JSON-LD Person에 자동 반영됩니다. */
   principalArchitect?: PrincipalArchitect;
 }
