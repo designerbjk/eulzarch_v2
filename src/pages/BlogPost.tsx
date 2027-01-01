@@ -46,16 +46,37 @@ const toolSchemaMeta: Record<string, { name: string; description: string }> = {
 
 const getStructuredData = (post: PostMeta, body: PostBody) => {
   const url = `${site.url}${postPath(post)}`;
-  const organization = { '@type': 'Organization', '@id': site.organizationId, name: site.companyName };
-  const author = site.principalArchitect
+  const webPageId = `${url}#webpage`;
+  const organization = {
+    '@type': 'Organization',
+    '@id': site.organizationId,
+    name: site.companyName,
+    url: `${site.url}/`,
+  };
+  const principal = site.principalArchitect;
+  const principalId = principal ? (principal.id ?? `${site.url}/company#principal-architect`) : undefined;
+  const personAuthor = principal
     ? {
         '@type': 'Person',
-        name: site.principalArchitect.name,
-        jobTitle: site.principalArchitect.title,
-        ...(site.principalArchitect.licenseNo ? { identifier: site.principalArchitect.licenseNo } : {}),
+        '@id': principalId,
+        name: principal.name,
+        jobTitle: principal.title,
+        url: `${site.url}/company#leadership`,
+        ...(principal.description ? { description: principal.description } : {}),
+        ...(principal.licenseNo ? { identifier: principal.licenseNo } : {}),
+        ...(principal.knowsAbout?.length ? { knowsAbout: principal.knowsAbout } : {}),
         worksFor: organization,
       }
-    : organization;
+    : undefined;
+  const personRef = principal && principalId
+    ? {
+        '@type': 'Person',
+        '@id': principalId,
+        name: principal.name,
+        jobTitle: principal.title,
+        worksFor: { '@id': site.organizationId },
+      }
+    : undefined;
 
   const embeddedToolKey = body.sections
     .flatMap((section) => section.blocks)
@@ -66,17 +87,27 @@ const getStructuredData = (post: PostMeta, body: PostBody) => {
     '@context': 'https://schema.org',
     '@graph': [
       {
+        '@type': 'WebPage',
+        '@id': webPageId,
+        url,
+        name: post.title,
+        inLanguage: 'ko',
+        isPartOf: { '@id': site.websiteId },
+        ...(personRef ? { reviewedBy: personRef } : {}),
+      },
+      {
         '@type': 'Article',
         headline: post.title,
         description: post.description,
         articleSection: post.category,
         url,
-        mainEntityOfPage: url,
+        mainEntityOfPage: { '@id': webPageId },
         image: `${site.url}/post_img/og/${post.slug}.jpg`,
         inLanguage: 'ko',
         datePublished: post.publishedAt,
         dateModified: post.lawCheckedAt ?? post.updatedAt,
-        author,
+        author: personAuthor ?? organization,
+        ...(personRef ? { editor: personRef } : {}),
         publisher: organization,
         citation: body.sources.map(({ href }) => href),
       },
@@ -208,7 +239,18 @@ const BlogPost: React.FC = () => {
         <h1 className="mt-3 text-3xl font-semibold leading-tight text-ink sm:text-4xl">{post.title}</h1>
         <p className="mt-5 text-lg leading-8 text-ink"><RichText text={body.lead} /></p>
         <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-graphite">
-          <span>{site.companyName}</span>
+          <Link to="/company" className={cardLinkClass}>{site.companyName}</Link>
+          {site.principalArchitect && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>
+                감수{' '}
+                <Link to="/company#leadership" className={`font-medium text-ink ${cardLinkClass}`}>
+                  {site.principalArchitect.name} {site.principalArchitect.title}
+                </Link>
+              </span>
+            </>
+          )}
           <span aria-hidden="true">·</span>
           <span>
             법령 확인 기준일{' '}
@@ -404,7 +446,9 @@ const BlogPost: React.FC = () => {
           <dl className="mt-4 grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
             <div>
               <dt className="text-graphite">작성 사무소</dt>
-              <dd className="mt-0.5 font-semibold text-ink">{site.companyName}</dd>
+              <dd className="mt-0.5 font-semibold text-ink">
+                <Link to="/company" className={cardLinkClass}>{site.companyName}</Link>
+              </dd>
             </div>
             <div>
               <dt className="text-graphite">담당 본부</dt>
@@ -412,16 +456,25 @@ const BlogPost: React.FC = () => {
             </div>
             {site.principalArchitect && (
               <div className="sm:col-span-2">
-                <dt className="text-graphite">감수 건축사</dt>
+                <dt className="text-graphite">
+                  {site.principalArchitect.licenseNo ? '감수 건축사' : '대표 감수'}
+                </dt>
                 <dd className="mt-0.5 font-semibold text-ink">
-                  {site.principalArchitect.name} · {site.principalArchitect.title}
+                  <Link to="/company#leadership" className={cardLinkClass}>
+                    {site.principalArchitect.name} · {site.principalArchitect.title}
+                  </Link>
                   {site.principalArchitect.licenseNo && ` (${site.principalArchitect.licenseNo})`}
                 </dd>
+                {site.principalArchitect.description && (
+                  <dd className="mt-1 text-xs leading-5 text-graphite">
+                    {site.principalArchitect.description}
+                  </dd>
+                )}
               </div>
             )}
             <div>
               <dt className="text-graphite">소재지</dt>
-              <dd className="mt-0.5 text-ink">{site.address}</dd>
+              <dd className="mt-0.5 text-ink">{site.roadAddress ?? site.address}</dd>
             </div>
             <div>
               <dt className="text-graphite">법령 확인 기준일</dt>
@@ -440,6 +493,7 @@ const BlogPost: React.FC = () => {
           </p>
           <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-ink">
             <Link to="/company" className={linkClass}>회사소개</Link>
+            <Link to="/company#editorial-standards" className={linkClass}>작성·감수 원칙</Link>
             <Link to="/business" className={linkClass}>업무내용·진행 과정</Link>
             <Link to="/project/gallery" className={linkClass}>건축설계사례</Link>
           </div>
