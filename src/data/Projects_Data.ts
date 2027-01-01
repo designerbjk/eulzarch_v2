@@ -150,7 +150,7 @@ export const projects_data: Project[] = [
     title: '2022 화양동 지구단위계획구역 협정건축',
     category: '주상복합/공동주택',
     imageUrl: getImageUrl('1'),
-    description: '면적: 78,389㎡',
+    description: '광진구 화양동 지구단위계획구역 건축협정 계획',
     slug: 'gallery-1'
   },
   {

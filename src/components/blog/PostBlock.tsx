@@ -7,6 +7,7 @@ import PenaltyRates from './PenaltyRates';
 import PostBars from './PostBars';
 import RichText from './RichText';
 import SetbackDiagram from './SetbackDiagram';
+import SewerageFeeCalculator from './SewerageFeeCalculator';
 import SunlightSetbackCalculator from './SunlightSetbackCalculator';
 import SupervisionChecker from './SupervisionChecker';
 import { linkClass, toolClass } from '../styles';
@@ -112,6 +113,8 @@ const PostTool: React.FC<Extract<Block, { type: 'tool' }>> = ({ tool }) => {
       return <AtticBalconyCalculator />;
     case 'zebChecker':
       return <ZebEnergyChecker />;
+    case 'sewerageFee':
+      return <SewerageFeeCalculator />;
   }
 };
 

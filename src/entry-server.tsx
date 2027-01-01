@@ -6,6 +6,7 @@ import { site } from './config/site';
 import { legalization } from './data/legalization';
 import { postPath, posts } from './data/posts';
 import { projects_data } from './data/Projects_Data';
+import { interactiveTools } from './data/tools';
 
 export { getPrerenderRoutes, getRouteMeta, notFoundMeta, renderHeadTags } from './seo/routeMeta';
 
@@ -96,11 +97,13 @@ export const renderLlmsTxt = (): string => {
     `- [오시는 길·무료 상담 문의](${site.url}/contact): ${site.address}, 전화 ${site.phone}, 이메일 ${site.email}`,
     '',
     '## 인터랙티브 계산기 · 자가진단 도구',
-    `- [2026 개정 정북일조 이격거리 계산기](${site.url}/blog/sunlight-setback-2026#sunlight-calculator): 2026.11.12 시행 높이 10~17m 구간 5m 완화 적용 시 북측 이격거리 및 상층부 유효 깊이 비교`,
-    `- [건축 공사감리 대상 자가진단기](${site.url}/blog/construction-supervision-types-guide#supervision-checker): 용도·연면적·층수·시공 방식에 따른 상주감리·허가권자 지정감리·비상주감리 판정`,
-    `- [건폐율·용적률 계산기](${site.url}/blog/floor-area-ratio-calculator): 서울 용도지역별 건폐율·용적률 및 2028년 5월 한시 완화 면적 계산`,
-    `- [건물 용도변경 허가·신고 확인기](${site.url}/blog/building-use-change): 건축법 제19조 9개 시설군 기준 허가·신고·기재내용 변경 여부 판정`,
-    `- [위반건축물 양성화 자가진단](${site.url}/news#self-check): 특정건축물 특별조치법 신고 가능성 및 근거 조문 진단`,
+    ...interactiveTools.map((tool) => `- [${tool.title}](${site.url}${tool.to}): ${tool.description}`),
+    '',
+    '## 1차 공공데이터 집계 · 독창 실무 리포트',
+    `- [서울에서 호스텔로 바뀐 건물, 허가 기록 117곳을 세어 봤습니다](${site.url}/blog/seoul-hostel-conversion-data): 2026년 1~11월 서울 신규 숙박 용도변경 117곳 층별 전수 집계(250~300㎡ 30곳 vs 300~350㎡ 0곳)`,
+    `- [서울 숙박시설 리모델링·호스텔 전환 자금·비용 구조](${site.url}/blog/seoul-lodging-remodeling-financing): 2026년 1~11월 서울 기존건물 숙박 전환·수선 허가 229곳 규모 분포 및 금융·비용 분석`,
+    `- [건폐율·용적률 계산기와 2026 서울 광진구 한시 완화 실제 활용 집계](${site.url}/blog/floor-area-ratio-calculator): 2026년 광진구 제2종일반주거 신축 60건 중 35건(58.3%) 용적률 200% 초과 집계 포함`,
+    `- [용도변경 비용·서울 하수도 원인자부담금 계산기·잔금 전 매매 타임라인](${site.url}/blog/building-use-change-cost): 2026년 서울 용도변경 3,687건(강남구 713건 1위) 집계와 4개 물재생센터 단가 계산기`,
     '',
     '## 건축 실무 가이드 (주제별 전체 목록)',
     ...postSections,

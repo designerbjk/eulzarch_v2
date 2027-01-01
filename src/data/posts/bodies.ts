@@ -12,6 +12,7 @@ import { constructionLoanDocs } from './constructionLoanDocs';
 import { constructionSupervision } from './constructionSupervision';
 import { dataCenterPermit } from './dataCenterPermit';
 import { demolitionPermit } from './demolitionPermit';
+import { developmentPermit } from './developmentPermit';
 import { designContractDispute } from './designContractDispute';
 import { designFeeContract } from './designFeeContract';
 import { designVeCost } from './designVeCost';
@@ -35,6 +36,7 @@ import { redevelopmentLegalization } from './redevelopmentLegalization';
 import { floorAreaRatio, sunlightSetback } from './scale';
 import { legalizationCost, penaltyOrLegalization, rooftopBalcony, shopVillaParking } from './legalizationQuestions';
 import { legalizationCases } from './legalizationCases';
+import { legalizationTaxOrdinance } from './legalizationTaxOrdinance';
 import { retroactivePermit } from './retroactivePermit';
 import { seismicStructural } from './seismicStructural';
 import { seniorResidenceDaycare } from './seniorResidenceDaycare';
@@ -51,6 +53,8 @@ import type { PostBody } from './types';
 
 /** 글 주소(slug)별 본문. 글 화면에서만 불러온다. */
 export const postBodies: Record<string, PostBody> = {
+  'violation-legalization-tax-ordinance': legalizationTaxOrdinance,
+  'development-permit-guide': developmentPermit,
   'balcony-attic-piloti-area-exclusion': balconyAtticPiloti,
   'mixed-use-house-capital-gains-tax-design': mixedUseHouseTax,
   'academy-use-change-500sqm-checklist': academyUseChange,

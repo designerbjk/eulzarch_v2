@@ -13,6 +13,37 @@ import { postBodies } from '../data/posts/bodies';
 import type { PostBody } from '../data/posts/types';
 import { projects_data } from '../data/Projects_Data';
 
+const toolSchemaMeta: Record<string, { name: string; description: string }> = {
+  sunlightCalc: {
+    name: '2026 개정 정북일조 이격거리 계산기',
+    description: '건축법 제61조 10~17m 5m 완화 적용 시 북측 대지경계선 이격거리와 상층부 유효 깊이를 비교 계산합니다.',
+  },
+  floorArea: {
+    name: '건폐율·용적률 계산기',
+    description: '서울 용도지역별 건폐율·용적률과 2028년 5월 한시 완화 지상 연면적 한도를 계산합니다.',
+  },
+  useChange: {
+    name: '건물 용도변경 허가·신고 확인기',
+    description: '건축법 제19조 9개 시설군 기준으로 허가·신고·건축물대장 기재내용 변경 여부를 판정합니다.',
+  },
+  supervision: {
+    name: '건축 공사감리 대상 자가진단기',
+    description: '연면적·층수·용도·시공 방식에 따라 상주감리·허가권자 지정감리·비상주감리 대상을 판정합니다.',
+  },
+  atticBalcony: {
+    name: '다락·발코니 면적 제외 계산기',
+    description: '건축법 시행령 제119조 기준 다락 가중평균높이(1.5m/1.8m)와 발코니 1.5m 공제·산입 면적을 계산합니다.',
+  },
+  zebChecker: {
+    name: '에너지절약·ZEB 의무 판정기',
+    description: '연면적·용도·공공/민간 구분에 따른 에너지절약계획서 제출 및 ZEB 등급 의무 여부를 판정합니다.',
+  },
+  sewerageFee: {
+    name: '서울 하수도 원인자부담금 계산기',
+    description: '환경부 고시 오수발생량 원단위와 서울특별시 공고 제2026-481호 처리구역별 단가로 용도변경 시 10톤 초과 여부와 예상 원인자부담금을 계산합니다.',
+  },
+};
+
 const getStructuredData = (post: PostMeta, body: PostBody) => {
   const url = `${site.url}${postPath(post)}`;
   const organization = { '@type': 'Organization', '@id': site.organizationId, name: site.companyName };
@@ -25,6 +56,11 @@ const getStructuredData = (post: PostMeta, body: PostBody) => {
         worksFor: organization,
       }
     : organization;
+
+  const embeddedToolKey = body.sections
+    .flatMap((section) => section.blocks)
+    .find((block) => block.type === 'tool' && block.tool in toolSchemaMeta);
+  const toolInfo = embeddedToolKey && embeddedToolKey.type === 'tool' ? toolSchemaMeta[embeddedToolKey.tool] : undefined;
 
   return {
     '@context': 'https://schema.org',
@@ -60,6 +96,21 @@ const getStructuredData = (post: PostMeta, body: PostBody) => {
           { '@type': 'ListItem', position: 3, name: post.title, item: url },
         ],
       },
+      ...(toolInfo
+        ? [
+            {
+              '@type': 'WebApplication',
+              name: toolInfo.name,
+              description: toolInfo.description,
+              url,
+              applicationCategory: 'UtilitiesApplication',
+              operatingSystem: 'All',
+              inLanguage: 'ko',
+              offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
+              publisher: organization,
+            },
+          ]
+        : []),
     ],
   };
 };

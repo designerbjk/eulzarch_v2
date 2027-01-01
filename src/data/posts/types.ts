@@ -30,7 +30,8 @@ export type Block =
         | 'penaltyRates'
         | 'supervision'
         | 'atticBalcony'
-        | 'zebChecker';
+        | 'zebChecker'
+        | 'sewerageFee';
     };
 
 /** yes: 기준에 맞음, check: 조건을 더 맞춰야 함, no: 신고 대상이 아님 */

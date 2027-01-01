@@ -36,6 +36,11 @@ export const interactiveTools: InteractiveTool[] = [
     to: '/blog/green-remodeling-zeb-guide#zeb-energy-checker',
   },
   {
+    title: '서울 하수도 원인자부담금 계산기',
+    description: '용도변경 전·후 업종과 면적으로 10톤 초과 여부와 서울 4개 처리구역 예상 부담금 계산',
+    to: '/blog/building-use-change-cost#sewerage-fee-calculator',
+  },
+  {
     title: '위반건축물 양성화 자가진단',
     description: '특정건축물 특별조치법(2026.12.17 시행) 신고 대상 여부 점검',
     to: '/news#self-check',
