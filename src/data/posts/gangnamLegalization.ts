@@ -57,7 +57,7 @@ export const gangnamLegalization: PostBody = {
         },
         {
           type: 'p',
-          text: '옥탑방·베란다·방쪼개기·맹지 등 구체적인 해당 여부는 [위반건축물 양성화 자가진단](/news)과 [양성화 가능·불가 사례 12가지](/blog/legalization-examples)에서 먼저 대조해 볼 수 있습니다.',
+          text: '옥탑방·베란다·방쪼개기·맹지 등 구체적인 해당 여부는 [위반건축물 양성화 자가진단](/news)과 [양성화 가능·불가 사례 12가지](/blog/legalization-examples)에서 먼저 대조해 볼 수 있습니다. 2023년 12월 31일 이전 완공·주거사용 증빙 준비는 [완공·주거사용 입증 실무 가이드](/blog/legalization-completion-date-proof)를, 다세대·빌라 옥상이나 공용부분 동의율·일조 심의 대응은 [빌라 공용부분 양성화 동의율과 일조·경계 분쟁](/blog/villa-common-area-legalization-consent)을 함께 보십시오.',
         },
       ],
     },
@@ -103,12 +103,12 @@ export const gangnamLegalization: PostBody = {
         },
         {
           type: 'p',
-          text: '과태료는 이행강제금 5회분에서 현재 소유자가 이미 낸 이행강제금을 뺀 금액이며, 5회 이상 부과받아 모두 냈다면 추가 과태료가 없습니다. 전세사기피해자 결정문을 받은 소유자가 취득한 피해주택은 과태료와 주차장 의무가 모두 면제됩니다. 근생빌라 주차장 산정과 과태료 계산 구조는 [근생빌라 양성화와 주차장 기준](/blog/shop-villa-legalization-parking)과 [양성화 비용 정리](/blog/legalization-cost)에서 자세히 확인할 수 있습니다.',
+          text: '과태료는 이행강제금 5회분에서 현재 소유자가 이미 낸 이행강제금을 뺀 금액이며, 5회 이상 부과받아 모두 냈다면 추가 과태료가 없습니다. 전세사기피해자 결정문을 받은 소유자가 취득한 피해주택은 과태료와 주차장 의무가 모두 면제됩니다. 내 건물의 1회 이행강제금과 특별법 과태료·유지 누적액은 [이행강제금·양성화 과태료 계산기](/blog/penalty-or-legalization#legalization-penalty-calculator)에서 바로 시뮬레이션할 수 있고, 근생빌라 주차장 산정과 총비용은 [근생빌라 양성화와 주차장 기준](/blog/shop-villa-legalization-parking)과 [양성화 비용 정리](/blog/legalization-cost)에서 자세히 확인할 수 있습니다. 이미 시정명령이나 계고서를 받은 상태라면 [위반건축물 적발·시정명령 대응 타임라인](/blog/violation-corrective-order-penalty-timeline)에서 의견제출과 감경 절차를 먼저 점검하십시오.',
         },
         {
           type: 'lawBox',
           title: '1차 법령 · 조문 근거',
-          checkedAt: '2026-12-31',
+          checkedAt: '2027-01-01',
           items: [
             {
               statute: '특정건축물 정리에 관한 특별조치법 제2조·제3조·제6조·제7조·제9조',
@@ -144,7 +144,7 @@ export const gangnamLegalization: PostBody = {
       blocks: [
         {
           type: 'p',
-          text: '건축사 사무소와 현장조사를 진행하기 전에 강남구청 건축민원지원센터(02-3423-5073~7)에서 확인해야 할 사항과, 소유자가 미리 모아 둘 서류를 아래 점검표로 정리했습니다.',
+          text: '강남구는 다세대·다가구 밀집 주거지와 삼성동·역삼동·논현동·대치동 일대 노후 상가주택이 섞여 있어, 현장 실측 시 인접 대지 경계·정북일조·옥상 공용부분·근생 주차장 기준이 복합적으로 얽히는 사례가 많습니다. 강남구 삼성동 소재 종합건축사사무소인 을지엔지니어링 종합건축사사무소는 현장 실측과 배치·평면·입면·단면 설계도서·현장조사서 작성부터 강남구 건축위원회 심의·보완 대응까지 한 흐름으로 검토합니다. 현장조사를 진행하기 전에 강남구청 건축민원지원센터(02-3423-5073~7)에서 확인할 사항과 소유자가 미리 모아 둘 서류를 아래 점검표로 정리했습니다.',
         },
         {
           type: 'checklist',
@@ -178,7 +178,7 @@ export const gangnamLegalization: PostBody = {
               badge: '서류 준비 5',
               label: '2023년 12월 31일 이전 완공·주거 사용 객관적 증빙',
               detail:
-                '항공사진(국토정보플랫폼), 재산세 과세증명, 공사 계약서·영수증, 근생빌라의 경우 2023년 말 이전 전기·가스·수도 고지서와 통신 설치 기록을 여러 개 모아 둡니다.',
+                '항공사진(국토정보플랫폼), 재산세 과세증명, 공사 계약서·영수증, 근생빌라의 경우 2023년 말 이전 전기·가스·수도 고지서와 통신 설치 기록을 여러 개 모아 둡니다. 세부 증빙 조합은 [완공·주거사용 입증 가이드](/blog/legalization-completion-date-proof)를 참고하십시오.',
             },
             {
               badge: '현장조사 6',
@@ -230,5 +230,5 @@ export const gangnamLegalization: PostBody = {
     { label: '서울특별시 강남구 주차장 설치 및 관리 조례', href: 'https://www.law.go.kr/자치법규/서울특별시강남구주차장설치및관리조례' },
     { label: '강남구청 공식 홈페이지(건축민원·구정소식 안내)', href: 'https://www.gangnam.go.kr' },
   ],
-  related: ['shop-villa-legalization-parking', 'legalization-cost', 'redevelopment-violation-legalization-guide'],
+  related: ['legalization-completion-date-proof', 'villa-common-area-legalization-consent', 'violation-corrective-order-penalty-timeline'],
 };

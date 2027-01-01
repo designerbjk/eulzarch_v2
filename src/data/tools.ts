@@ -41,6 +41,11 @@ export const interactiveTools: InteractiveTool[] = [
     to: '/blog/building-use-change-cost#sewerage-fee-calculator',
   },
   {
+    title: '위반건축물 이행강제금·양성화 과태료 계산기',
+    description: '시가표준액·위반면적·유형·기납부 횟수로 1회 이행강제금, 특별법 과태료, 2027년 가중 누적액 비교',
+    to: '/blog/penalty-or-legalization#legalization-penalty-calculator',
+  },
+  {
     title: '위반건축물 양성화 자가진단',
     description: '특정건축물 특별조치법(2026.12.17 시행) 신고 대상 여부 점검',
     to: '/news#self-check',

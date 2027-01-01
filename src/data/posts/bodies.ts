@@ -36,6 +36,7 @@ import { redevelopmentLegalization } from './redevelopmentLegalization';
 import { floorAreaRatio, sunlightSetback } from './scale';
 import { legalizationCost, penaltyOrLegalization, rooftopBalcony, shopVillaParking } from './legalizationQuestions';
 import { legalizationCases } from './legalizationCases';
+import { legalizationCompletionProof } from './legalizationCompletionProof';
 import { legalizationTaxOrdinance } from './legalizationTaxOrdinance';
 import { retroactivePermit } from './retroactivePermit';
 import { seismicStructural } from './seismicStructural';
@@ -47,12 +48,17 @@ import { slopeSiteRetainingWall } from './slopeSiteRetainingWall';
 import { smallBuildingValueAdd } from './smallBuildingValueAdd';
 import { smallScaleRedevelopment } from './smallScaleRedevelopment';
 import { useChangeSelfFiling } from './useChangeSelfFiling';
+import { villaCommonAreaConsent } from './villaCommonAreaConsent';
 import { violationBuyingLease } from './violationBuyingLease';
+import { violationCorrectiveTimeline } from './violationCorrectiveTimeline';
 import { violationRelease } from './violationRelease';
 import type { PostBody } from './types';
 
 /** 글 주소(slug)별 본문. 글 화면에서만 불러온다. */
 export const postBodies: Record<string, PostBody> = {
+  'legalization-completion-date-proof': legalizationCompletionProof,
+  'villa-common-area-legalization-consent': villaCommonAreaConsent,
+  'violation-corrective-order-penalty-timeline': violationCorrectiveTimeline,
   'violation-legalization-tax-ordinance': legalizationTaxOrdinance,
   'development-permit-guide': developmentPermit,
   'balcony-attic-piloti-area-exclusion': balconyAtticPiloti,

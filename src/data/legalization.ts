@@ -4,8 +4,8 @@
 
 export const legalization = {
   publishedAt: '2026-07-10',
-  updatedAt: '2026-12-26',
-  updatedAtLabel: '2026년 12월 26일',
+  updatedAt: '2027-01-01',
+  updatedAtLabel: '2027년 1월 1일',
 } as const;
 
 export const legalizationSources = {

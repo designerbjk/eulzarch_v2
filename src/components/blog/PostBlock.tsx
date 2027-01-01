@@ -3,6 +3,7 @@ import type { Block } from '../../data/posts/types';
 import AtticBalconyCalculator from './AtticBalconyCalculator';
 import { CaseBlock, CaseIndex } from './CaseStudy';
 import FloorAreaCalculator from './FloorAreaCalculator';
+import LegalizationPenaltyCalculator from './LegalizationPenaltyCalculator';
 import PenaltyRates from './PenaltyRates';
 import PostBars from './PostBars';
 import RichText from './RichText';
@@ -115,6 +116,8 @@ const PostTool: React.FC<Extract<Block, { type: 'tool' }>> = ({ tool }) => {
       return <ZebEnergyChecker />;
     case 'sewerageFee':
       return <SewerageFeeCalculator />;
+    case 'legalizationPenalty':
+      return <LegalizationPenaltyCalculator />;
   }
 };
 
