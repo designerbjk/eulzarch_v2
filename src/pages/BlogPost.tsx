@@ -42,6 +42,10 @@ const toolSchemaMeta: Record<string, { name: string; description: string }> = {
     name: '서울 하수도 원인자부담금 계산기',
     description: '환경부 고시 오수발생량 원단위와 서울특별시 공고 제2026-481호 처리구역별 단가로 용도변경 시 10톤 초과 여부와 예상 원인자부담금을 계산합니다.',
   },
+  legalizationPenalty: {
+    name: '위반건축물 이행강제금 · 양성화 과태료 계산기',
+    description: '건축법 제80조·시행령 별표 15와 특정건축물 정리에 관한 특별조치법 제9조 기준으로 1회 이행강제금, 특별법 양성화 과태료(5회분 차액), 2027년 2월 12일 개정 가중을 반영한 유지 기간별 누적 이행강제금을 비교 계산합니다.',
+  },
 };
 
 const getStructuredData = (post: PostMeta, body: PostBody) => {

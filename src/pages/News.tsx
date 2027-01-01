@@ -1,38 +1,117 @@
 import React from 'react';
 import { Link } from 'react-router';
-import { Phone } from 'lucide-react';
+import { Calculator, Phone } from 'lucide-react';
 import LegalizationSelfCheck from '../components/LegalizationSelfCheck';
 import StructuredData from '../components/StructuredData';
+import { cardLinkClass } from '../components/styles';
 import { site } from '../config/site';
 import { legalization, legalizationFaq, legalizationSources } from '../data/legalization';
+import { findPost, postPath } from '../data/posts';
 
 const pageUrl = `${site.url}/news`;
+const organization = { '@type': 'Organization', '@id': site.organizationId, name: site.companyName };
 
-const articleStructuredData = {
+const structuredData = {
   '@context': 'https://schema.org',
-  '@type': 'Article',
-  headline: '불법건축물(위반건축물) 양성화: 대상, 비용, 신고 방법',
-  description:
-    '2026년 12월 17일 시행된 특정건축물 정리에 관한 특별조치법의 신고 대상, 과태료, 서류와 절차를 정리한 안내입니다.',
-  url: pageUrl,
-  mainEntityOfPage: pageUrl,
-  image: `${site.url}${site.ogImagePath}`,
-  inLanguage: 'ko',
-  datePublished: legalization.publishedAt,
-  dateModified: legalization.updatedAt,
-  author: { '@type': 'Organization', '@id': site.organizationId, name: site.companyName },
-  publisher: { '@type': 'Organization', '@id': site.organizationId, name: site.companyName },
+  '@graph': [
+    {
+      '@type': 'Article',
+      headline: '불법건축물(위반건축물) 양성화: 대상, 비용, 신고 방법',
+      description:
+        '2026년 12월 17일 시행된 특정건축물 정리에 관한 특별조치법의 신고 대상, 과태료, 서류와 절차, 자가진단기, 주제별 심화 가이드를 총정리한 허브입니다.',
+      url: pageUrl,
+      mainEntityOfPage: pageUrl,
+      image: `${site.url}${site.ogImagePath}`,
+      inLanguage: 'ko',
+      datePublished: legalization.publishedAt,
+      dateModified: legalization.updatedAt,
+      author: organization,
+      publisher: organization,
+      citation: Object.values(legalizationSources),
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: legalizationFaq.map(({ question, answer }) => ({
+        '@type': 'Question',
+        name: question,
+        acceptedAnswer: { '@type': 'Answer', text: answer },
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: '홈', item: `${site.url}/` },
+        { '@type': 'ListItem', position: 2, name: '불법건축물(위반건축물) 양성화 안내', item: pageUrl },
+      ],
+    },
+    {
+      '@type': 'WebApplication',
+      name: '위반건축물 양성화 자가진단기',
+      description:
+        '특정건축물 정리에 관한 특별조치법(2026.12.17~2028.06.16) 기준으로 건물 유형, 2023년 12월 31일 완공 시점, 면적 상한, 주거용 비율, 근생빌라·방쪼개기 여부, 제외구역을 점검해 신고 대상 여부를 판정합니다.',
+      url: `${pageUrl}#self-check`,
+      applicationCategory: 'UtilitiesApplication',
+      operatingSystem: 'All',
+      inLanguage: 'ko',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
+      publisher: organization,
+    },
+  ],
 };
 
-const faqStructuredData = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: legalizationFaq.map(({ question, answer }) => ({
-    '@type': 'Question',
-    name: question,
-    acceptedAnswer: { '@type': 'Answer', text: answer },
-  })),
-};
+interface HubGroup {
+  id: string;
+  title: string;
+  description: string;
+  slugs: string[];
+}
+
+const legalizationHubGroups: HubGroup[] = [
+  {
+    id: 'hub-eligibility',
+    title: '1. 대상 판정 · 사례 · 완공 시점 입증',
+    description: '우리 집이 특별법 적용 대상인지, 2023년 12월 31일 이전 완공·주거사용을 어떻게 증명하는지 확인합니다.',
+    slugs: [
+      'legalization-examples',
+      'legalization-completion-date-proof',
+      'rooftop-balcony-legalization',
+      'villa-common-area-legalization-consent',
+    ],
+  },
+  {
+    id: 'hub-types-regions',
+    title: '2. 근생빌라 · 강남구 · 재개발 구역 심화',
+    description: '주차장 의무와 자치구 조례, 강남구 실무 절차, 재개발 입주권·감정평가 쟁점을 정리했습니다.',
+    slugs: [
+      'shop-villa-legalization-parking',
+      'gangnam-violation-building-legalization',
+      'redevelopment-violation-legalization-guide',
+      'violation-legalization-tax-ordinance',
+    ],
+  },
+  {
+    id: 'hub-penalty-cost',
+    title: '3. 과태료 · 이행강제금 · 시정명령 대응',
+    description: '이행강제금과 양성화 과태료를 직접 계산하고, 적발·계고·감경·분납·2027년 2월 개정 대응법을 확인합니다.',
+    slugs: [
+      'penalty-or-legalization',
+      'legalization-cost',
+      'building-penalty-charge',
+      'violation-corrective-order-penalty-timeline',
+      'building-act-changes-2027',
+    ],
+  },
+  {
+    id: 'hub-alternatives',
+    title: '4. 매매·전세 계약 · 추인 · 원상복구 대안',
+    description: '위반건축물 거래 전 특약과 대출·보증 점검, 특별법 외 일반 추인허가와 원상복구 표기 해제 절차입니다.',
+    slugs: [
+      'violation-building-buying-lease-checklist',
+      'retroactive-building-permit',
+      'violation-building-removal-release',
+    ],
+  },
+];
 
 const linkClass =
   'font-medium text-ink underline underline-offset-4 hover:text-ink';
@@ -45,7 +124,7 @@ const SourceLink: React.FC<React.PropsWithChildren<{ href: string }>> = ({ href,
 
 const Section: React.FC<React.PropsWithChildren<{ id: string; title: string }>> = ({ id, title, children }) => (
   <section aria-labelledby={id} className="mt-12">
-    <h2 id={id} className="text-2xl font-semibold text-ink">{title}</h2>
+    <h2 id={id} className="scroll-mt-24 text-2xl font-semibold text-ink">{title}</h2>
     {children}
   </section>
 );
@@ -81,10 +160,9 @@ const listClass = 'mt-5 list-disc space-y-2 pl-5 leading-7 text-ink';
 
 const News: React.FC = () => (
   <div className="py-10 md:py-16">
-    <StructuredData data={articleStructuredData} />
-    <StructuredData data={faqStructuredData} />
+    <StructuredData data={structuredData} />
     <article className="mx-auto max-w-[52rem] px-5 [overflow-wrap:anywhere] [text-wrap:pretty]">
-      <p className="text-sm font-semibold text-ink">양성화 안내</p>
+      <p className="text-sm font-semibold text-ink">양성화 안내 · 종합 허브</p>
       <h1 className="mt-3 text-3xl font-semibold leading-tight text-ink sm:text-4xl">
         불법건축물(위반건축물) 양성화: 대상, 비용, 신고 방법
       </h1>
@@ -94,10 +172,55 @@ const News: React.FC = () => (
         대상이며, 신고는 <time dateTime="2028-06-16">2028년 6월 16일</time>까지 할 수 있습니다.
       </p>
       <p className="mt-4 text-sm text-graphite">
-        {site.companyName} · 최종 수정 <time dateTime={legalization.updatedAt}>{legalization.updatedAtLabel}</time>
+        {site.companyName} · 법령 확인 기준일 <time dateTime={legalization.updatedAt}>{legalization.updatedAtLabel}</time>
       </p>
 
+      <aside aria-labelledby="news-tldr-title" className="mt-8 border-l-4 border-ink bg-mist p-5 sm:p-6">
+        <h2 id="news-tldr-title" className="text-base font-semibold text-ink">
+          핵심 결론 요약
+        </h2>
+        <ul className="mt-3 list-disc space-y-2 pl-5 text-[15px] leading-7 text-ink sm:text-base">
+          <li>
+            <strong>신고 기간·대상:</strong> 2026년 12월 17일~2028년 6월 16일(18개월). 2023년 12월 31일 이전 완공, 연면적 50% 이상 주거용, 무단 증축 포함 다세대 전용 85㎡·다가구 660㎡·단독 165㎡(조례 최대 330㎡) 이하가 대상입니다.
+          </li>
+          <li>
+            <strong>과태료·비용:</strong> 이행강제금 5회분에서 현 소유자가 이미 낸 금액을 뺀 과태료 1회 납부로 반복 부과가 종료됩니다(5회 이상 완납·추가 위반 없음 시 과태료 0원). 건축사 설계·현장조사비와 근생빌라·방쪼개기 주차장·소방 보강비는 별도입니다.
+          </li>
+          <li>
+            <strong>2027년 2월 12일 개정 유의:</strong> 2027년 2월 12일 이후 최초 시정명령 건부터는 위반건축물 연 1회 이상 조사, 이행강제금 반복 부과 의무화 및 연차별 가중이 시행됩니다.
+          </li>
+          <li>
+            <strong>먼저 확인할 두 가지 도구:</strong> 아래 <a href="#self-check" className={linkClass}>양성화 자가진단기</a>로 대상 여부를 점검하고,{' '}
+            <Link to="/blog/penalty-or-legalization#legalization-penalty-calculator" className={linkClass}>이행강제금·양성화 과태료 계산기</Link>로 유지 대비 총부담을 비교하십시오.
+          </li>
+        </ul>
+      </aside>
+
       <LegalizationSelfCheck />
+
+      <aside
+        aria-label="이행강제금·양성화 과태료 계산기 바로가기"
+        className="mt-8 border border-line bg-white p-5 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-6"
+      >
+        <div className="min-w-0">
+          <p className="text-xs font-semibold tracking-wide text-graphite">인터랙티브 계산 도구</p>
+          <p className="mt-1 text-base font-semibold leading-6 text-ink">
+            내 건물 1회 이행강제금과 특별법 양성화 과태료, 지금 바로 계산해 보세요
+          </p>
+          <p className="mt-1 text-sm leading-6 text-graphite">
+            시가표준액·위반면적·위반유형(증축·근생빌라·방쪼개기)·기납부 횟수·2027년 가중을 넣어 5년 유지 누적액과 비교할 수 있습니다.
+          </p>
+        </div>
+        <div className="mt-4 shrink-0 sm:mt-0">
+          <Link
+            to="/blog/penalty-or-legalization#legalization-penalty-calculator"
+            className="inline-flex min-h-11 items-center justify-center gap-2 bg-ink px-5 py-3 text-sm font-semibold text-white transition hover:bg-graphite"
+          >
+            <Calculator aria-hidden="true" size={17} />
+            과태료 계산기 열기
+          </Link>
+        </div>
+      </aside>
 
       <Section id="news-target-title" title="신고 대상">
         <p className="mt-4 leading-7 text-ink">
@@ -119,11 +242,11 @@ const News: React.FC = () => (
           보호구역, 도시개발구역, 정비구역도 원칙적으로 제외되지만 예외가 있습니다.
         </p>
         <p className="mt-4 leading-7 text-ink">
-          내 건물과 비슷한 경우를 찾으려면 <Link to="/blog/legalization-examples" className={linkClass}>양성화 가능한 건축물 사례 12가지</Link>를
-          보십시오. 면적 계산은 <Link to="/blog/rooftop-balcony-legalization" className={linkClass}>옥탑방·베란다 양성화</Link>, 주차장
-          문제는 <Link to="/blog/shop-villa-legalization-parking" className={linkClass}>근생빌라 양성화</Link>, 금액 비교는{' '}
-          <Link to="/blog/penalty-or-legalization" className={linkClass}>이행강제금과 양성화 비교</Link>에 예시와 함께
-          정리했습니다.
+          내 건물과 비슷한 경우를 찾으려면 <Link to="/blog/legalization-examples" className={linkClass}>양성화 가능한 건축물 사례 12가지</Link>를,
+          항공사진·재산세·공공요금 증빙은 <Link to="/blog/legalization-completion-date-proof" className={linkClass}>2023년 말 이전 완공·주거사용 입증 가이드</Link>를
+          보십시오. 빌라 공용부분 동의율은 <Link to="/blog/villa-common-area-legalization-consent" className={linkClass}>빌라 공용부분 동의율과 일조·경계 분쟁</Link>,
+          주차장 문제는 <Link to="/blog/shop-villa-legalization-parking" className={linkClass}>근생빌라 양성화</Link>,
+          금액 비교는 <Link to="/blog/penalty-or-legalization" className={linkClass}>이행강제금과 양성화 비교</Link>에 예시와 함께 정리했습니다.
         </p>
       </Section>
 
@@ -146,8 +269,9 @@ const News: React.FC = () => (
           <li>체납한 이행강제금이나 과태료가 있어도 1년 안에 모두 내는 조건으로 승인받을 수 있습니다.</li>
           <li>전세사기피해자가 매수한 피해주택은 과태료와 주차장 추가 설치 의무가 면제됩니다.</li>
           <li>
-            건축사의 현장조사와 도면 작성 비용은 별도이며, 건물 상태에 따라 보강 공사비가 들 수 있습니다. 금액은{' '}
-            <Link to="/blog/legalization-cost" className={linkClass}>양성화 비용</Link>에 정리했습니다.
+            건축사의 현장조사와 도면 작성 비용은 별도이며, 건물 상태에 따라 보강 공사비가 들 수 있습니다. 금액과 계산기는{' '}
+            <Link to="/blog/legalization-cost" className={linkClass}>양성화 비용</Link>과{' '}
+            <Link to="/blog/penalty-or-legalization#legalization-penalty-calculator" className={linkClass}>이행강제금·양성화 과태료 계산기</Link>에 정리했습니다.
           </li>
           <li>근생빌라와 방쪼개기는 주차장을 설치하거나 설치 비용을 내야 합니다.</li>
         </ul>
@@ -165,8 +289,8 @@ const News: React.FC = () => (
         <ul className={listClass}>
           <li>특정건축물 신고서</li>
           <li>건축사가 작성한 설계도서(배치도, 평면도, 입면도, 단면도)와 현장조사서</li>
-          <li>대지의 소유권이나 사용권을 증명하는 서류</li>
-          <li>2023년 12월 31일 이전 완공을 보여 주는 자료(항공사진, 재산세 고지서, 공사 계약서 등)</li>
+          <li>대지의 소유권이나 사용권을 증명하는 서류(집합건물 공용부분 변경 시 관리단 결의서)</li>
+          <li>2023년 12월 31일 이전 완공을 보여 주는 자료(항공사진, 재산세 고지서, 전기·가스·수도 고지서, 공사 계약서 등)</li>
         </ul>
       </Section>
 
@@ -174,17 +298,53 @@ const News: React.FC = () => (
         <ul className={listClass}>
           <li>
             강남구는 예상 이행강제금까지 볼 수 있는 자가진단과 건축사 상담을 운영합니다. 문의는 강남구 건축민원지원센터{' '}
-            <a href="tel:02-3423-5073" className={linkClass}>02-3423-5073</a>입니다.{' '}
+            <a href="tel:02-3423-5073" className={linkClass}>02-3423-5073</a>이며, 구청 자가진단 이후 실제 실측·도면·건축위원회 심의 절차는{' '}
+            <Link to="/blog/gangnam-violation-building-legalization" className={linkClass}>강남구 위반건축물 양성화 절차</Link>에 정리했습니다.{' '}
             <SourceLink href={legalizationSources.gangnam}>강남구 안내</SourceLink>
           </li>
           <li>
             종로구는 근생빌라와 방쪼개기의 주차장 설치 의무를 면제하는 조례를 2026년 12월 18일 공포했습니다.{' '}
             <SourceLink href={legalizationSources.jongno}>종로구 조례</SourceLink>
           </li>
+          <li>
+            양성화 후 주택 수(1가구 2주택)·양도세·종부세·취득세 변화와 서울 자치구 조례 확인법은{' '}
+            <Link to="/blog/violation-legalization-tax-ordinance" className={linkClass}>양성화 후 세금 변화와 서울시 자치구 조례</Link>에서 확인할 수 있습니다.
+          </li>
         </ul>
         <p className="mt-4 text-sm leading-6 text-graphite">
           {legalization.updatedAtLabel}에 확인한 내용입니다. 조례는 바뀔 수 있으므로 신고 전에 관할 구청에 확인해 주십시오.
         </p>
+      </Section>
+
+      <Section id="news-hub-title" title="양성화 심화 가이드 주제별 허브">
+        <p className="mt-4 leading-7 text-ink">
+          위반건축물 유형, 완공 입증, 공용부분 동의율, 시정명령·이행강제금 대응, 강남구·재개발·세금·매매·원상복구까지 실무 쟁점별 가이드를 한곳에 모았습니다.
+        </p>
+        <div className="mt-6 space-y-8">
+          {legalizationHubGroups.map((group) => {
+            const items = group.slugs.flatMap((slug) => findPost(slug) ?? []);
+            return (
+              <div key={group.id} aria-labelledby={group.id}>
+                <h3 id={group.id} className="text-lg font-semibold text-ink">
+                  {group.title}
+                </h3>
+                <p className="mt-1 text-sm leading-6 text-graphite">{group.description}</p>
+                <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+                  {items.map((post) => (
+                    <li key={post.slug} className="border border-line bg-white p-4 transition hover:border-ink">
+                      <Link to={postPath(post)} className={`block font-semibold leading-6 text-ink ${cardLinkClass}`}>
+                        {post.cardTitle ?? post.title}
+                      </Link>
+                      <p className="mt-1.5 line-clamp-2 text-sm leading-6 text-graphite">
+                        {post.description}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
       </Section>
 
       <Section id="news-faq-title" title="자주 묻는 질문">

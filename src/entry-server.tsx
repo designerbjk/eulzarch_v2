@@ -91,7 +91,7 @@ export const renderLlmsTxt = (): string => {
     `- [홈](${site.url}/): 회사 소개, 주요 건축설계 사례, 위반건축물 양성화 상담 안내`,
     `- [회사소개](${site.url}/company): CEO 인사말, 조직도 및 연혁`,
     `- [업무내용·업무수행과정](${site.url}/business): 기획·계획·기본·실시설계, 공사감리, 부동산 개발 컨설팅 절차`,
-    `- [불법건축물(위반건축물) 양성화 안내](${site.url}/news) (법령 확인 기준일: ${legalization.updatedAt}): 2026년 12월 17일 시행 특정건축물 특별조치법 대상, 과태료, 서류 및 자가진단`,
+    `- [불법건축물(위반건축물) 양성화 종합 허브](${site.url}/news) (법령 확인 기준일: ${legalization.updatedAt}): 2026년 12월 17일 시행 특정건축물 특별조치법 핵심 결론 요약, 자가진단기, 과태료 계산기 연계, 주제별 심화 가이드 전체 허브`,
     `- [건축 허가·설계·감리·용도변경 가이드 전체](${site.url}/blog): 1차 법령 조문과 실무 표·체크리스트 기반 가이드 아카이브`,
     `- [건축설계사례 (${projects_data.length}건)](${site.url}/project/gallery): 물류센터, 사옥, 공동주택, 근린생활시설, 숙박시설, 종교시설, 리노베이션 설계 사례`,
     `- [오시는 길·무료 상담 문의](${site.url}/contact): ${site.address}, 전화 ${site.phone}, 이메일 ${site.email}`,
