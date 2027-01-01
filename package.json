@@ -16,6 +16,8 @@
 		"preview": "vite preview --host 127.0.0.1 --port 4173",
 		"preview:pages": "pnpm run build && wrangler pages dev",
 		"lighthouse:homepage": "node scripts/run-homepage-lighthouse.mjs",
+		"indexnow": "node scripts/submit-indexnow.mjs",
+		"indexnow:dry": "node scripts/submit-indexnow.mjs --dry-run --all",
 		"deploy": "pnpm run build && wrangler pages deploy",
 		"cf-typegen": "wrangler types"
 	},

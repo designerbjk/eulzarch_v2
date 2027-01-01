@@ -1,25 +1,52 @@
+# Default: allow all well-behaved crawlers
 User-agent: *
 Allow: /
 
+# Major search engine crawlers
 User-agent: Googlebot
 Allow: /
 
 User-agent: Bingbot
 Allow: /
 
+User-agent: Yeti
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+# OpenAI / ChatGPT Search crawlers
 User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
 Allow: /
 
 User-agent: GPTBot
 Allow: /
 
-User-agent: Google-Extended
+# Anthropic / Claude crawlers
+User-agent: Claude-SearchBot
 Allow: /
 
+User-agent: Claude-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+# Perplexity crawlers
 User-agent: PerplexityBot
 Allow: /
 
-User-agent: Yeti
+User-agent: Perplexity-User
+Allow: /
+
+# Other AI search & grounding crawlers
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
 Allow: /
 
 Sitemap: https://eulzarch.com/sitemap.xml
