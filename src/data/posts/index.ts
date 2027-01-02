@@ -193,6 +193,25 @@ export const buildingUseChangeCostBars: PostBar[] = [
 export const posts: PostMeta[] = [
   ...featuredPosts,
   {
+    slug: 'violation-corrective-order-penalty-timeline',
+    title: '위반건축물 적발·시정명령 대응 타임라인: 의견제출·이행강제금 감경·분납·유예·매수인 승계',
+    cardTitle: '위반건축물 적발·시정명령 대응 타임라인',
+    seoTitle: '위반건축물 적발·시정명령 대응 타임라인: 의견제출·이행강제금 감경·분납·유예·매수인 승계·계산기',
+    description:
+      '위반건축물 적발부터 사전통지·의견제출, 시정명령·대장 표기, 문서 계고, 이행강제금 부과·강제징수까지 6단계 타임라인을 정리했습니다. 60㎡ 이하 1/2 부과, 소유권 변경·임차인·30㎡ 이하 75% 감경, 분할납부·유예, 매수인 승계, 특별법 양성화 전환 시점과 이행강제금 계산기까지 한 번에 확인하세요.',
+    category: '위반건축물',
+    publishedAt: '2027-01-01',
+    updatedAt: '2027-01-01',
+    lawCheckedAt: '2027-01-01',
+    image: {
+      src: '/post_img/covers/violation-corrective-order-penalty-timeline.webp',
+      width: 716,
+      height: 537,
+      alt: '네 단계 나무 블록으로 이어진 시간선 뒤에 놓인 옥상 증축 주택 모형과 모래시계',
+      caption: '적발 통지부터 시정명령·이행강제금 부과까지 기한별 대응 단계를 표현했습니다. (AI 생성 이미지)',
+    },
+  },
+  {
     slug: 'violation-legalization-tax-ordinance',
     title: '불법건축물(위반건축물) 양성화 후 세금 변화(1가구 2주택·종부세·취득세)와 서울시 자치구 조례 확인 기준',
     cardTitle: '양성화 후 세금 변화와 서울시 자치구 조례',

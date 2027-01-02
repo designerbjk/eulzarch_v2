@@ -20,6 +20,7 @@ export type Block =
   | { type: 'case'; item: CaseStudy }
   | { type: 'lawBox'; title: string; checkedAt?: string; items: LawCitationItem[]; note?: string }
   | { type: 'checklist'; title: string; items: ChecklistItem[] }
+  | { type: 'image'; src: string; width: number; height: number; alt: string; caption?: string }
   | {
       type: 'tool';
       tool:

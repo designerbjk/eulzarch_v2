@@ -1,10 +1,29 @@
 import type { PostMeta } from './types.ts';
 
 /** Total number of guides in src/data/posts/index.ts (verified during prerender). */
-export const TOTAL_POST_COUNT = 67;
+export const TOTAL_POST_COUNT = 68;
 
 /** Latest 6 guides displayed on the homepage without loading the full archive metadata. */
 export const featuredPosts: PostMeta[] = [
+  {
+    slug: 'gangnam-yeoksam-rooftop-legalization-simulation',
+    title: '강남구 역삼동 다가구주택 옥탑방 무단증축(38㎡) 양성화 사전검토 시뮬레이션: 비용·정북일조·구조·심의 체크리스트',
+    cardTitle: '강남구 다가구 옥탑 무단증축 양성화 시뮬레이션',
+    seoTitle: '강남구 역삼동 다가구주택 옥탑방 무단증축 양성화 비용 계산·정북일조·현장조사서 시뮬레이션',
+    description:
+      '강남구 제2종일반주거지역 다가구주택(연면적 398㎡) 옥탑방·계단실 38㎡ 무단증축을 가정한 비식별 사전검토 시뮬레이션. 특별법 과태료(5회분) vs 조건부 추인 vs 2027-02-12 개정 이행강제금 5년 누적 비용 비교, Before/After 단면·일조 다이어그램과 강남구 건축위원회 심의·현장조사서 체크리스트를 정리했습니다.',
+    category: '위반건축물',
+    publishedAt: '2027-01-02',
+    updatedAt: '2027-01-02',
+    lawCheckedAt: '2027-01-02',
+    image: {
+      src: '/post_img/covers/gangnam-yeoksam-rooftop-legalization-simulation.webp',
+      width: 960,
+      height: 720,
+      alt: '강남구 역삼동 다가구주택 옥탑 38㎡ 무단증축 Before와 특별법 양성화 심의 보완안 After를 비교한 단면·정북일조 검토 다이어그램',
+      caption: '강남구 역삼동 제2종일반주거지역 다가구주택 옥탑 무단증축(38㎡) 비식별 시뮬레이션 단면·일조 검토안입니다.',
+    },
+  },
   {
     slug: 'hostel-vs-gosiwon-conversion-profitability',
     title: '고시원보다 잘 번다는 호스텔, 막상 해보고 후회하는 이유: 월 3% 수익 계산과 평면·인허가 기준',
@@ -98,25 +117,6 @@ export const featuredPosts: PostMeta[] = [
       height: 537,
       alt: '옥탑과 현관, 발코니를 나무색으로 표시한 다세대주택 모형과 이웃 건물 경계, 앞마당에 모인 입주민 모형',
       caption: '다세대·빌라 공용부분 양성화 시 구분소유자 동의와 인접 경계·일조 검토를 표현했습니다. (AI 생성 이미지)',
-    },
-  },
-  {
-    slug: 'violation-corrective-order-penalty-timeline',
-    title: '위반건축물 적발·시정명령 대응 타임라인: 의견제출·이행강제금 감경·분납·유예·매수인 승계',
-    cardTitle: '위반건축물 적발·시정명령 대응 타임라인',
-    seoTitle: '위반건축물 적발·시정명령 대응 타임라인: 의견제출·이행강제금 감경·분납·유예·매수인 승계·계산기',
-    description:
-      '위반건축물 적발부터 사전통지·의견제출, 시정명령·대장 표기, 문서 계고, 이행강제금 부과·강제징수까지 6단계 타임라인을 정리했습니다. 60㎡ 이하 1/2 부과, 소유권 변경·임차인·30㎡ 이하 75% 감경, 분할납부·유예, 매수인 승계, 특별법 양성화 전환 시점과 이행강제금 계산기까지 한 번에 확인하세요.',
-    category: '위반건축물',
-    publishedAt: '2027-01-01',
-    updatedAt: '2027-01-01',
-    lawCheckedAt: '2027-01-01',
-    image: {
-      src: '/post_img/covers/violation-corrective-order-penalty-timeline.webp',
-      width: 716,
-      height: 537,
-      alt: '네 단계 나무 블록으로 이어진 시간선 뒤에 놓인 옥상 증축 주택 모형과 모래시계',
-      caption: '적발 통지부터 시정명령·이행강제금 부과까지 기한별 대응 단계를 표현했습니다. (AI 생성 이미지)',
     },
   },
 ];

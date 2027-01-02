@@ -145,6 +145,33 @@ const PostBlock: React.FC<{ block: Block }> = ({ block }) => {
       return <PostLawBox {...block} />;
     case 'checklist':
       return <PostChecklist {...block} />;
+    case 'image':
+      return (
+        <figure className="mt-6 border border-line bg-white p-2 sm:p-3">
+          <a
+            href={block.src}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            aria-label={`${block.alt} (새 창에서 크게 보기)`}
+          >
+            <img
+              src={block.src}
+              alt={block.alt}
+              width={block.width}
+              height={block.height}
+              loading="lazy"
+              decoding="async"
+              className="h-auto w-full object-contain"
+            />
+          </a>
+          {block.caption && (
+            <figcaption className="mt-2 px-1 text-sm leading-6 text-graphite">
+              {block.caption} <span className="text-xs">(이미지를 누르면 크게 볼 수 있습니다)</span>
+            </figcaption>
+          )}
+        </figure>
+      );
     case 'tool':
       return <PostTool {...block} />;
   }

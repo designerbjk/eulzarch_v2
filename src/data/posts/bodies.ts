@@ -23,6 +23,7 @@ import { feasibilityStudy } from './feasibilityStudy';
 import { finalInspectionChecklist } from './finalInspectionChecklist';
 import { gangnamLegalization } from './gangnamLegalization';
 import { gangnamViolationCost } from './gangnamViolationCost';
+import { gangnamYeoksamRooftopSimulation } from './gangnamYeoksamRooftopSimulation';
 import { greenRemodelingZeb } from './greenRemodelingZeb';
 import { hostelData } from './hostelData';
 import { hostelGosiwonProfitability } from './hostelGosiwonProfitability';
@@ -59,6 +60,7 @@ import type { PostBody } from './types';
 
 /** 글 주소(slug)별 본문. 글 화면에서만 불러온다. */
 export const postBodies: Record<string, PostBody> = {
+  'gangnam-yeoksam-rooftop-legalization-simulation': gangnamYeoksamRooftopSimulation,
   'hostel-vs-gosiwon-conversion-profitability': hostelGosiwonProfitability,
   'gangnam-violation-cost-comparison': gangnamViolationCost,
   'building-use-change-documents-procedure': useChangeDocumentsProcedure,
