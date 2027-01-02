@@ -87,6 +87,17 @@ const getStructuredData = (post: PostMeta, body: PostBody) => {
     .find((block) => block.type === 'tool' && block.tool in toolSchemaMeta);
   const toolInfo = embeddedToolKey && embeddedToolKey.type === 'tool' ? toolSchemaMeta[embeddedToolKey.tool] : undefined;
 
+  const lawMentions = body.sections
+    .flatMap((section) => section.blocks)
+    .flatMap((block) => (block.type === 'lawBox' ? block.items : []))
+    .map((item) => ({
+      '@type': 'Legislation',
+      name: item.statute,
+      description: item.summary,
+      inLanguage: 'ko',
+      ...(item.href ? { url: item.href } : {}),
+    }));
+
   return {
     '@context': 'https://schema.org',
     '@graph': [
@@ -114,6 +125,7 @@ const getStructuredData = (post: PostMeta, body: PostBody) => {
         ...(personRef ? { editor: personRef } : {}),
         publisher: organization,
         citation: body.sources.map(({ href }) => href),
+        ...(lawMentions.length > 0 ? { mentions: lawMentions } : {}),
       },
       {
         '@type': 'FAQPage',
@@ -123,6 +135,23 @@ const getStructuredData = (post: PostMeta, body: PostBody) => {
           acceptedAnswer: { '@type': 'Answer', text: answer },
         })),
       },
+      ...(body.howTo
+        ? [
+            {
+              '@type': 'HowTo',
+              name: body.howTo.name,
+              description: body.howTo.description,
+              inLanguage: 'ko',
+              ...(body.howTo.totalTime ? { totalTime: body.howTo.totalTime } : {}),
+              step: body.howTo.steps.map((step, index) => ({
+                '@type': 'HowToStep',
+                position: index + 1,
+                name: step.name,
+                text: step.text,
+              })),
+            },
+          ]
+        : []),
       {
         '@type': 'BreadcrumbList',
         itemListElement: [

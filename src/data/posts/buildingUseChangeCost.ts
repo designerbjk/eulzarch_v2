@@ -281,5 +281,10 @@ export const buildingUseChangeCost: PostBody = {
     { label: '환경부 고시 건축물의 용도별 오수발생량 및 정화조 처리대상인원 산정방법', href: 'https://www.law.go.kr/행정규칙/건축물의용도별오수발생량및정화조처리대상인원산정방법' },
     { label: '국토교통부 건축HUB 건축인허가정보 서비스 (2024~2026년 11월 서울 집계)', href: 'https://www.data.go.kr/data/15136267/openapi.do' },
   ],
-  related: ['building-use-change', 'house-to-cafe-restaurant-conversion', 'clinic-hospital-building-conversion', 'mixed-use-house-capital-gains-tax-design'],
+  related: [
+    'building-use-change-documents-procedure',
+    'building-use-change',
+    'house-to-cafe-restaurant-conversion',
+    'clinic-hospital-building-conversion',
+  ],
 };

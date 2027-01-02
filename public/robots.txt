@@ -52,3 +52,4 @@ Allow: /
 Sitemap: https://eulzarch.com/sitemap.xml
 # RSS feed: https://eulzarch.com/rss.xml
 # AI crawler index: https://eulzarch.com/llms.txt
+# AI crawler full digest: https://eulzarch.com/llms-full.txt

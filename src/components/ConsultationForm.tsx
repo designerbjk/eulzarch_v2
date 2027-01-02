@@ -38,12 +38,16 @@ interface ConsultationFormProps {
   /** 블로그 글 하단에서 사용할 때 참조 글 제목을 문의 문안에 함께 넣습니다. */
   contextTitle?: string;
   idPrefix?: string;
+  addressPlaceholder?: string;
+  messagePlaceholder?: string;
 }
 
 const ConsultationForm: React.FC<ConsultationFormProps> = ({
   defaultCategory,
   contextTitle,
   idPrefix = 'consult',
+  addressPlaceholder = '예: 서울시 강남구 삼성동 10-9 (지번을 알려주시면 대장·토지이용계획을 미리 확인합니다)',
+  messagePlaceholder = '예: 1층 근린생활시설 카페 용도변경 가능 여부, 주차·소방 기준 확인 요청',
 }) => {
   const [consultType, setConsultType] = useState<ConsultationType>(() => mapCategoryToType(defaultCategory));
   const [address, setAddress] = useState('');
@@ -137,7 +141,7 @@ const ConsultationForm: React.FC<ConsultationFormProps> = ({
             type="text"
             value={address}
             onChange={(event) => setAddress(event.target.value)}
-            placeholder="예: 서울시 강남구 삼성동 10-9 (지번을 알려주시면 대장·토지이용계획을 미리 확인합니다)"
+            placeholder={addressPlaceholder}
             autoComplete="street-address"
             className={fieldClass}
           />
@@ -152,7 +156,7 @@ const ConsultationForm: React.FC<ConsultationFormProps> = ({
             rows={3}
             value={message}
             onChange={(event) => setMessage(event.target.value)}
-            placeholder="예: 1층 근린생활시설 카페 용도변경 가능 여부, 주차·소방 기준 확인 요청"
+            placeholder={messagePlaceholder}
             className={fieldClass}
           />
         </div>

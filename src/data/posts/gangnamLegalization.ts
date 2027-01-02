@@ -190,7 +190,7 @@ export const gangnamLegalization: PostBody = {
         },
         {
           type: 'p',
-          text: '재개발·재건축 추진 구역이거나 입주권·감정평가 영향이 걸린 건물이라면 [양성화 4가지 조건과 재개발 구역 기준](/blog/redevelopment-violation-legalization-guide)을 함께 검토하십시오.',
+          text: '재개발·재건축 추진 구역이거나 입주권·감정평가 영향이 걸린 건물이라면 [양성화 4가지 조건과 재개발 구역 기준](/blog/redevelopment-violation-legalization-guide)을 함께 검토하십시오. 강남구 핵심 요약과 간편 사전 검토는 [강남구 불법건축물 양성화 안내](/legalization/gangnam-gu)에서, 타 자치구·경기도·전국 지역별 기준은 [전국 지역별 양성화 안내](/legalization)에서 바로 확인하실 수 있습니다.',
         },
       ],
     },

@@ -117,10 +117,20 @@ export interface PostSummary {
   points: string[];
 }
 
+export interface PostHowTo {
+  name: string;
+  description: string;
+  /** ISO 8601 duration (예: P14D, P30D) */
+  totalTime?: string;
+  steps: Array<{ name: string; text: string }>;
+}
+
 export interface PostBody {
   lead: string;
   /** 본문 상단 결론 선행(TL;DR) 요약 박스 */
   summary?: PostSummary;
+  /** 절차형 가이드의 HowTo JSON-LD 구조화 데이터 */
+  howTo?: PostHowTo;
   sections: PostSection[];
   /** 구조화 데이터에도 그대로 들어가므로 링크를 넣지 않는다. */
   faq: Array<{ question: string; answer: string }>;

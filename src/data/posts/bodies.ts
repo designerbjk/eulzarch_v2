@@ -47,6 +47,7 @@ import { shopHouseParking } from './shopHouseParking';
 import { slopeSiteRetainingWall } from './slopeSiteRetainingWall';
 import { smallBuildingValueAdd } from './smallBuildingValueAdd';
 import { smallScaleRedevelopment } from './smallScaleRedevelopment';
+import { useChangeDocumentsProcedure } from './useChangeDocumentsProcedure';
 import { useChangeSelfFiling } from './useChangeSelfFiling';
 import { villaCommonAreaConsent } from './villaCommonAreaConsent';
 import { violationBuyingLease } from './violationBuyingLease';
@@ -56,6 +57,7 @@ import type { PostBody } from './types';
 
 /** 글 주소(slug)별 본문. 글 화면에서만 불러온다. */
 export const postBodies: Record<string, PostBody> = {
+  'building-use-change-documents-procedure': useChangeDocumentsProcedure,
   'legalization-completion-date-proof': legalizationCompletionProof,
   'villa-common-area-legalization-consent': villaCommonAreaConsent,
   'violation-corrective-order-penalty-timeline': violationCorrectiveTimeline,

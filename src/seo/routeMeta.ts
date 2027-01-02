@@ -1,4 +1,9 @@
 import { site } from '../config/site';
+import {
+  legalizationRegions,
+  regionPath,
+  type LegalizationRegion,
+} from '../data/legalizationRegions';
 import { postCover, postPath, posts, type PostMeta } from '../data/posts';
 import { projects_data, type Project } from '../data/Projects_Data';
 
@@ -45,6 +50,10 @@ const staticPages: Record<string, Omit<RouteMeta, 'canonicalUrl'>> = {
     title: `불법건축물(위반건축물) 양성화 대상·비용·신고 방법${titleSuffix}`,
     description:
       '2026년 12월 17일 시행된 특별조치법으로 불법건축물(위반건축물)을 양성화할 수 있는 대상과 면적 기준, 과태료, 서류를 정리했습니다. 자가진단으로 신고 대상인지 확인해 보십시오.',
+  },
+  '/legalization': {
+    title: `전국 지역별 불법건축물(위반건축물) 양성화 안내${titleSuffix}`,
+    description: `서울 25개 전 자치구와 양평군·화성시·고양시 등 경기·인천·전국 ${legalizationRegions.length}개 지역별 불법건축물(위반건축물) 양성화 대상, 관할 지자체 조례 확인 포인트, 제외구역, 절차를 안내합니다.`,
   },
   '/blog': {
     title: `건축 허가·설계비·감리·용도변경 안내${titleSuffix}`,
@@ -109,9 +118,15 @@ const normalizePath = (pathname: string) => {
   return trimmed === '' ? '/' : trimmed;
 };
 
+const regionMeta = (region: LegalizationRegion): Omit<RouteMeta, 'canonicalUrl'> => ({
+  title: `${region.name} 불법건축물(위반건축물) 양성화 대상·조례·절차 안내${titleSuffix}`,
+  description: `${region.fullName}(${region.keyDistricts.slice(0, 4).join('·')} 등) 불법건축물(위반건축물) 양성화 안내. 2026년 12월 시행 특별조치법(2028년 6월 기한) 대상 면적, ${region.officeName} 조례·제외구역 확인 포인트, 자가진단 및 무료 사전 검토를 안내합니다.`,
+});
+
 /** Every indexable page, in sitemap order. */
 export const getPrerenderRoutes = (): string[] => [
   ...Object.keys(staticPages),
+  ...legalizationRegions.map(regionPath),
   ...posts.map(postPath),
   ...projects_data.map(projectPath),
 ];
@@ -122,6 +137,9 @@ export const getRouteMeta = (pathname: string): RouteMeta => {
 
   const staticPage = staticPages[path];
   if (staticPage) return { ...staticPage, canonicalUrl };
+
+  const region = legalizationRegions.find((item) => regionPath(item) === path);
+  if (region) return { ...regionMeta(region), canonicalUrl };
 
   const post = posts.find((item) => postPath(item) === path);
   if (post) return { ...postMeta(post), canonicalUrl };

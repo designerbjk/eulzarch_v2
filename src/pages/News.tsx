@@ -6,6 +6,11 @@ import StructuredData from '../components/StructuredData';
 import { cardLinkClass } from '../components/styles';
 import { site } from '../config/site';
 import { legalization, legalizationFaq, legalizationSources } from '../data/legalization';
+import {
+  featuredRegions,
+  legalizationRegions,
+  regionPath,
+} from '../data/legalizationRegions';
 import { findPost, postPath } from '../data/posts';
 
 const pageUrl = `${site.url}/news`;
@@ -314,6 +319,33 @@ const News: React.FC = () => (
         <p className="mt-4 text-sm leading-6 text-graphite">
           {legalization.updatedAtLabel}에 확인한 내용입니다. 조례는 바뀔 수 있으므로 신고 전에 관할 구청에 확인해 주십시오.
         </p>
+      </Section>
+
+      <Section id="news-regions-title" title={`전국 지역별 불법건축물 양성화 안내 (${legalizationRegions.length}개 지역)`}>
+        <p className="mt-4 leading-7 text-ink">
+          단독주택 330㎡ 확대 조례, 근생빌라 부설주차장 특례 조례, 개발제한구역·보전산지·정비구역 등 제외구역 쟁점은 관할 시·군·구마다 다릅니다.
+          서울 25개 자치구와 경기도·인천·전국 주요 지역별 개별 안내 페이지에서 관할 지자체 확인 포인트를 바로 확인하십시오.
+        </p>
+        <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {featuredRegions.map((region) => (
+            <li key={region.slug} className="border border-line bg-white p-4 transition hover:border-ink">
+              <Link to={regionPath(region)} className={`block font-semibold leading-6 text-ink ${cardLinkClass}`}>
+                {region.name} 불법건축물 양성화
+              </Link>
+              <p className="mt-1 text-xs text-graphite">
+                {region.officeName} · {region.keyDistricts.slice(0, 3).join('·')}
+              </p>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-5">
+          <Link
+            to="/legalization"
+            className="inline-flex min-h-11 items-center justify-center border border-ink bg-white px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-mist"
+          >
+            전국 {legalizationRegions.length}개 지역 전체 목록 보기 →
+          </Link>
+        </div>
       </Section>
 
       <Section id="news-hub-title" title="양성화 심화 가이드 주제별 허브">

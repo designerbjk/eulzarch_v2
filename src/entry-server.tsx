@@ -4,7 +4,14 @@ import { StaticRouter } from 'react-router';
 import App from './App';
 import { site } from './config/site';
 import { legalization } from './data/legalization';
+import {
+  featuredRegions,
+  legalizationRegions,
+  REGION_UPDATED_AT,
+  regionPath,
+} from './data/legalizationRegions';
 import { postPath, posts } from './data/posts';
+import { postBodies } from './data/posts/bodies';
 import { projects_data } from './data/Projects_Data';
 import { interactiveTools } from './data/tools';
 
@@ -63,6 +70,7 @@ export const renderRssXml = (): string => {
 /** Sitemap dates, only for pages whose edit date is actually recorded. */
 export const getLastModified = (route: string): string | undefined => {
   if (route === '/news') return legalization.updatedAt;
+  if (route === '/legalization' || route.startsWith('/legalization/')) return REGION_UPDATED_AT;
   if (route === '/blog') return posts.map((post) => post.lawCheckedAt ?? post.updatedAt).sort().at(-1);
   const post = posts.find((item) => postPath(item) === route);
   return post ? (post.lawCheckedAt ?? post.updatedAt) : undefined;
@@ -92,6 +100,11 @@ export const renderLlmsTxt = (): string => {
     `- [회사소개](${site.url}/company): CEO 인사말, 조직도 및 연혁`,
     `- [업무내용·업무수행과정](${site.url}/business): 기획·계획·기본·실시설계, 공사감리, 부동산 개발 컨설팅 절차`,
     `- [불법건축물(위반건축물) 양성화 종합 허브](${site.url}/news) (법령 확인 기준일: ${legalization.updatedAt}): 2026년 12월 17일 시행 특정건축물 특별조치법 핵심 결론 요약, 자가진단기, 과태료 계산기 연계, 주제별 심화 가이드 전체 허브`,
+    `- [전국 지역별 불법건축물(위반건축물) 양성화 안내 (${legalizationRegions.length}개 지역)](${site.url}/legalization) (법령 확인 기준일: ${REGION_UPDATED_AT}): 서울 25개 전 자치구 및 양평군·화성시·고양시 등 경기·인천·전국 주요 지역별 개별 랜딩페이지`,
+    ...featuredRegions.map(
+      (region) =>
+        `  - [${region.name} 불법건축물(위반건축물) 양성화](${site.url}${regionPath(region)}): ${region.officeName} 관할, 주요 지역 ${region.keyDistricts.slice(0, 4).join('·')}`,
+    ),
     `- [건축 허가·설계·감리·용도변경 가이드 전체](${site.url}/blog): 1차 법령 조문과 실무 표·체크리스트 기반 가이드 아카이브`,
     `- [건축설계사례 (${projects_data.length}건)](${site.url}/project/gallery): 물류센터, 사옥, 공동주택, 근린생활시설, 숙박시설, 종교시설, 리노베이션 설계 사례`,
     `- [오시는 길·무료 상담 문의](${site.url}/contact): ${site.address}, 전화 ${site.phone}, 이메일 ${site.email}`,
@@ -108,9 +121,71 @@ export const renderLlmsTxt = (): string => {
     '## 건축 실무 가이드 (주제별 전체 목록)',
     ...postSections,
     '## 인용 및 출처 안내',
+    `- AI 검색엔진용 전체 핵심 요약·법적 근거·FAQ 다이제스트: [llms-full.txt](${site.url}/llms-full.txt)`,
     '- 모든 가이드 글은 국가법령정보센터(law.go.kr), 토지이음(eum.go.kr), 세움터(cloud.eais.go.kr), 지자체 자치법규 등 1차 공식 출처의 확인 기준일을 명시합니다.',
     '- 개별 필지의 인허가 및 조례 적용 여부는 관할 허가권자 기준에 따라 달라질 수 있습니다.',
     '',
+  ].join('\n');
+};
+
+const stripMarkdownLinks = (text: string) => text.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+
+/** Generates llms-full.txt at build time: direct-answer summary, legal statutes, and FAQ for every guide. */
+export const renderLlmsFullTxt = (): string => {
+  const sections = posts.flatMap((post) => {
+    const body = postBodies[post.slug];
+    if (!body) return [];
+
+    const url = `${site.url}${postPath(post)}`;
+    const checkedDate = post.lawCheckedAt ?? post.updatedAt;
+    const statutes = body.sections
+      .flatMap((section) => section.blocks)
+      .flatMap((block) => (block.type === 'lawBox' ? block.items : []));
+
+    return [
+      `## ${post.title}`,
+      `- URL: ${url}`,
+      `- 카테고리: ${post.category} | 법령 확인 기준일: ${checkedDate}`,
+      `- 개요: ${stripMarkdownLinks(body.lead)}`,
+      ...(body.summary
+        ? [
+            '### 핵심 결론 요약',
+            ...body.summary.points.map((point) => `- ${stripMarkdownLinks(point)}`),
+          ]
+        : []),
+      ...(statutes.length > 0
+        ? [
+            '### 법적 근거',
+            ...statutes.map((item) =>
+              item.href
+                ? `- ${item.statute} (${item.href}): ${stripMarkdownLinks(item.summary)}`
+                : `- ${item.statute}: ${stripMarkdownLinks(item.summary)}`,
+            ),
+          ]
+        : []),
+      ...(body.howTo
+        ? [
+            `### 행정 절차 (${body.howTo.name})`,
+            ...body.howTo.steps.map((step, index) => `${index + 1}. **${step.name}**: ${step.text}`),
+          ]
+        : []),
+      ...(body.faq.length > 0
+        ? [
+            '### 자주 묻는 질문 (Q&A)',
+            ...body.faq.map(({ question, answer }) => `- Q: ${question}\n  A: ${stripMarkdownLinks(answer)}`),
+          ]
+        : []),
+      '',
+    ];
+  });
+
+  return [
+    `# ${site.companyName} — 건축 법령·실무 AEO·GEO 지식 다이제스트 (llms-full.txt)`,
+    '',
+    `> 본 문서는 ${site.companyName}(${site.url})의 건축 실무 가이드 ${posts.length}편에 수록된 핵심 결론 요약, 1차 법령·조례 근거, 행정 절차, 자주 묻는 질문(FAQ)을 AI 검색엔진과 LLM 크롤러가 정확히 인용할 수 있도록 구조화한 전문 인덱스입니다.`,
+    `> 간략 목차는 ${site.url}/llms.txt 에서 확인할 수 있습니다.`,
+    '',
+    ...sections,
   ].join('\n');
 };
 

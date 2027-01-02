@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router';
 import { site } from '../config/site';
 
 const Footer: React.FC = () => (
@@ -16,6 +17,11 @@ const Footer: React.FC = () => (
         />
         <p className="mt-4 font-semibold text-ink">{site.companyName}</p>
         <p>부동산 개발 시행사</p>
+        <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+          <Link to="/news" className="hover:text-ink hover:underline">양성화 종합 허브</Link>
+          <Link to="/legalization" className="hover:text-ink hover:underline">전국 지역별 양성화 안내</Link>
+          <Link to="/blog" className="hover:text-ink hover:underline">건축 실무 가이드</Link>
+        </p>
       </div>
       <div className="md:text-right">
         <p>{site.address}</p>

@@ -189,6 +189,18 @@ export const buildingUseChangeCostBars: PostBar[] = [
 /** 목록에 나오는 순서 */
 export const posts: PostMeta[] = [
   {
+    slug: 'building-use-change-documents-procedure',
+    title: '건축물 용도변경 필요 서류·행정 절차·처리기간 총정리: 세움터 접수부터 사용승인·건축물대장 전환까지',
+    cardTitle: '용도변경 필요 서류와 행정 절차 총정리',
+    seoTitle: '건축물 용도변경 필요 서류·행정 절차·처리기간(건축법 제19조·시행규칙 제12조의2·세움터)',
+    description:
+      '건축물 용도변경 허가·신고·건축물대장 기재내용 변경별 신청 서식(별지 제1호의4·제6호·제15호), 변경 후 평면도·방화·설비 도서, 임차인 소유자 동의 서류, 세움터 6단계 행정 절차와 법정 처리기간(5일·7일·15~50일), 사용승인 생략 기준을 법적 근거와 함께 정리했습니다.',
+    category: '용도변경·대수선',
+    publishedAt: '2027-01-02',
+    updatedAt: '2027-01-02',
+    lawCheckedAt: '2027-01-02',
+  },
+  {
     slug: 'legalization-completion-date-proof',
     title: '2023년 12월 31일 이전 완공·주거사용 입증 실무 가이드: 항공사진·재산세·공공요금·건축사 현장조사서',
     cardTitle: '2023년 말 이전 완공·주거사용 입증 방법',
@@ -796,8 +808,8 @@ export const posts: PostMeta[] = [
       '플렉시티(Flexity), 랜드북, 빌드잇, 밸류맵 AI, 하우빌드, 짓다와 TestFit·Zenerate·Autodesk Forma·Snaptrude 등 국내외 AI 건축 프로그램의 작업 흐름(규모검토→사업성→CAD/BIM), 요금제, 편의성, 핵심 고객(ICP)과 건축사 실무 관점의 한계를 정리했습니다.',
     category: '건축 규모',
     publishedAt: '2026-12-30',
-    updatedAt: '2026-12-30',
-    lawCheckedAt: '2026-12-30',
+    updatedAt: '2027-01-02',
+    lawCheckedAt: '2027-01-02',
     image: {
       src: '/project_img/optimized/5-790.webp',
       width: 790,
@@ -872,8 +884,8 @@ export const posts: PostMeta[] = [
       '2027년 2월 12일 위반건축물 연 1회 조사와 이행강제금 가중, 4월 외벽 마감재, 8월 내화채움구조 개정 일정을 정리했습니다. 2026년 11월 이미 시행된 다가구 4층·일조 완화도 함께 구분했습니다.',
     category: '건축 법령',
     publishedAt: '2026-12-30',
-    updatedAt: '2026-12-30',
-    lawCheckedAt: '2026-12-30',
+    updatedAt: '2027-01-02',
+    lawCheckedAt: '2027-01-02',
     image: {
       src: '/post_img/covers/building-act-changes-2027.webp',
       width: 716,
@@ -948,7 +960,8 @@ export const posts: PostMeta[] = [
       '좁은 땅이나 맹지도 이웃 필지와 건축협정을 맺으면 도로 접도, 건폐율, 지하층, 주차장을 통합 적용받고 최대 20% 완화 혜택을 검토할 수 있습니다. 맞벽건축과의 차이, 가능 구역, 절차, 20년 폐지 제한을 정리했습니다.',
     category: '건축 규모',
     publishedAt: '2026-12-30',
-    updatedAt: '2026-12-30',
+    updatedAt: '2027-01-02',
+    lawCheckedAt: '2027-01-02',
     image: {
       src: '/project_img/optimized/83-790.webp',
       width: 790,
@@ -985,7 +998,8 @@ export const posts: PostMeta[] = [
       '옥탑방, 베란다, 근생빌라, 방쪼개기, 맹지, 경계 침범, 무허가 주택을 양성화할 수 있는지 그림과 면적 계산으로 보여 줍니다. 신고할 수 없는 사례 3가지도 함께 정리했습니다.',
     category: '위반건축물',
     publishedAt: '2026-12-30',
-    updatedAt: '2026-12-30',
+    updatedAt: '2027-01-02',
+    lawCheckedAt: '2027-01-02',
     image: {
       src: '/post_img/covers/legalization-examples.webp',
       width: 716,
@@ -1003,7 +1017,8 @@ export const posts: PostMeta[] = [
       '특별법 양성화와 추인이 모두 어려운 위반건축물을 원상복구(철거)하고 건축물대장의 위반건축물 표기를 해제(말소)하는 절차입니다. 위반 유형별 철거 범위, 제출 서류, 이행강제금 처리, 임대차·매매 분쟁 시 확인할 점을 정리했습니다.',
     category: '위반건축물',
     publishedAt: '2026-12-30',
-    updatedAt: '2026-12-30',
+    updatedAt: '2027-01-02',
+    lawCheckedAt: '2027-01-02',
     image: {
       src: '/post_img/covers/violation-building-removal-release.webp',
       width: 716,
@@ -1021,7 +1036,8 @@ export const posts: PostMeta[] = [
       '허가 없이 늘리거나 용도를 바꾼 상가를 뒤늦게 허가받는 추인의 뜻과 조건입니다. 지금 기준에 맞는지 보는 법, 진행 순서, 이행강제금과 벌금, 안 될 때의 방법을 정리했습니다.',
     category: '위반건축물',
     publishedAt: '2026-12-27',
-    updatedAt: '2026-12-27',
+    updatedAt: '2027-01-02',
+    lawCheckedAt: '2027-01-02',
     image: {
       src: '/post_img/covers/retroactive-building-permit.webp',
       width: 716,
@@ -1058,7 +1074,8 @@ export const posts: PostMeta[] = [
       '허가 없이 올린 옥탑방, 지붕과 창을 단 베란다, 빌라 옥상 증축을 양성화할 수 있는 조건입니다. 늘린 면적을 어떻게 더하는지 다가구·다세대주택 예시로 계산했습니다.',
     category: '위반건축물',
     publishedAt: '2026-12-26',
-    updatedAt: '2026-12-27',
+    updatedAt: '2027-01-02',
+    lawCheckedAt: '2027-01-02',
     image: {
       src: '/post_img/covers/rooftop-balcony-legalization.webp',
       width: 716,
@@ -1076,7 +1093,8 @@ export const posts: PostMeta[] = [
       '근생빌라를 양성화하려면 주차장을 설치하거나 비용을 내야 합니다. 의무가 면제되는 경우, 서울 종로구와 강남구 조례, 주차장 말고도 맞춰야 할 조건을 정리했습니다.',
     category: '위반건축물',
     publishedAt: '2026-12-26',
-    updatedAt: '2026-12-27',
+    updatedAt: '2027-01-02',
+    lawCheckedAt: '2027-01-02',
     image: {
       src: '/post_img/covers/shop-villa-legalization-parking.webp',
       width: 716,
@@ -1094,8 +1112,8 @@ export const posts: PostMeta[] = [
       '양성화 과태료는 이행강제금 5회분까지이고 한 번으로 끝납니다. 시가표준액·위반면적·위반유형·기납부 횟수별 이행강제금·양성화 과태료 계산기와 2027년 2월 개정 가중 누적액 비교, 추인·철거가 나은 경우를 정리했습니다.',
     category: '위반건축물',
     publishedAt: '2026-12-26',
-    updatedAt: '2027-01-01',
-    lawCheckedAt: '2027-01-01',
+    updatedAt: '2027-01-02',
+    lawCheckedAt: '2027-01-02',
     image: {
       src: '/post_img/covers/penalty-or-legalization.webp',
       width: 716,
@@ -1132,7 +1150,8 @@ export const posts: PostMeta[] = [
       '설치 후 5년이 지나 노후·고장으로 못 쓰는 기계식주차장은 신고를 거쳐 철거하고 자주식으로 바꿀 수 있습니다. 지자체 조례의 2분의 1 완화 기준, 10대 규모 2단 기계식 계산 예시, 2.5m 주차구획 규격과 진행 절차를 정리했습니다.',
     category: '용도변경·대수선',
     publishedAt: '2026-12-30',
-    updatedAt: '2026-12-30',
+    updatedAt: '2027-01-02',
+    lawCheckedAt: '2027-01-02',
     image: {
       src: '/post_img/covers/mechanical-parking-removal.webp',
       width: 716,
@@ -1150,7 +1169,8 @@ export const posts: PostMeta[] = [
       '3~5층 상가·근린생활시설·다가구주택에 엘리베이터를 새로 설치할 때 외부 증축과 내부 설치의 차이, 증축·대수선 인허가 기준, 장애인용 승강기 면적 제외 특례와 주의점, 진행 순서와 비용 항목을 정리했습니다.',
     category: '용도변경·대수선',
     publishedAt: '2026-12-30',
-    updatedAt: '2026-12-30',
+    updatedAt: '2027-01-02',
+    lawCheckedAt: '2027-01-02',
     image: {
       src: '/post_img/covers/existing-building-elevator.webp',
       width: 716,
@@ -1168,8 +1188,8 @@ export const posts: PostMeta[] = [
       '지금 용도와 바꿀 용도를 고르면 허가인지 신고인지 알 수 있습니다. 시설군 표, 주차장 추가 기준, 용도변경 절차와 비용이 생기는 항목을 정리했습니다.',
     category: '용도변경·대수선',
     publishedAt: '2026-12-26',
-    updatedAt: '2026-12-31',
-    lawCheckedAt: '2026-12-31',
+    updatedAt: '2027-01-02',
+    lawCheckedAt: '2027-01-02',
     image: {
       src: '/project_img/optimized/42-790.webp',
       width: 790,
@@ -1244,7 +1264,8 @@ export const posts: PostMeta[] = [
       '연면적 500㎡ 미만·높이 12m 미만·지상·지하 3개 층 이하 등 해체신고와 해체허가 기준, 해체계획서 심의, 허가권자 지정 상주감리, 석면 조사와 건축물대장 말소까지 정리했습니다.',
     category: '용도변경·대수선',
     publishedAt: '2026-12-30',
-    updatedAt: '2026-12-30',
+    updatedAt: '2027-01-02',
+    lawCheckedAt: '2027-01-02',
     image: {
       src: '/post_img/covers/building-demolition-permit-supervision.webp',
       width: 716,
@@ -1281,7 +1302,8 @@ export const posts: PostMeta[] = [
       '2025년 9월 말까지 신청한 생활형숙박시설의 이행강제금 부과 유예가 2027년 말 끝납니다. 지구단위계획, 복도폭 완화 특례, 부설주차장, 소유자 동의의 4가지 관문과 숙박업 영업신고 비교, 건축사 사전 타당성 검토 항목을 정리했습니다.',
     category: '창고·숙박',
     publishedAt: '2026-12-30',
-    updatedAt: '2026-12-30',
+    updatedAt: '2027-01-02',
+    lawCheckedAt: '2027-01-02',
     image: {
       src: '/project_img/optimized/22-790.webp',
       width: 790,
@@ -1299,7 +1321,8 @@ export const posts: PostMeta[] = [
       '2026년 서울 기존건물 숙박 전환·수선 허가 229곳의 규모 분포를 바탕으로 개인 건물주·운영사·펀드별 자금 출처와 관광진흥개발기금·금융권 대출 조건, 소방·주차·하수도원인자부담금 등 비용 구조를 정리했습니다.',
     category: '창고·숙박',
     publishedAt: '2026-12-30',
-    updatedAt: '2026-12-30',
+    updatedAt: '2027-01-02',
+    lawCheckedAt: '2027-01-02',
     image: {
       src: '/post_img/covers/seoul-lodging-remodeling-financing.webp',
       width: 716,
@@ -1317,7 +1340,8 @@ export const posts: PostMeta[] = [
       '2026년 1~11월 서울에서 처음 숙박시설이 된 건물 117곳의 면적, 위치, 이전 용도를 허가 기록으로 집계했습니다. 면적이 300㎡ 바로 아래에 몰린 모습과 그 면적에서 달라지는 소방 기준도 정리했습니다.',
     category: '창고·숙박',
     publishedAt: '2026-12-28',
-    updatedAt: '2026-12-28',
+    updatedAt: '2027-01-02',
+    lawCheckedAt: '2027-01-02',
     image: {
       src: '/post_img/covers/seoul-hostel-conversion-data.webp',
       width: 716,

@@ -27,6 +27,12 @@ const RegularizationConsultationSection: React.FC = () => (
           >
             우리 집도 신고할 수 있는지 자가진단
           </Link>
+          <Link
+            to="/legalization"
+            className="inline-flex min-h-12 items-center justify-center border border-white/50 px-6 py-3 font-semibold transition-colors hover:border-white"
+          >
+            전국 지역별 양성화 안내
+          </Link>
           <a
             href={site.phoneHref}
             className="inline-flex min-h-12 items-center justify-center border border-white/50 px-6 py-3 font-semibold tabular-nums transition-colors hover:border-white"
