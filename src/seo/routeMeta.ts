@@ -1,5 +1,6 @@
 import { site } from '../config/site';
 import {
+  buildRegionMetaDescription,
   legalizationRegions,
   regionPath,
   type LegalizationRegion,
@@ -54,6 +55,10 @@ const staticPages: Record<string, Omit<RouteMeta, 'canonicalUrl'>> = {
   '/legalization': {
     title: `전국 지역별 불법건축물(위반건축물) 양성화 안내${titleSuffix}`,
     description: `서울 25개 전 자치구와 양평군·화성시·고양시 등 경기·인천·전국 ${legalizationRegions.length}개 지역별 불법건축물(위반건축물) 양성화 대상, 관할 지자체 조례 확인 포인트, 제외구역, 절차를 안내합니다.`,
+    shareImage: {
+      path: site.ogImagePath,
+      alt: `전국 ${legalizationRegions.length}개 지역별 불법건축물(위반건축물) 양성화 안내 — ${site.companyName}`,
+    },
   },
   '/blog': {
     title: `건축 허가·설계비·감리·용도변경 안내${titleSuffix}`,
@@ -120,7 +125,11 @@ const normalizePath = (pathname: string) => {
 
 const regionMeta = (region: LegalizationRegion): Omit<RouteMeta, 'canonicalUrl'> => ({
   title: `${region.name} 불법건축물(위반건축물) 양성화 대상·조례·절차 안내${titleSuffix}`,
-  description: `${region.fullName}(${region.keyDistricts.slice(0, 4).join('·')} 등) 불법건축물(위반건축물) 양성화 안내. 2026년 12월 시행 특별조치법(2028년 6월 기한) 대상 면적, ${region.officeName} 조례·제외구역 확인 포인트, 자가진단 및 무료 사전 검토를 안내합니다.`,
+  description: buildRegionMetaDescription(region),
+  shareImage: {
+    path: site.ogImagePath,
+    alt: `${region.fullName} 불법건축물(위반건축물) 양성화 안내 — ${site.companyName}`,
+  },
 });
 
 /** Every indexable page, in sitemap order. */
@@ -195,15 +204,17 @@ const getHeadTags = (meta: RouteMeta): HeadTag[] => {
     tags.push({ kind: 'meta', attr: 'property', key: 'og:url', content: meta.canonicalUrl });
   }
 
+  const shareImageAlt = meta.shareImage?.alt ?? site.companyName;
   tags.push(
     { kind: 'meta', attr: 'property', key: 'og:image', content: shareImageUrl },
     { kind: 'meta', attr: 'property', key: 'og:image:width', content: OG_IMAGE_WIDTH },
     { kind: 'meta', attr: 'property', key: 'og:image:height', content: OG_IMAGE_HEIGHT },
-    { kind: 'meta', attr: 'property', key: 'og:image:alt', content: meta.shareImage?.alt ?? site.companyName },
+    { kind: 'meta', attr: 'property', key: 'og:image:alt', content: shareImageAlt },
     { kind: 'meta', attr: 'name', key: 'twitter:card', content: 'summary_large_image' },
     { kind: 'meta', attr: 'name', key: 'twitter:title', content: meta.title },
     { kind: 'meta', attr: 'name', key: 'twitter:description', content: meta.description },
     { kind: 'meta', attr: 'name', key: 'twitter:image', content: shareImageUrl },
+    { kind: 'meta', attr: 'name', key: 'twitter:image:alt', content: shareImageAlt },
   );
 
   return tags;

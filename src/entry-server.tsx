@@ -3,10 +3,13 @@ import { prerender } from 'react-dom/static';
 import { StaticRouter } from 'react-router';
 import App from './App';
 import { site } from './config/site';
-import { legalization } from './data/legalization';
+import { legalization, legalizationFaq, legalizationSources } from './data/legalization';
 import {
   featuredRegions,
+  formatConciseDistricts,
+  getRegionsByMetro,
   legalizationRegions,
+  metroGroups,
   REGION_UPDATED_AT,
   regionPath,
 } from './data/legalizationRegions';
@@ -103,8 +106,14 @@ export const renderLlmsTxt = (): string => {
     `- [전국 지역별 불법건축물(위반건축물) 양성화 안내 (${legalizationRegions.length}개 지역)](${site.url}/legalization) (법령 확인 기준일: ${REGION_UPDATED_AT}): 서울 25개 전 자치구 및 양평군·화성시·고양시 등 경기·인천·전국 주요 지역별 개별 랜딩페이지`,
     ...featuredRegions.map(
       (region) =>
-        `  - [${region.name} 불법건축물(위반건축물) 양성화](${site.url}${regionPath(region)}): ${region.officeName} 관할, 주요 지역 ${region.keyDistricts.slice(0, 4).join('·')}`,
+        `  - [${region.name} 불법건축물(위반건축물) 양성화](${site.url}${regionPath(region)}): ${region.officeName} 관할, 주요 지역 ${formatConciseDistricts(region.keyDistricts, 4)}`,
     ),
+    ...metroGroups.map((metro) => {
+      const items = getRegionsByMetro(metro)
+        .map((region) => `[${region.name}](${site.url}${regionPath(region)})`)
+        .join(' · ');
+      return `  - ${metro}(${getRegionsByMetro(metro).length}개): ${items}`;
+    }),
     `- [건축 허가·설계·감리·용도변경 가이드 전체](${site.url}/blog): 1차 법령 조문과 실무 표·체크리스트 기반 가이드 아카이브`,
     `- [건축설계사례 (${projects_data.length}건)](${site.url}/project/gallery): 물류센터, 사옥, 공동주택, 근린생활시설, 숙박시설, 종교시설, 리노베이션 설계 사례`,
     `- [오시는 길·무료 상담 문의](${site.url}/contact): ${site.address}, 전화 ${site.phone}, 이메일 ${site.email}`,
@@ -179,12 +188,49 @@ export const renderLlmsFullTxt = (): string => {
     ];
   });
 
+  const legalizationHubSection = [
+    '## 불법건축물(위반건축물) 양성화 종합 허브',
+    `- URL: ${site.url}/news`,
+    `- 법령 확인 기준일: ${legalization.updatedAt}`,
+    '- 핵심 기준: 「특정건축물 정리에 관한 특별조치법」(법률 제21820호, 2026-12-17 시행, 2028-06-16 신고 기한). 2023-12-31 당시 사실상 완공 및 건물 연면적 50% 이상 주거용, 다세대 전용 85㎡·다가구 660㎡·단독 165㎡(지자체 조례 확대 시 최대 330㎡) 이하 대상.',
+    '### 법적 근거',
+    `- 특정건축물 정리에 관한 특별조치법(법률 제21820호): ${legalizationSources.act}`,
+    `- 특정건축물 정리에 관한 특별조치법 시행령(대통령령 제36922호): ${legalizationSources.decree}`,
+    `- 건축법 제80조(이행강제금): ${legalizationSources.buildingAct}`,
+    `- 서울특별시 종로구 부설주차장 설치 특례에 관한 조례(제1855호): ${legalizationSources.jongno}`,
+    '### 자주 묻는 질문 (Q&A)',
+    ...legalizationFaq.map(({ question, answer }) => `- Q: ${question}\n  A: ${answer}`),
+    '',
+  ];
+
+  const regionalDigestSection = [
+    `## 전국 ${legalizationRegions.length}개 지역별 불법건축물(위반건축물) 양성화 안내`,
+    `- 허브 URL: ${site.url}/legalization (법령 확인 기준일: ${REGION_UPDATED_AT})`,
+    ...legalizationRegions.map((region) => {
+      const url = `${site.url}${regionPath(region)}`;
+      const districts = formatConciseDistricts(region.keyDistricts, 4);
+      const ordinance = region.verifiedOrdinance
+        ? ` | 공식 특례 조례: ${region.verifiedOrdinance.title}`
+        : '';
+      return [
+        `### ${region.fullName} 불법건축물(위반건축물) 양성화 (${url})`,
+        `- 관할: ${region.officeName} (${region.department})${region.officePhone ? `, ${region.officePhone}` : ''} | 주요 지역: ${districts}${ordinance}`,
+        `- 지역 특성: ${region.localSummary}`,
+        `- 대표 위반 유형: ${region.commonViolations.map((item) => item.type).join(' / ')}`,
+        `- 제외구역·조례 체크: ${region.exclusionFocus[0]}`,
+      ].join('\n');
+    }),
+    '',
+  ];
+
   return [
     `# ${site.companyName} — 건축 법령·실무 AEO·GEO 지식 다이제스트 (llms-full.txt)`,
     '',
-    `> 본 문서는 ${site.companyName}(${site.url})의 건축 실무 가이드 ${posts.length}편에 수록된 핵심 결론 요약, 1차 법령·조례 근거, 행정 절차, 자주 묻는 질문(FAQ)을 AI 검색엔진과 LLM 크롤러가 정확히 인용할 수 있도록 구조화한 전문 인덱스입니다.`,
+    `> 본 문서는 ${site.companyName}(${site.url})의 건축 실무 가이드 ${posts.length}편, 불법건축물 양성화 종합 허브(/news), 전국 ${legalizationRegions.length}개 지역별 양성화 안내(/legalization)에 수록된 핵심 결론 요약, 1차 법령·조례 근거, 행정 절차, 자주 묻는 질문(FAQ)을 AI 검색엔진과 LLM 크롤러가 정확히 인용할 수 있도록 구조화한 전문 인덱스입니다.`,
     `> 간략 목차는 ${site.url}/llms.txt 에서 확인할 수 있습니다.`,
     '',
+    ...legalizationHubSection,
+    ...regionalDigestSection,
     ...sections,
   ].join('\n');
 };

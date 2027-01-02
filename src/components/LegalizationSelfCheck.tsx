@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Phone } from 'lucide-react';
 import { site } from '../config/site';
 import {
@@ -68,8 +68,13 @@ const QuestionField: React.FC<QuestionFieldProps> = ({ number, question, value, 
   );
 };
 
-const LegalizationSelfCheck: React.FC = () => {
-  const sectionRef = useRef<HTMLElement>(null);
+interface LegalizationSelfCheckProps {
+  regionName?: string;
+}
+
+const LegalizationSelfCheck: React.FC<LegalizationSelfCheckProps> = ({ regionName }) => {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const hasSyncedEarlyInputs = useRef(false);
   const [answers, setAnswers] = useState<Answers>({});
 
   // The home page links here with a hash; client-side navigation does not scroll by itself.
@@ -78,14 +83,21 @@ const LegalizationSelfCheck: React.FC = () => {
   }, []);
 
   // The page is prerendered, so visitors can choose an answer before React starts.
-  // Those choices are already checked in the page but never reached onChange.
-  useEffect(() => {
-    const checked = sectionRef.current?.querySelectorAll<HTMLInputElement>('input[type="radio"]:checked') ?? [];
+  // Reading checked inputs inside a callback ref syncs them once on attach without
+  // causing a hydration mismatch or calling setState synchronously inside useEffect.
+  const handleSectionRef = useCallback((node: HTMLElement | null) => {
+    sectionRef.current = node;
+    if (!node || hasSyncedEarlyInputs.current) return;
+    hasSyncedEarlyInputs.current = true;
+
+    const checked = node.querySelectorAll<HTMLInputElement>('input[type="radio"]:checked');
+    if (checked.length === 0) return;
+
     const early: Answers = {};
     checked.forEach((input) => {
       early[input.name.slice(SECTION_ID.length + 1)] = input.value;
     });
-    if (Object.keys(early).length > 0) setAnswers((current) => ({ ...early, ...current }));
+    setAnswers((current) => ({ ...early, ...current }));
   }, []);
 
   const questions = getCheckQuestions(answers);
@@ -108,12 +120,14 @@ const LegalizationSelfCheck: React.FC = () => {
 
   return (
     <section
-      ref={sectionRef}
+      ref={handleSectionRef}
       id={SECTION_ID}
       aria-labelledby={`${SECTION_ID}-title`}
       className="mt-10 scroll-mt-24 border-t-2 border-ink pt-6 sm:pt-8"
     >
-      <h2 id={`${SECTION_ID}-title`} className="text-2xl font-semibold text-ink">우리 집도 신고할 수 있을까?</h2>
+      <h2 id={`${SECTION_ID}-title`} className="text-2xl font-semibold text-ink">
+        {regionName ? `${regionName} 우리 집도 신고할 수 있을까?` : '우리 집도 신고할 수 있을까?'}
+      </h2>
       <p className="mt-3 leading-7 text-ink">
         질문에 답하면 신고 대상인지 바로 확인할 수 있습니다. 답변은 저장되거나 전송되지 않습니다.
       </p>

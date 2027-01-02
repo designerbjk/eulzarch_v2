@@ -9,6 +9,7 @@ import {
   housingProfileMeta,
   legalizationRegions,
   metroGroups,
+  REGION_PUBLISHED_AT,
   REGION_UPDATED_AT,
   REGION_UPDATED_AT_LABEL,
   regionPath,
@@ -16,6 +17,16 @@ import {
 } from '../data/legalizationRegions';
 
 const pageUrl = `${site.url}/legalization`;
+const principal = site.principalArchitect;
+const principalRef = principal
+  ? {
+      '@type': 'Person',
+      '@id': principal.id ?? `${site.url}/company#principal-architect`,
+      name: principal.name,
+      jobTitle: principal.title,
+      worksFor: { '@id': site.organizationId },
+    }
+  : undefined;
 
 const structuredData = {
   '@context': 'https://schema.org',
@@ -27,9 +38,13 @@ const structuredData = {
       name: `전국 지역별 불법건축물(위반건축물) 양성화 안내 | ${site.companyName}`,
       description: `서울 25개 전 자치구, 경기도 주요 시·군(양평군·화성시·고양시 등), 인천 및 전국 주요 광역시·거점 ${legalizationRegions.length}개 지역별 불법건축물(위반건축물) 양성화 대상·조례·절차 안내 디렉토리입니다.`,
       inLanguage: 'ko',
+      datePublished: REGION_PUBLISHED_AT,
       dateModified: REGION_UPDATED_AT,
+      primaryImageOfPage: `${site.url}${site.ogImagePath}`,
       isPartOf: { '@id': site.websiteId },
+      breadcrumb: { '@id': `${pageUrl}#breadcrumb` },
       about: { '@id': site.organizationId },
+      ...(principalRef ? { reviewedBy: principalRef } : {}),
       mainEntity: {
         '@type': 'ItemList',
         name: '전국 지역별 불법건축물(위반건축물) 양성화 안내 목록',
@@ -44,6 +59,7 @@ const structuredData = {
     },
     {
       '@type': 'BreadcrumbList',
+      '@id': `${pageUrl}#breadcrumb`,
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: '홈', item: `${site.url}/` },
         { '@type': 'ListItem', position: 2, name: '양성화 종합 허브', item: `${site.url}/news` },
@@ -84,9 +100,13 @@ const LegalizationRegions: React.FC = () => {
       <StructuredData data={structuredData} />
       <div className="shell">
         <header className="max-w-4xl">
-          <p className="text-sm font-semibold text-ink">
-            <Link to="/news" className={cardLinkClass}>양성화 안내</Link> · 전국 지역별 랜딩 허브
-          </p>
+          <nav aria-label="현재 위치" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-graphite">
+            <Link to="/" className={cardLinkClass}>홈</Link>
+            <span aria-hidden="true">/</span>
+            <Link to="/news" className={cardLinkClass}>양성화 종합 허브</Link>
+            <span aria-hidden="true">/</span>
+            <span className="font-semibold text-ink">지역별 양성화 안내</span>
+          </nav>
           <h1 className="mt-3 text-3xl font-semibold leading-tight text-ink sm:text-4xl">
             전국 지역별 불법건축물(위반건축물) 양성화 안내
           </h1>

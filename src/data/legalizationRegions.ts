@@ -80,10 +80,39 @@ export interface LegalizationRegion {
   featured?: boolean;
 }
 
+export const REGION_PUBLISHED_AT = '2027-01-01';
 export const REGION_UPDATED_AT = legalization.updatedAt;
 export const REGION_UPDATED_AT_LABEL = legalization.updatedAtLabel;
 
 export const regionPath = (region: Pick<LegalizationRegion, 'slug'>) => `/legalization/${region.slug}`;
+
+/** 메타 설명·요약용으로 괄호 세부 목록을 정리한 간결한 주요 생활권 문자열을 반환한다. */
+export const formatConciseDistricts = (keyDistricts: string[], limit = 3): string =>
+  keyDistricts
+    .slice(0, limit)
+    .map((item) => item.replace(/\([^)]*\)/g, '').trim())
+    .filter(Boolean)
+    .join('·');
+
+/** 67개 지역 랜딩페이지용 고유하고 검색결과에서 잘리지 않는 메타 설명(약 115~150자)을 생성한다. */
+export const buildRegionMetaDescription = (region: LegalizationRegion): string => {
+  const districts = formatConciseDistricts(region.keyDistricts, 3);
+  const ordinanceNote = region.verifiedOrdinance
+    ? `${region.officeName} 부설주차장 면제 특례 조례 시행·`
+    : `${region.officeName} 조례·`;
+  const primaryCheck =
+    region.housingProfile === 'rural-detached'
+      ? '단독 165㎡(조례 330㎡)·추인 비교'
+      : region.housingProfile === 'redevelopment-old'
+        ? '정비구역 예외·구옥 완공 입증'
+        : region.housingProfile === 'suburban-newtown'
+          ? '상가주택 50% 기준·지구단위 검토'
+          : region.housingProfile === 'high-value-mixed'
+            ? '근생빌라 주차장·이행강제금 비교'
+            : '다세대 85㎡·다가구 660㎡·공용부 동의';
+
+  return `${region.fullName}(${districts} 등) 불법건축물(위반건축물) 양성화 안내. 2026.12~2028.06 특별조치법 기준 ${ordinanceNote}제외구역, ${primaryCheck}, 자가진단·무료 사전 검토를 확인하세요.`;
+};
 
 export const buildOrdinanceSearchUrl = (query: string) =>
   `https://www.law.go.kr/LSW/ordinSc.do?menuId=1&subMenuId=27&tabMenuId=115&query=${encodeURIComponent(query)}`;
@@ -424,7 +453,7 @@ export const legalizationRegions: LegalizationRegion[] = [
     ],
     addressPlaceholder: '예: 서울 서초구 방배동 000-0 또는 양재동 000-0',
     messagePlaceholder: '예: 양재동 다가구주택 베란다 확장 및 방쪼개기 양성화 가능 여부 문의',
-    relatedProjectSlugs: ['gallery-42', 'gallery-2'],
+    relatedProjectSlugs: ['gallery-62', 'gallery-42', 'gallery-2'],
     nearbySlugs: ['gangnam-gu', 'dongjak-gu', 'gwanak-gu', 'yongsan-gu', 'seongnam-si'],
   },
   {
@@ -509,7 +538,7 @@ export const legalizationRegions: LegalizationRegion[] = [
   },
   {
     slug: 'jung-gu-seoul',
-    name: '중구',
+    name: '서울 중구',
     fullName: '서울특별시 중구',
     parentRegion: '서울특별시',
     metro: '서울',
@@ -899,6 +928,7 @@ export const legalizationRegions: LegalizationRegion[] = [
     ],
     addressPlaceholder: '예: 서울 노원구 공릉동 000-0 또는 상계동 000-0',
     messagePlaceholder: '예: 공릉동 다가구주택 근생 호실 주거 전환 양성화 문의',
+    relatedProjectSlugs: ['gallery-31'],
     nearbySlugs: ['dobong-gu', 'gangbuk-gu', 'seongbuk-gu', 'jungnang-gu', 'uijeongbu-si', 'namyangju-si'],
   },
   {
@@ -1017,6 +1047,7 @@ export const legalizationRegions: LegalizationRegion[] = [
     ],
     addressPlaceholder: '예: 서울 마포구 망원동 000-0 또는 성산동 000-0',
     messagePlaceholder: '예: 망원동 다가구주택 근생 호실·옥탑방 양성화 가능 여부 문의',
+    relatedProjectSlugs: ['gallery-53', 'gallery-54'],
     nearbySlugs: ['seodaemun-gu', 'yongsan-gu', 'yeongdeungpo-gu', 'eunpyeong-gu', 'gangseo-gu', 'goyang-si'],
   },
   {
@@ -1135,6 +1166,7 @@ export const legalizationRegions: LegalizationRegion[] = [
     ],
     addressPlaceholder: '예: 서울 구로구 개봉동 000-0 또는 구로동 000-0',
     messagePlaceholder: '예: 구로동 다가구주택 방쪼개기·옥탑 증축 양성화 문의',
+    relatedProjectSlugs: ['gallery-36'],
     nearbySlugs: ['geumcheon-gu', 'yangcheon-gu', 'yeongdeungpo-gu', 'gwangmyeong-si', 'bucheon-si'],
   },
   {
@@ -1253,6 +1285,7 @@ export const legalizationRegions: LegalizationRegion[] = [
     ],
     addressPlaceholder: '예: 서울 동작구 상도동 000-0 또는 사당동 000-0',
     messagePlaceholder: '예: 상도동 다가구주택 옥탑방 증축·방쪼개기 양성화 문의',
+    relatedProjectSlugs: ['gallery-35', 'gallery-12'],
     nearbySlugs: ['gwanak-gu', 'seocho-gu', 'yeongdeungpo-gu', 'yongsan-gu'],
   },
   {
@@ -1359,7 +1392,7 @@ export const legalizationRegions: LegalizationRegion[] = [
       'violation-legalization-tax-ordinance',
       'balcony-attic-piloti-area-exclusion',
     ],
-    nearbySlugs: ['gwangju-si-gyeonggi', 'namyangju-si', 'yeoju-si', 'gapyeong-gun', 'icheon-si', 'hanam-si'],
+    nearbySlugs: ['gwangju-si-gyeonggi', 'namyangju-si', 'yeoju-si', 'gapyeong-gun', 'chuncheon-si', 'hanam-si'],
     featured: true,
   },
   {
@@ -1517,6 +1550,7 @@ export const legalizationRegions: LegalizationRegion[] = [
     ],
     addressPlaceholder: '예: 경기 수원시 팔달구 인계동 000-0 또는 권선구 세류동 000-0',
     messagePlaceholder: '예: 수원 매탄동 다가구 원룸 방쪼개기·옥탑 증축 양성화 문의',
+    relatedProjectSlugs: ['gallery-69'],
     nearbySlugs: ['yongin-si', 'hwaseong-si', 'osan-si', 'anyang-si', 'gunpo-si'],
   },
   {
@@ -1870,7 +1904,8 @@ export const legalizationRegions: LegalizationRegion[] = [
     ],
     addressPlaceholder: '예: 경기 파주시 야당동 000-0 또는 조리읍 ○○리',
     messagePlaceholder: '예: 파주 야당동 빌라 테라스·복층 확장 양성화 가능 여부 문의',
-    nearbySlugs: ['goyang-si', 'yangju-si', 'gimpo-si'],
+    relatedProjectSlugs: ['gallery-32'],
+    nearbySlugs: ['goyang-si', 'yangju-si', 'gimpo-si', 'ganghwa-gun'],
   },
   {
     slug: 'uijeongbu-si',
@@ -2541,7 +2576,7 @@ export const legalizationRegions: LegalizationRegion[] = [
     ],
     addressPlaceholder: '예: 인천 강화군 길상면 ○○리 또는 화도면 ○○리',
     messagePlaceholder: '예: 강화군 전원주택 데크 썬룸·창고 증축 양성화 및 일반 추인 비교 문의',
-    nearbySlugs: ['gimpo-si', 'seo-gu-incheon'],
+    nearbySlugs: ['gimpo-si', 'seo-gu-incheon', 'paju-si'],
   },
 
   // =========================================================================
@@ -2584,7 +2619,7 @@ export const legalizationRegions: LegalizationRegion[] = [
     ],
     addressPlaceholder: '예: 부산 수영구 광안동 000-0 또는 부산진구 전포동 000-0',
     messagePlaceholder: '예: 부산 다가구주택 옥탑방 증축·근생빌라 양성화 가능 여부 문의',
-    nearbySlugs: ['ulsan', 'changwon-si', 'daegu'],
+    nearbySlugs: ['ulsan', 'changwon-si', 'daegu', 'jeju'],
   },
   {
     slug: 'daegu',
@@ -2623,6 +2658,7 @@ export const legalizationRegions: LegalizationRegion[] = [
     ],
     addressPlaceholder: '예: 대구 수성구 범어동 000-0 또는 달서구 성당동 000-0',
     messagePlaceholder: '예: 대구 다가구주택 방쪼개기·옥탑 증축 양성화 가능 여부 문의',
+    relatedProjectSlugs: ['gallery-28'],
     nearbySlugs: ['busan', 'ulsan', 'changwon-si', 'daejeon'],
   },
   {
@@ -2662,6 +2698,7 @@ export const legalizationRegions: LegalizationRegion[] = [
     ],
     addressPlaceholder: '예: 대전 서구 갈마동 000-0 또는 유성구 봉명동 000-0',
     messagePlaceholder: '예: 대전 갈마동 다가구주택 방쪼개기·옥탑방 양성화 문의',
+    relatedProjectSlugs: ['gallery-70'],
     nearbySlugs: ['sejong', 'cheongju-si', 'cheonan-si', 'jeonju-si'],
   },
   {
@@ -2820,7 +2857,7 @@ export const legalizationRegions: LegalizationRegion[] = [
     addressPlaceholder: '예: 제주 제주시 애월읍 ○○리 또는 서귀포시 안덕면 ○○리',
     messagePlaceholder: '예: 제주 단독주택 썬룸·창고 증축 양성화 및 일반 추인 비교 문의',
     relatedProjectSlugs: ['gallery-76'],
-    nearbySlugs: ['busan', 'gwangju-metro'],
+    nearbySlugs: ['busan', 'gwangju-metro', 'changwon-si'],
   },
   {
     slug: 'cheongju-si',
@@ -3028,33 +3065,67 @@ export const getRegionsByMetro = (metro: MetroGroup): LegalizationRegion[] =>
 
 export const featuredRegions: LegalizationRegion[] = legalizationRegions.filter((region) => region.featured);
 
-/** 지역별 맞춤형 FAQ(지역 고유 FAQ + 프로필 기반 실무 FAQ) 조합을 반환한다. */
+/** 지역별 맞춤형 FAQ(지역 고유 customFaq + 지역 위반·조례·프로필 기반 실무 FAQ) 조합을 반환한다. */
 export const getRegionFaqs = (region: LegalizationRegion): RegionFaqItem[] => {
   const custom = region.customFaq ?? [];
-  const baseFaqs: RegionFaqItem[] = [
-    {
-      question: `${region.name}에서 단속된 적이 없는 위반건축물도 양성화를 신청할 수 있습니까?`,
-      answer: `가능합니다. 국토교통부 업무처리 가이드상 시정명령이나 단속 이력이 없었던 미등재 위반건축물이라도 2023년 12월 31일 이전 사실상 완공 및 주거 사용 사실을 항공사진·재산세·공공요금 고지서 등으로 증명하고 면적·대지·안전 요건을 충족하면 ${region.officeName}에 세움터로 신고할 수 있습니다. 다만 기납부한 이행강제금이 없으므로 과태료 5회분이 부과됩니다.`,
-    },
-    {
-      question: `${region.name} 양성화 신고 기간과 처리 절차는 어떻게 됩니까?`,
-      answer: `「특정건축물 정리에 관한 특별조치법」 신고 기간은 2026년 12월 17일부터 2028년 6월 16일까지(18개월)입니다. 건축사가 현장을 실측해 설계도서와 현장조사서를 작성한 뒤 세움터로 ${region.officeName}에 신고하면, 30일 이내 건축위원회 심의를 거쳐 과태료 납부 및 보완 이행 후 사용승인서가 발급됩니다.`,
-    },
-    region.housingProfile === 'rural-detached'
-      ? {
-          question: `${region.name} 단독·전원주택이 165㎡를 넘으면 양성화가 불가능합니까?`,
-          answer: `법률 기본 기준은 무단 증축을 포함한 연면적 165㎡ 이하이며, 165㎡ 초과 330㎡ 이하는 관할 지자체가 자체 조례로 상한을 확대한 경우에만 신고할 수 있습니다. 착수 전 ${region.officeName} ${region.department}에서 확대 조례 제정 현황을 확인하고, 건폐율 여유가 남아 있다면 현행 건축법상 일반 추인(증축 신고·허가) 가능성도 함께 비교해 보십시오.`,
-        }
-      : {
-          question: `${region.name} 근생빌라·방쪼개기 양성화 시 주차장 설치 비용은 얼마나 듭니까?`,
-          answer: `근생빌라(상가→주택)와 방쪼개기(세대·가구 수 증가)는 법 제7조에 따라 부족한 부설주차장을 추가 설치하거나 설치 비용을 납부해야 합니다. 단, 지자체가 조례로 주차장 의무를 면제·완화하거나 전세사기피해자 매수 피해주택에 해당하면 면제될 수 있으므로 신고 전 ${region.officeName} ${region.department}에서 최신 조례와 대당 설치비용 단가를 확인해야 합니다.`,
-        },
-    {
-      question: `강남구 삼성동 소재 을지건축에서 ${region.name} 현장도 양성화 설계·신고가 가능합니까?`,
-      answer: `가능합니다. 건축사 현장조사·설계도서 작성 및 세움터 전자신고는 전국 관할 지자체 인허가가 가능합니다. 먼저 건물 주소(지번)를 알려주시면 건축물대장과 토지이용계획을 무료로 사전 검토해 특별법 대상 여부, 일반 추인 가능성, 예상 절차를 안내해 드립니다.`,
-    },
-  ];
+  const primaryViolation = region.commonViolations[0];
+  const conciseDistricts = formatConciseDistricts(region.keyDistricts, 3);
+  const phoneNote = region.officePhone ? `(${region.officePhone})` : '';
 
-  // 최대 5문항으로 중복 없이 구성
-  return [...custom, ...baseFaqs].slice(0, 5);
+  const violationFaq: RegionFaqItem = {
+    question: `${region.name}의 ${primaryViolation.type} 사례도 특별조치법으로 양성화할 수 있습니까?`,
+    answer: `네, 2023년 12월 31일 이전 사실상 완공되고 건물 전체 연면적의 50% 이상을 주거용으로 사용한다면 특별법 신고 검토 대상입니다(${primaryViolation.scenario}). ${region.name} 실무에서는 특히 ${primaryViolation.keyCheck} 여부를 먼저 확인한 뒤 건축사 실측 도서·현장조사서를 세움터로 ${region.officeName}에 제출해 30일 이내 건축위원회 심의를 통과해야 합니다.`,
+  };
+
+  const ordinanceFaq: RegionFaqItem = {
+    question: `${region.name}(${conciseDistricts} 등)에서 양성화 신고 전 ${region.officeName} 조례와 제외구역은 무엇을 먼저 확인해야 합니까?`,
+    answer: region.verifiedOrdinance
+      ? `${region.verifiedOrdinance.title} — ${region.verifiedOrdinance.summary} 다만 ${region.exclusionFocus[0]}`
+      : `${region.exclusionFocus[0]} 또한 단독주택 330㎡ 확대 조례와 부설주차장 특례 조례는 지자체별 공포 시점이 다르므로 착수 전 ${region.officeName} ${region.department}${phoneNote} 및 국가법령정보센터에서 최신 기준을 확인해야 합니다.`,
+  };
+
+  const profileFaqByType: Record<HousingProfile, RegionFaqItem> = {
+    'rural-detached': {
+      question: `${region.name} 단독·전원주택이 165㎡를 넘으면 양성화가 불가능합니까?`,
+      answer: `법률 기본 기준은 무단 증축을 포함한 연면적 165㎡ 이하이며, 165㎡ 초과 330㎡ 이하는 관할 지자체가 자체 조례로 상한을 확대한 경우에만 신고할 수 있습니다. 착수 전 ${region.officeName} ${region.department}${phoneNote}에서 확대 조례 제정 현황을 확인하고, 건폐율 여유가 남아 있다면 현행 건축법상 일반 추인(증축 신고·허가) 가능성도 함께 비교해 보십시오.`,
+    },
+    'redevelopment-old': {
+      question: `${region.name} 재개발·정비구역이나 노후 구옥의 위반건축물도 양성화 신청이 가능합니까?`,
+      answer: `정비구역·도시개발구역은 원칙적으로 제외되지만 ${region.officeName}이 해당 정비사업에 지장이 없다고 인정하면 예외적으로 신고할 수 있습니다. 다만 구옥의 2023년 12월 31일 이전 완공 시계열 항공사진 증빙과 재개발 감정평가·입주권 영향을 착수 전에 반드시 함께 점검해야 합니다.`,
+    },
+    'suburban-newtown': {
+      question: `${region.name} 점포겸용 상가주택이나 신도시 단독주택은 어떤 면적·용도 기준이 적용됩니까?`,
+      answer: `1층 상가를 포함한 건물 전체 연면적의 50% 이상을 실제로 주거용으로 써야 하며, 다가구주택은 660㎡ 이하·단독주택은 165㎡ 이하(관할 조례 확대 시 최대 330㎡)가 상한입니다. 택지개발지구·이주자택지 필지는 ${region.officeName}의 지구단위계획상 가구 수·주차장 기준을 함께 확인해야 합니다.`,
+    },
+    'urban-villa': {
+      question: `${region.name} 다세대(빌라) 옥탑·베란다 증축이나 근생빌라 양성화 시 가장 많이 보완되는 항목은 무엇입니까?`,
+      answer: `다세대주택은 무단 증축 포함 세대 전용면적 85㎡ 이하 충족 여부와 옥상·외벽 등 공용부분 변경 시 집합건물 관리단 결의서 확보가 핵심입니다. 근생빌라·방쪼개기는 2023년 말 이전 주거 사용 증빙과 ${region.officeName} 부설주차장 설치(또는 비용 납부·조례 면제) 기준을 사전에 확인해야 합니다.`,
+    },
+    'high-value-mixed': {
+      question: `${region.name}처럼 시가표준액이 높은 지역의 근생빌라·다가구는 이행강제금과 양성화 과태료를 어떻게 비교해야 합니까?`,
+      answer: `특별법 과태료는 이행강제금 5회분에서 현 소유자 기납부 금액을 공제해 1회 납부로 반복 부과를 종료합니다. 2027년 2월 12일 이후 최초 시정명령 건부터는 반복·가중 부과가 강화되므로, ${region.officeName} 부설주차장 비용·설계비와 5년 유지 누적 이행강제금을 먼저 비교해 결정하는 것이 유리합니다.`,
+    },
+  };
+
+  const unreportedFaq: RegionFaqItem = {
+    question: `${region.name}에서 단속된 적이 없는 위반건축물도 2028년 6월 16일까지 양성화를 신청할 수 있습니까?`,
+    answer: `가능합니다. 국토교통부 업무처리 가이드상 시정명령이나 단속 이력이 없었던 미등재 위반건축물이라도 2023년 12월 31일 이전 사실상 완공·주거 사용 사실을 항공사진·재산세·공공요금 고지서 등으로 증명하면 2026년 12월 17일부터 2028년 6월 16일까지 ${region.officeName}에 세움터로 신고할 수 있습니다. 다만 기납부 이행강제금이 없어 과태료 5회분이 부과됩니다.`,
+  };
+
+  const remoteConsultFaq: RegionFaqItem = {
+    question: `강남구 삼성동 소재 을지건축에서 ${region.name} 현장도 양성화 설계·세움터 신고가 가능합니까?`,
+    answer: `가능합니다. 건축사 현장 실측·설계도서 작성 및 세움터 전자신고는 ${region.fullName} 관할 ${region.officeName}을 포함해 전국 지자체 인허가가 가능합니다. 지번과 위반 현황을 알려주시면 건축물대장과 토지이용계획을 무료로 사전 검토해 특별법 대상 여부와 일반 추인 가능성을 안내해 드립니다.`,
+  };
+
+  const dynamicPool = [violationFaq, ordinanceFaq, profileFaqByType[region.housingProfile], unreportedFaq, remoteConsultFaq];
+  const merged: RegionFaqItem[] = [];
+  const seenQuestions = new Set<string>();
+  for (const item of [...custom, ...dynamicPool]) {
+    if (seenQuestions.has(item.question)) continue;
+    seenQuestions.add(item.question);
+    merged.push(item);
+    if (merged.length >= 5) break;
+  }
+
+  return merged;
 };

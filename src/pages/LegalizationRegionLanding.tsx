@@ -9,9 +9,11 @@ import { site } from '../config/site';
 import { legalizationSources } from '../data/legalization';
 import {
   buildOrdinanceSearchUrl,
+  buildRegionMetaDescription,
   findRegion,
   getRegionFaqs,
   housingProfileMeta,
+  REGION_PUBLISHED_AT,
   REGION_UPDATED_AT,
   REGION_UPDATED_AT_LABEL,
   regionPath,
@@ -20,15 +22,29 @@ import {
 import { findPost, postPath } from '../data/posts';
 import { projects_data } from '../data/Projects_Data';
 
+const toIntlKoreanPhone = (phone: string) =>
+  phone.startsWith('0') ? `+82-${phone.slice(1)}` : phone;
+
 const buildStructuredData = (region: LegalizationRegion) => {
   const url = `${site.url}${regionPath(region)}`;
   const faqs = getRegionFaqs(region);
+  const pageDescription = buildRegionMetaDescription(region);
   const organization = {
-    '@type': ['Organization', 'LocalBusiness', 'ProfessionalService'],
+    '@type': 'Organization',
     '@id': site.organizationId,
     name: site.companyName,
     url: `${site.url}/`,
   };
+  const principal = site.principalArchitect;
+  const principalRef = principal
+    ? {
+        '@type': 'Person',
+        '@id': principal.id ?? `${site.url}/company#principal-architect`,
+        name: principal.name,
+        jobTitle: principal.title,
+        worksFor: { '@id': site.organizationId },
+      }
+    : undefined;
   const areaServed =
     region.parentRegion === '대한민국'
       ? {
@@ -38,13 +54,44 @@ const buildStructuredData = (region: LegalizationRegion) => {
         }
       : {
           '@type': 'AdministrativeArea',
-          name: region.name,
+          name: region.fullName,
           containedInPlace: {
             '@type': 'AdministrativeArea',
             name: region.parentRegion,
             containedInPlace: { '@type': 'Country', name: '대한민국' },
           },
         };
+  const legislationMentions = [
+    {
+      '@type': 'Legislation',
+      name: '특정건축물 정리에 관한 특별조치법(법률 제21820호)',
+      url: legalizationSources.act,
+      inLanguage: 'ko',
+    },
+    {
+      '@type': 'Legislation',
+      name: '특정건축물 정리에 관한 특별조치법 시행령(대통령령 제36922호)',
+      url: legalizationSources.decree,
+      inLanguage: 'ko',
+    },
+    {
+      '@type': 'Legislation',
+      name: '건축법 제80조(이행강제금)',
+      url: legalizationSources.buildingAct,
+      inLanguage: 'ko',
+    },
+    ...(region.verifiedOrdinance
+      ? [
+          {
+            '@type': 'Legislation',
+            name: region.verifiedOrdinance.title,
+            description: region.verifiedOrdinance.summary,
+            url: region.verifiedOrdinance.href,
+            inLanguage: 'ko',
+          },
+        ]
+      : []),
+  ];
 
   return {
     '@context': 'https://schema.org',
@@ -54,11 +101,17 @@ const buildStructuredData = (region: LegalizationRegion) => {
         '@id': `${url}#webpage`,
         url,
         name: `${region.name} 불법건축물(위반건축물) 양성화 대상·조례·절차 안내 | ${site.companyName}`,
-        description: `${region.fullName} 소재 불법건축물(위반건축물)의 특정건축물 특별조치법(2026.12.17~2028.06.16) 양성화 대상 면적, ${region.officeName} 조례 확인 포인트, 제외구역, 과태료 및 세움터 신고 절차를 안내합니다.`,
+        description: pageDescription,
         inLanguage: 'ko',
+        datePublished: REGION_PUBLISHED_AT,
         dateModified: REGION_UPDATED_AT,
+        primaryImageOfPage: `${site.url}${site.ogImagePath}`,
         isPartOf: { '@id': site.websiteId },
+        breadcrumb: { '@id': `${url}#breadcrumb` },
+        mainEntity: { '@id': `${url}#service` },
         about: { '@id': `${url}#service` },
+        mentions: legislationMentions,
+        ...(principalRef ? { reviewedBy: principalRef } : {}),
       },
       {
         '@type': 'Service',
@@ -89,7 +142,7 @@ const buildStructuredData = (region: LegalizationRegion) => {
           serviceUrl: `${url}#region-contact`,
           servicePhone: {
             '@type': 'ContactPoint',
-            telephone: site.phone,
+            telephone: toIntlKoreanPhone(site.phone),
             contactType: 'customer service',
             areaServed: 'KR',
             availableLanguage: ['Korean'],
@@ -98,6 +151,9 @@ const buildStructuredData = (region: LegalizationRegion) => {
       },
       {
         '@type': 'FAQPage',
+        '@id': `${url}#faq`,
+        inLanguage: 'ko',
+        isPartOf: { '@id': `${url}#webpage` },
         mainEntity: faqs.map(({ question, answer }) => ({
           '@type': 'Question',
           name: question,
@@ -106,6 +162,7 @@ const buildStructuredData = (region: LegalizationRegion) => {
       },
       {
         '@type': 'BreadcrumbList',
+        '@id': `${url}#breadcrumb`,
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: '홈', item: `${site.url}/` },
           { '@type': 'ListItem', position: 2, name: '양성화 종합 허브', item: `${site.url}/news` },
@@ -177,11 +234,13 @@ const LegalizationRegionLanding: React.FC = () => {
       <StructuredData data={buildStructuredData(region)} />
       <article className="mx-auto max-w-[52rem] px-5 [overflow-wrap:anywhere] [text-wrap:pretty]">
         <nav aria-label="현재 위치" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-graphite">
-          <Link to="/news" className={cardLinkClass}>양성화 안내</Link>
+          <Link to="/" className={cardLinkClass}>홈</Link>
           <span aria-hidden="true">/</span>
-          <Link to="/legalization" className={cardLinkClass}>전국 지역별 안내</Link>
+          <Link to="/news" className={cardLinkClass}>양성화 종합 허브</Link>
           <span aria-hidden="true">/</span>
-          <span className="font-semibold text-ink">{region.fullName}</span>
+          <Link to="/legalization" className={cardLinkClass}>지역별 양성화 안내</Link>
+          <span aria-hidden="true">/</span>
+          <span className="font-semibold text-ink">{region.name} 불법건축물 양성화</span>
         </nav>
 
         <h1 className="mt-3 text-3xl font-semibold leading-tight text-ink sm:text-4xl">
@@ -208,23 +267,23 @@ const LegalizationRegionLanding: React.FC = () => {
           </h2>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-[15px] leading-7 text-ink sm:text-base">
             <li>
-              <strong>신고 기간 · 대상 시점:</strong>{' '}
-              <time dateTime="2026-12-17">2026년 12월 17일</time> ~ <time dateTime="2028-06-16">2028년 6월 16일</time>(18개월).
-              2023년 12월 31일 당시 사실상 완공되고 건물 전체 연면적의 50% 이상을 주거용으로 쓰는 건축물이 대상입니다.
+              <strong>{region.name} 주요 상담 지역 · 유형:</strong> {region.keyDistricts.join(', ')} 일대 ({profile.label}).{' '}
+              대표 상담 유형은 {region.commonViolations[0].type} 등입니다.
             </li>
             <li>
-              <strong>면적 상한(무단 증축 합산):</strong> 다세대주택 세대당 전용 85㎡ 이하, 다가구주택 연면적 660㎡ 이하,
-              단독주택 165㎡ 이하(관할 조례 확대 시 최대 330㎡ 이하). 기준일 초과 면적을 사후 일부 철거해 줄이는 것은 인정되지 않습니다.
-            </li>
-            <li>
-              <strong>{region.name} 핵심 실무 포인트:</strong> {profile.primaryFocus}. 주요 상담 지역은{' '}
-              {region.keyDistricts.join(', ')} 일대입니다.
-            </li>
-            <li>
-              <strong>{region.officeName} 조례 · 과태료 확인:</strong>{' '}
+              <strong>{region.officeName} 조례 · 제외구역 포인트:</strong>{' '}
               {region.verifiedOrdinance
-                ? `${region.verifiedOrdinance.title}이 시행 중입니다.`
-                : `신고 전 ${region.officeName} ${region.department}에서 단독 330㎡ 확대 조례와 부설주차장 특례 조례 제정 현황을 반드시 확인해야 합니다.`}
+                ? `${region.verifiedOrdinance.title} — ${region.verifiedOrdinance.summary}`
+                : `${region.exclusionFocus[0]}`}
+            </li>
+            <li>
+              <strong>특별법 신고 기간 · 대상 시점:</strong>{' '}
+              <time dateTime="2026-12-17">2026년 12월 17일</time> ~ <time dateTime="2028-06-16">2028년 6월 16일</time>(18개월).
+              2023년 12월 31일 당시 완공·연면적 50% 이상 주거용, 다세대 85㎡·다가구 660㎡·단독 165㎡(조례 최대 330㎡) 이하가 대상입니다.
+            </li>
+            <li>
+              <strong>전국 공통 기준 · 서류 총정리:</strong> 법령 원문, 과태료 감경·분납, 준비 서류 체크리스트는{' '}
+              <Link to="/news" className={linkClass}>불법건축물 양성화 종합 허브(/news)</Link>에서 한눈에 확인하실 수 있습니다.
             </li>
           </ul>
           <div className="mt-5 flex flex-wrap gap-3">
@@ -444,7 +503,7 @@ const LegalizationRegionLanding: React.FC = () => {
         </Section>
 
         {/* 인터랙티브 자가진단기 */}
-        <LegalizationSelfCheck />
+        <LegalizationSelfCheck key={region.slug} regionName={region.name} />
 
         {/* 섹션 4: 지역 맞춤 FAQ */}
         <Section id="region-faq" title={`${region.name} 불법건축물 양성화 자주 묻는 질문`}>
@@ -573,6 +632,48 @@ const LegalizationRegionLanding: React.FC = () => {
             </li>
           </ul>
         </Section>
+
+        {/* 작성 · 감수 정보 (E-E-A-T) */}
+        <aside
+          aria-labelledby="region-editorial-title"
+          className="mt-12 border border-line border-t-2 border-t-ink bg-mist/60 p-5 sm:p-6"
+        >
+          <h2 id="region-editorial-title" className="text-base font-semibold text-ink">
+            작성 · 감수 정보
+          </h2>
+          <dl className="mt-4 grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
+            <div>
+              <dt className="text-graphite">작성 사무소</dt>
+              <dd className="mt-0.5 font-semibold text-ink">
+                <Link to="/company" className={cardLinkClass}>{site.companyName}</Link>
+              </dd>
+            </div>
+            {site.principalArchitect && (
+              <div>
+                <dt className="text-graphite">대표 감수</dt>
+                <dd className="mt-0.5 font-semibold text-ink">
+                  <Link to="/company#leadership" className={cardLinkClass}>
+                    {site.principalArchitect.name} · {site.principalArchitect.title}
+                  </Link>
+                </dd>
+              </div>
+            )}
+            <div>
+              <dt className="text-graphite">관할 인허가 대상</dt>
+              <dd className="mt-0.5 text-ink">{region.fullName} ({region.officeName})</dd>
+            </div>
+            <div>
+              <dt className="text-graphite">법령 확인 기준일</dt>
+              <dd className="mt-0.5 text-ink">
+                <time dateTime={REGION_UPDATED_AT}>{REGION_UPDATED_AT_LABEL}</time>
+              </dd>
+            </div>
+          </dl>
+          <p className="mt-4 border-t border-line pt-4 text-xs leading-5 text-graphite">
+            국가법령정보센터·세움터·토지이음·지자체 자치법규 등 1차 공식 출처를 기준으로 정리했으며, 개별 필지 승인 여부는{' '}
+            {region.officeName} 건축위원회 심의 결과에 따릅니다.
+          </p>
+        </aside>
       </article>
     </div>
   );
