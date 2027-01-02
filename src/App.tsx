@@ -9,6 +9,8 @@ const Contact = lazy(() => import('./pages/Contact'));
 const News = lazy(() => import('./pages/News'));
 const LegalizationRegions = lazy(() => import('./pages/LegalizationRegions'));
 const LegalizationRegionLanding = lazy(() => import('./pages/LegalizationRegionLanding'));
+const LegalizationCases = lazy(() => import('./pages/LegalizationCases'));
+const LegalizationCaseDetail = lazy(() => import('./pages/LegalizationCaseDetail'));
 const Blog = lazy(() => import('./pages/Blog'));
 const BlogPost = lazy(() => import('./pages/BlogPost'));
 const ProjectGallery = lazy(() =>
@@ -85,6 +87,8 @@ function App() {
         <Route path="news" element={<LazyRoute><News /></LazyRoute>} />
         <Route path="legalization" element={<LazyRoute><LegalizationRegions /></LazyRoute>} />
         <Route path="legalization/:regionSlug" element={<LazyRoute><LegalizationRegionLanding /></LazyRoute>} />
+        <Route path="cases" element={<LazyRoute><LegalizationCases /></LazyRoute>} />
+        <Route path="cases/:caseId" element={<LazyRoute><LegalizationCaseDetail /></LazyRoute>} />
         <Route path="blog" element={<LazyRoute><Blog /></LazyRoute>} />
         <Route path="blog/:postSlug" element={<LazyRoute><BlogPost /></LazyRoute>} />
         <Route path="project">

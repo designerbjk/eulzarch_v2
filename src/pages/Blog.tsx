@@ -200,7 +200,7 @@ const Blog: React.FC = () => {
                 검색·필터 초기화
               </button>
               <Link to="/contact" className={secondaryButtonClass}>
-                무료 상담 문의
+                사전 검토 문의
               </Link>
             </div>
           </div>

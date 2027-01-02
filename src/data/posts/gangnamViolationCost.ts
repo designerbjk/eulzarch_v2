@@ -87,7 +87,7 @@ export const gangnamViolationCost: PostBody = {
         },
         {
           type: 'p',
-          text: '이행강제금의 기본 공식과 감경(비집합 30㎡ 이하 최초 3년 75% 감경, 서울 60㎡ 이하 주거용 절반 부과)·가중 규정은 [이행강제금 계산 방법과 2027년 개정](/blog/building-penalty-charge)에서, 특별법 기본 절차는 [강남구 위반건축물 양성화 절차](/blog/gangnam-violation-building-legalization)에서 먼저 확인할 수 있습니다.',
+          text: '이행강제금의 기본 공식과 감경(비집합 30㎡ 이하 최초 3년 75% 감경, 서울 60㎡ 이하 주거용 절반 부과)·가중 규정은 [이행강제금 계산 방법과 2027년 개정](/blog/building-penalty-charge)에서, 강남구청 AI 자가진단 이후 세움터 신고·건축위원회 심의 실무 절차는 [강남구청 AI 자가진단 다음 단계 실무 절차](/blog/gangnam-violation-building-legalization)에서, 강남구 관할 창구·자가진단·사전 검토 안내는 [강남구 불법건축물 양성화 지역 허브](/legalization/gangnam-gu)에서 각각 확인하실 수 있습니다. 주차장 면제 조례가 선제 시행된 [종로구 양성화 안내](/legalization/jongno-gu) 및 [전국 78개 지역별 양성화 안내](/legalization)와 비교해 보면 자치구 조례 유무가 총비용에 미치는 차이를 바로 확인할 수 있습니다.',
         },
       ],
     },
@@ -315,7 +315,7 @@ export const gangnamViolationCost: PostBody = {
         },
         {
           type: 'p',
-          text: '건축물대장과 현장 실측 없이 감으로 철거부터 하거나 바로 신고서를 넣으면, 추인으로 1회분만 낼 일을 5회분으로 내거나 반대로 특별법 기준일 면적을 훼손해 자격을 잃을 수 있습니다. 먼저 [위반건축물 양성화 자가진단](/news)과 [양성화 비용 구조](/blog/legalization-cost), [이행강제금과 양성화 비교](/blog/penalty-or-legalization)를 대조해 내 건물의 시가표준액·기납부 횟수·용적률 여유 세 가지 숫자부터 뽑아 보시기 바랍니다.',
+          text: '건축물대장과 현장 실측 없이 감으로 철거부터 하거나 바로 신고서를 넣으면, 추인으로 1회분만 낼 일을 5회분으로 내거나 반대로 특별법 기준일 면적을 훼손해 자격을 잃을 수 있습니다. 먼저 [강남구 불법건축물 양성화 지역 허브](/legalization/gangnam-gu)의 자가진단과 [강남구 프리셋 과태료 계산기](/blog/penalty-or-legalization?region=gangnam-gu#legalization-penalty-calculator), [양성화 비용 구조](/blog/legalization-cost)를 대조해 내 건물의 시가표준액·기납부 횟수·용적률 여유 세 가지 숫자부터 뽑아 보시기 바랍니다.',
         },
       ],
     },

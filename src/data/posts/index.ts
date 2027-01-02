@@ -1,6 +1,9 @@
 import type { PostBar, PostMeta } from './types.ts';
+import { featuredPosts } from './featured.ts';
+import { postCover, postPath } from './helpers.ts';
 
 export type { PostMeta } from './types.ts';
+export { postCover, postPath };
 
 // 아래 비교 수치는 본문의 PostBars에서 사용한다. 글 본문은 bodies.ts에서 불러온다.
 
@@ -188,78 +191,7 @@ export const buildingUseChangeCostBars: PostBar[] = [
 
 /** 목록에 나오는 순서 */
 export const posts: PostMeta[] = [
-  {
-    slug: 'hostel-vs-gosiwon-conversion-profitability',
-    title: '고시원보다 수익 높다는 호스텔, 실제 운영자가 후회하는 이유: 월 3% 수익률 계산·객실 평면·인허가 체크리스트',
-    cardTitle: '호스텔 vs 고시원 수익률과 용도변경 함정',
-    seoTitle: '호스텔 vs 고시원 수익률·투자금 역산(월 3% 기준)과 용도변경·인허가·객실 평면 설계 체크리스트',
-    description:
-      '고시원보다 돈을 잘 번다는 말만 듣고 권리금 3억 호스텔을 인수하거나 50평 건물을 용도변경했다가 후회하는 이유를 숫자와 건축법으로 정리했습니다. 월 3% 수익률 역산 공식, 25평 권리금 매물 vs 50평 2실·4실 평면 비교, 2022년 개정 서울 고시원 조례의 되돌릴 수 없는 함정, 계약 전 인허가 6대 점검표까지 확인하세요.',
-    category: '창고·숙박',
-    publishedAt: '2027-01-02',
-    updatedAt: '2027-01-02',
-    lawCheckedAt: '2027-01-02',
-  },
-  {
-    slug: 'gangnam-violation-cost-comparison',
-    title: '강남구 위반건축물 5종 비용 비교: 뜯는 게 쌀까, 과태료 내고 양성화·추인하는 게 이득일까?',
-    cardTitle: '강남구 위반건축물 5종 비용 비교',
-    seoTitle: '강남구 위반건축물 5종 비용 비교: 원상복구 vs 양성화·추인허가·이행강제금 실계산',
-    description:
-      '강남구 6개 동 건축물대장 17,694동 표본과 단속 분포를 익명화한 가상 케이스 5종(다가구·단독 165~330㎡·근생빌라·다세대·꼬마빌딩)으로 2026년 시가표준액, 설계비, 강남구 주차장 설치비용, 원상복구비, 2027년 2월 개정 이행강제금을 비교했습니다.',
-    category: '위반건축물',
-    publishedAt: '2027-01-02',
-    updatedAt: '2027-01-02',
-    lawCheckedAt: '2027-01-02',
-  },
-  {
-    slug: 'building-use-change-documents-procedure',
-    title: '건축물 용도변경 필요 서류·행정 절차·처리기간 총정리: 세움터 접수부터 사용승인·건축물대장 전환까지',
-    cardTitle: '용도변경 필요 서류와 행정 절차 총정리',
-    seoTitle: '건축물 용도변경 필요 서류·행정 절차·처리기간(건축법 제19조·시행규칙 제12조의2·세움터)',
-    description:
-      '건축물 용도변경 허가·신고·건축물대장 기재내용 변경별 신청 서식(별지 제1호의4·제6호·제15호), 변경 후 평면도·방화·설비 도서, 임차인 소유자 동의 서류, 세움터 6단계 행정 절차와 법정 처리기간(5일·7일·15~50일), 사용승인 생략 기준을 법적 근거와 함께 정리했습니다.',
-    category: '용도변경·대수선',
-    publishedAt: '2027-01-02',
-    updatedAt: '2027-01-02',
-    lawCheckedAt: '2027-01-02',
-  },
-  {
-    slug: 'legalization-completion-date-proof',
-    title: '2023년 12월 31일 이전 완공·주거사용 입증 실무 가이드: 항공사진·재산세·공공요금·건축사 현장조사서',
-    cardTitle: '2023년 말 이전 완공·주거사용 입증 방법',
-    seoTitle: '위반건축물 양성화 2023년 12월 31일 이전 완공·주거사용 입증(항공사진·재산세·공공요금·현장조사서)',
-    description:
-      '특정건축물 양성화(2026.12.17~2028.06.16)의 첫 관문인 2023년 12월 31일 이전 완공·주거사용 입증 방법을 정리했습니다. 국토정보플랫폼 시계열 항공사진, 재산세 과세내역, 전기·가스·수도 고지서, 공사계약서·이체내역, 근생빌라 주거사용 입증과 건축사 현장조사서 실무 기준까지 확인하세요.',
-    category: '위반건축물',
-    publishedAt: '2027-01-01',
-    updatedAt: '2027-01-01',
-    lawCheckedAt: '2027-01-01',
-  },
-  {
-    slug: 'villa-common-area-legalization-consent',
-    title: '다세대·빌라 집합건물 옥탑방·베란다·공용부분 양성화 동의율과 이웃 일조·경계 분쟁 대응',
-    cardTitle: '빌라 공용부분 양성화 동의율과 일조·경계 분쟁',
-    seoTitle: '다세대·빌라 공용부분(옥탑방·베란다) 양성화 집합건물법 동의율(2/3·3/4·4/5)과 일조·경계 분쟁',
-    description:
-      '다세대주택(빌라) 옥탑방·베란다·필로티 등 전용부분과 공용부분 구분, 85㎡ 면적 안분 합산 규칙, 현행 집합건물법 관리단 결의 정족수(집회 2/3·서면 3/4·권리변동 4/5), 인접 대지 경계 침범·민법 0.5m 이격·이웃 일조권 건축위원회 심의 보완 포인트를 정리했습니다.',
-    category: '위반건축물',
-    publishedAt: '2027-01-01',
-    updatedAt: '2027-01-01',
-    lawCheckedAt: '2027-01-01',
-  },
-  {
-    slug: 'violation-corrective-order-penalty-timeline',
-    title: '위반건축물 적발·시정명령 대응 타임라인: 의견제출·이행강제금 감경·분납·유예·매수인 승계',
-    cardTitle: '위반건축물 적발·시정명령 대응 타임라인',
-    seoTitle: '위반건축물 적발·시정명령 대응 타임라인: 의견제출·이행강제금 감경·분납·유예·매수인 승계·계산기',
-    description:
-      '위반건축물 적발부터 사전통지·의견제출, 시정명령·대장 표기, 문서 계고, 이행강제금 부과·강제징수까지 6단계 타임라인을 정리했습니다. 60㎡ 이하 1/2 부과, 소유권 변경·임차인·30㎡ 이하 75% 감경, 분할납부·유예, 매수인 승계, 특별법 양성화 전환 시점과 이행강제금 계산기까지 한 번에 확인하세요.',
-    category: '위반건축물',
-    publishedAt: '2027-01-01',
-    updatedAt: '2027-01-01',
-    lawCheckedAt: '2027-01-01',
-  },
+  ...featuredPosts,
   {
     slug: 'violation-legalization-tax-ordinance',
     title: '불법건축물(위반건축물) 양성화 후 세금 변화(1가구 2주택·종부세·취득세)와 서울시 자치구 조례 확인 기준',
@@ -271,6 +203,13 @@ export const posts: PostMeta[] = [
     publishedAt: '2027-01-01',
     updatedAt: '2027-01-01',
     lawCheckedAt: '2027-01-01',
+    image: {
+      src: '/post_img/covers/violation-legalization-tax-ordinance.webp',
+      width: 716,
+      height: 537,
+      alt: '지형 모형 위에 나란히 놓인 두 채의 주택 모형과 계산기, 법규집',
+      caption: '양성화 이후 주택 수 변화에 따른 세금 계산과 자치구 조례 확인을 표현했습니다. (AI 생성 이미지)',
+    },
   },
   {
     slug: 'development-permit-guide',
@@ -540,15 +479,15 @@ export const posts: PostMeta[] = [
   },
   {
     slug: 'gangnam-violation-building-legalization',
-    title: '강남구 위반건축물(불법건축물) 양성화 절차: 구청 자가진단 다음 단계와 조례·주차장 체크리스트',
-    cardTitle: '강남구 위반건축물 양성화 절차와 조례',
-    seoTitle: '강남구 불법건축물(위반건축물) 양성화 절차·조례·근생빌라 주차장 체크리스트',
+    title: '강남구청 AI 자가진단 다음 단계: 세움터 신고·설계도서·건축위원회 심의 실무 절차',
+    cardTitle: '강남구청 AI 자가진단 이후 세움터·심의 절차',
+    seoTitle: '강남구청 AI 자가진단 이후 세움터 신고·건축위원회 심의 실무 절차(설계도서·주차장 체크)',
     description:
-      '강남구 소재 불법건축물(위반건축물) 소유자가 강남구청 AI 자가진단·건축사 상담을 받은 뒤 실제로 진행하는 양성화 절차, 기본 적용 기준(2023-12-31 완공·단독 165㎡·다가구 660㎡·다세대 85㎡), 강남구 자체 조례·근생빌라 주차장 확인 포인트와 삼성동 종합건축사사무소 실측·건축위원회 심의 점검표를 정리했습니다.',
+      '강남구청 AI 자가진단·건축사 무료 상담 이후 실제 사용승인을 받기 위한 건축사 현장 실측, 배치·평면·단면 설계도서·현장조사서 작성, 세움터 전자신고와 30일 건축위원회 심의·보완 대응 실무 절차를 정리했습니다.',
     category: '위반건축물',
     publishedAt: '2026-12-31',
-    updatedAt: '2027-01-01',
-    lawCheckedAt: '2027-01-01',
+    updatedAt: '2027-01-02',
+    lawCheckedAt: '2027-01-02',
     image: {
       src: '/post_img/covers/gangnam-violation-building-legalization.webp',
       width: 716,
@@ -1055,9 +994,9 @@ export const posts: PostMeta[] = [
     slug: 'retroactive-building-permit',
     title: '허가 없이 늘린 상가, 나중에 허가받을 수 있을까 (추인)',
     cardTitle: '허가 없이 늘린 상가, 추인받을 수 있을까?',
-    seoTitle: '추인허가 뜻과 절차, 허가 없이 늘린 상가 정리하기',
+    seoTitle: '추인허가 조건·비용·절차: 허가 없이 늘린 상가·주택 사후 허가 방법',
     description:
-      '허가 없이 늘리거나 용도를 바꾼 상가를 뒤늦게 허가받는 추인의 뜻과 조건입니다. 지금 기준에 맞는지 보는 법, 진행 순서, 이행강제금과 벌금, 안 될 때의 방법을 정리했습니다.',
+      '추인허가(사후 허가) 조건·비용·진행 절차를 정리했습니다. 허가 없이 늘리거나 용도를 바꾼 상가·주택이 현행 기준에 맞는지 확인하는 법, 이행강제금·벌금, 특별법 양성화와 차이까지 확인하세요.',
     category: '위반건축물',
     publishedAt: '2026-12-27',
     updatedAt: '2027-01-02',
@@ -1074,9 +1013,9 @@ export const posts: PostMeta[] = [
     slug: 'legalization-cost',
     title: '위반건축물 양성화 비용, 설계비보다 과태료를 먼저 보세요',
     cardTitle: '양성화 비용, 설계비보다 과태료부터',
-    seoTitle: '불법건축물(위반건축물) 양성화 비용: 설계비·과태료 계산기·견적 체크리스트 6가지',
+    seoTitle: '불법·무허가 건물 양성화 비용: 건축사 설계비(200~500만원)·과태료 계산기',
     description:
-      '공개된 불법건축물 양성화 설계비는 200만~500만 원이며 구청 신고 수수료는 없습니다. 여기에 이행강제금 5회분까지 과태료가 붙을 수 있습니다. 과태료 계산기, 상황별 비교 예시, 견적 전 준비 서류와 물어볼 6가지 체크리스트를 정리했습니다.',
+      '불법·무허가 건물(위반건축물) 양성화 비용 총정리: 공개된 건축사 설계비는 200만~500만 원, 구청 신고 수수료는 없으며 이행강제금 최대 5회분 과태료가 붙습니다. 과태료 계산기와 견적 체크리스트 6가지를 확인하세요.',
     category: '위반건축물',
     publishedAt: '2026-12-26',
     updatedAt: '2027-01-01',
@@ -1150,9 +1089,9 @@ export const posts: PostMeta[] = [
     slug: 'building-penalty-charge',
     title: '이행강제금 계산 방법과 2027년 2월부터 달라지는 점',
     cardTitle: '이행강제금 계산법과 2027년 변경 사항',
-    seoTitle: '이행강제금 계산 방법, 부과 횟수와 2027년 개정',
+    seoTitle: '이행강제금 계산·부과 횟수(연 2회)와 2027년 2월 가중 개정 정리',
     description:
-      '위반건축물 이행강제금은 시가표준액의 50%에 위반면적과 위반별 비율을 곱해 계산합니다. 부과 횟수, 감경 사유, 2027년 2월 12일부터 바뀌는 내용을 정리했습니다.',
+      '불법·위반건축물 이행강제금 계산 공식(시가표준액 50%×위반면적×비율), 연 2회 부과 횟수·상한 폐지, 감경 사유와 2027년 2월 12일 가중 부과 개정 내용을 정리했습니다.',
     category: '위반건축물',
     publishedAt: '2026-12-26',
     updatedAt: '2026-12-31',
@@ -1264,9 +1203,9 @@ export const posts: PostMeta[] = [
     slug: 'major-repair-scope',
     title: '대수선 범위와 허가·신고 기준',
     cardTitle: '대수선의 범위와 허가·신고 기준',
-    seoTitle: '대수선 범위 8가지와 허가·신고 차이',
+    seoTitle: '대수선 허가·신고 차이 기준표: 범위 8가지·감리·인테리어 구분',
     description:
-      '내력벽, 기둥, 보, 계단, 외벽 마감재 공사가 대수선에 해당하는 기준을 정리했습니다. 허가와 신고가 갈리는 조건, 감리 대상, 인테리어 공사와의 차이도 설명합니다.',
+      '대수선 허가와 신고의 차이를 기준표로 한눈에 정리했습니다. 내력벽·기둥·보·계단·외벽 마감재 등 대수선 범위 8가지, 건축사 감리 대상, 인테리어 공사와의 구분 기준을 확인하세요.',
     category: '용도변경·대수선',
     publishedAt: '2026-12-26',
     updatedAt: '2026-12-31',
@@ -1413,27 +1352,6 @@ export const posts: PostMeta[] = [
     },
   },
 ];
-
-// 전용 커버가 없는 새 글의 목록과 공유 카드에만 주제별 이미지를 쓴다.
-const categoryCovers: Record<string, string> = {
-  '건축 규모': 'floor-area-ratio-calculator',
-  '건축 법령': 'building-act-changes-2027',
-  '공사감리': 'construction-supervision-types-guide',
-  '위반건축물': 'legalization-examples',
-  '용도변경·대수선': 'building-use-change-cost',
-  '주택': 'multi-household-housing-types',
-  '창고·숙박': 'seoul-lodging-remodeling-financing',
-};
-
-export const postCover = (post: PostMeta) =>
-  post.image ?? findPost(categoryCovers[post.category])?.image ?? {
-    src: '/post_img/covers/architect-design-fee-contract-checklist.webp',
-    width: 716,
-    height: 537,
-    alt: '도면과 주택 모형이 놓인 작업대',
-  };
-
-export const postPath = (post: PostMeta) => `/blog/${post.slug}`;
 
 export const findPost = (slug: string | undefined): PostMeta | undefined =>
   posts.find((post) => post.slug === slug);

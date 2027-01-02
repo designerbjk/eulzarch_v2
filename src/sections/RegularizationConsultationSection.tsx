@@ -22,10 +22,16 @@ const RegularizationConsultationSection: React.FC = () => (
         </p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           <Link
-            to="/news#self-check"
+            to="/cases#case-check"
             className="inline-flex min-h-12 items-center justify-center bg-white px-6 py-3 font-semibold text-ink transition-colors hover:bg-line"
           >
-            우리 집도 신고할 수 있는지 자가진단
+            자가진단으로 내 케이스 만들기
+          </Link>
+          <Link
+            to="/cases"
+            className="inline-flex min-h-12 items-center justify-center border border-white/50 px-6 py-3 font-semibold transition-colors hover:border-white"
+          >
+            실시간 양성화 진단 사례
           </Link>
           <Link
             to="/legalization"

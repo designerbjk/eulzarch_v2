@@ -4,6 +4,12 @@
 // 관할 지자체 자치법규 검색 링크·지역별 건축/토지 특성 중심으로 구성한다.
 
 import { legalization } from './legalization';
+import {
+  regionEnrichmentBySlug,
+  type RegionLocalReference,
+} from './legalizationRegionEnrichment';
+
+export type { CalculatorViolationId, RegionLocalReference } from './legalizationRegionEnrichment';
 
 export type MetroGroup = '서울' | '경기' | '인천' | '지방 주요 권역';
 
@@ -13,6 +19,8 @@ export type HousingProfile =
   | 'redevelopment-old'
   | 'suburban-newtown'
   | 'rural-detached';
+
+export type ParkingReliefType = 'exempt' | 'half' | 'cost-half' | 'none';
 
 export interface RegionViolationItem {
   type: string;
@@ -29,6 +37,12 @@ export interface VerifiedOrdinance {
   title: string;
   summary: string;
   href: string;
+  /** 1차 공식 출처 확인 기준일 (YYYY-MM-DD) */
+  checkedAt?: string;
+  /** 조례상 단독주택 연면적 상한 (기본 165, 조례 확대 시 330) */
+  detachedMaxSqm?: 165 | 330;
+  /** 근생빌라·방쪼개기 부설주차장 특례 유형 */
+  parkingRelief?: ParkingReliefType;
 }
 
 export interface LegalizationRegion {
@@ -52,6 +66,10 @@ export interface LegalizationRegion {
   officeNoticeUrl?: string;
   /** 공식 확인된 지자체 특례 조례 (미확인 시 생략) */
   verifiedOrdinance?: VerifiedOrdinance;
+  /** 지역별 개별 최종 확인·수정일 (YYYY-MM-DD, 미지정 시 REGION_UPDATED_AT) */
+  updatedAt?: string;
+  /** 지역 참고 특성 · 주차장/지원센터 안내 및 과태료 계산기 프리셋 */
+  localReference?: RegionLocalReference;
   /** 국가법령정보센터 자치법규 검색 키워드 */
   lawSearchQuery: string;
   /** 지역 내 주거용 위반건축물 상담이 잦은 주요 동·읍·면·생활권 */
@@ -78,13 +96,44 @@ export interface LegalizationRegion {
   nearbySlugs: string[];
   /** 허브/인기 지역 노출 여부 */
   featured?: boolean;
+  /** 검색엔진 색인 여부 (미지정 시 서울 + 1차 확인 경기 핵심권만 색인) */
+  indexable?: boolean;
 }
 
 export const REGION_PUBLISHED_AT = '2027-01-01';
 export const REGION_UPDATED_AT = legalization.updatedAt;
 export const REGION_UPDATED_AT_LABEL = legalization.updatedAtLabel;
 
+export const getRegionUpdatedAt = (region: Pick<LegalizationRegion, 'updatedAt'>): string =>
+  region.updatedAt ?? REGION_UPDATED_AT;
+
+export const formatKoreanDate = (isoDate: string): string => {
+  const [year, month, day] = isoDate.split('-').map(Number);
+  if (!year || !month || !day) return isoDate;
+  return `${year}년 ${month}월 ${day}일`;
+};
+
 export const regionPath = (region: Pick<LegalizationRegion, 'slug'>) => `/legalization/${region.slug}`;
+
+/**
+ * 초기 도메인 크롤링 집중 및 도어웨이 리스크 방지를 위해
+ * 서울 25개 전 자치구와 1차 공식 조례·안내·연락처가 확인된 경기 핵심 시·군만 색인(index)하고,
+ * 그 외 지역 페이지는 방문자 열람은 유지하되 noindex,follow 및 사이트맵 제외로 관리한다.
+ * (개별 지역 근거 보강 시 `indexable: true`로 즉시 색인 전환 가능)
+ */
+export const isRegionIndexable = (region: LegalizationRegion): boolean => {
+  if (region.indexable !== undefined) return region.indexable;
+  if (region.metro === '서울') return true;
+  if (region.metro === '경기') {
+    return Boolean(
+      region.featured ||
+        region.verifiedOrdinance ||
+        region.officeNoticeUrl ||
+        region.officePhone,
+    );
+  }
+  return false;
+};
 
 /** 메타 설명·요약용으로 괄호 세부 목록을 정리한 간결한 주요 생활권 문자열을 반환한다. */
 export const formatConciseDistricts = (keyDistricts: string[], limit = 3): string =>
@@ -94,15 +143,20 @@ export const formatConciseDistricts = (keyDistricts: string[], limit = 3): strin
     .filter(Boolean)
     .join('·');
 
-/** 67개 지역 랜딩페이지용 고유하고 검색결과에서 잘리지 않는 메타 설명(약 115~150자)을 생성한다. */
+/** 전국 78개 지역 랜딩페이지용 고유하고 검색결과에서 잘리지 않는 메타 설명(약 115~152자)을 생성한다. */
 export const buildRegionMetaDescription = (region: LegalizationRegion): string => {
   const districts = formatConciseDistricts(region.keyDistricts, 3);
-  const ordinanceNote = region.verifiedOrdinance
-    ? `${region.officeName} 부설주차장 면제 특례 조례 시행·`
+  const ord = region.verifiedOrdinance;
+  const ordinanceNote = ord
+    ? ord.detachedMaxSqm === 330 && ord.parkingRelief && ord.parkingRelief !== 'none'
+      ? `${region.officeName} 단독 330㎡·주차장 특례 조례 시행·`
+      : ord.detachedMaxSqm === 330
+        ? `${region.officeName} 단독 330㎡ 확대 조례 시행·`
+        : `${region.officeName} 부설주차장 면제 특례 조례 시행·`
     : `${region.officeName} 조례·`;
   const primaryCheck =
     region.housingProfile === 'rural-detached'
-      ? '단독 165㎡(조례 330㎡)·추인 비교'
+      ? '단독 165~330㎡·추인 비교'
       : region.housingProfile === 'redevelopment-old'
         ? '정비구역 예외·구옥 완공 입증'
         : region.housingProfile === 'suburban-newtown'
@@ -111,7 +165,7 @@ export const buildRegionMetaDescription = (region: LegalizationRegion): string =
             ? '근생빌라 주차장·이행강제금 비교'
             : '다세대 85㎡·다가구 660㎡·공용부 동의';
 
-  return `${region.fullName}(${districts} 등) 불법건축물(위반건축물) 양성화 안내. 2026.12~2028.06 특별조치법 기준 ${ordinanceNote}제외구역, ${primaryCheck}, 자가진단·무료 사전 검토를 확인하세요.`;
+  return `${region.fullName}(${districts} 등) 불법건축물(위반건축물) 양성화 안내. 2026.12~2028.06 특별조치법 기준 ${ordinanceNote}제외구역, ${primaryCheck}, 자가진단·사전 검토 절차를 확인하세요.`;
 };
 
 export const buildOrdinanceSearchUrl = (query: string) =>
@@ -291,7 +345,7 @@ export const housingProfileMeta: Record<
   },
 };
 
-export const legalizationRegions: LegalizationRegion[] = [
+const rawLegalizationRegions: LegalizationRegion[] = [
   // =========================================================================
   // 1. 서울특별시 (25개 전 자치구)
   // =========================================================================
@@ -370,6 +424,9 @@ export const legalizationRegions: LegalizationRegion[] = [
       summary:
         '2026년 12월 17일부터 2028년 6월 16일까지 특별조치법으로 신고하는 특정건축물(근생빌라·방쪼개기 등)의 부설주차장 설치 의무를 자치구 최초로 면제한 특례 조례입니다.',
       href: 'https://www.law.go.kr/자치법규/서울특별시종로구부설주차장설치특례에관한조례',
+      checkedAt: '2027-01-02',
+      detachedMaxSqm: 165,
+      parkingRelief: 'exempt',
     },
     keyDistricts: ['창신동', '숭인동', '부암동', '평창동', '구기동', '혜화동', '명륜동', '옥인동', '사직동'],
     housingProfile: 'redevelopment-old',
@@ -454,7 +511,7 @@ export const legalizationRegions: LegalizationRegion[] = [
     addressPlaceholder: '예: 서울 서초구 방배동 000-0 또는 양재동 000-0',
     messagePlaceholder: '예: 양재동 다가구주택 베란다 확장 및 방쪼개기 양성화 가능 여부 문의',
     relatedProjectSlugs: ['gallery-62', 'gallery-42', 'gallery-2'],
-    nearbySlugs: ['gangnam-gu', 'dongjak-gu', 'gwanak-gu', 'yongsan-gu', 'seongnam-si'],
+    nearbySlugs: ['gangnam-gu', 'dongjak-gu', 'gwanak-gu', 'yongsan-gu', 'seongnam-si', 'gwacheon-si'],
   },
   {
     slug: 'songpa-gu',
@@ -534,7 +591,7 @@ export const legalizationRegions: LegalizationRegion[] = [
     addressPlaceholder: '예: 서울 강동구 천호동 000-0 또는 길동 000-0',
     messagePlaceholder: '예: 성내동 다세대주택 옥탑방 증축 양성화 가능 여부 및 설계비 문의',
     relatedProjectSlugs: ['gallery-38', 'gallery-89'],
-    nearbySlugs: ['songpa-gu', 'gwangjin-gu', 'hanam-si', 'namyangju-si', 'gangnam-gu'],
+    nearbySlugs: ['songpa-gu', 'gwangjin-gu', 'hanam-si', 'guri-si', 'namyangju-si', 'gangnam-gu'],
   },
   {
     slug: 'jung-gu-seoul',
@@ -772,7 +829,7 @@ export const legalizationRegions: LegalizationRegion[] = [
     ],
     addressPlaceholder: '예: 서울 중랑구 면목동 000-0 또는 상봉동 000-0',
     messagePlaceholder: '예: 면목동 빌라 베란다 확장·옥탑방 양성화 대상 여부 문의',
-    nearbySlugs: ['dongdaemun-gu', 'nowon-gu', 'gwangjin-gu', 'seongbuk-gu', 'namyangju-si'],
+    nearbySlugs: ['dongdaemun-gu', 'nowon-gu', 'gwangjin-gu', 'seongbuk-gu', 'guri-si', 'namyangju-si'],
   },
   {
     slug: 'seongbuk-gu',
@@ -1329,7 +1386,7 @@ export const legalizationRegions: LegalizationRegion[] = [
   },
 
   // =========================================================================
-  // 2. 경기도 (25개 주요 시·군 — 양평군, 화성시, 고양시 포함)
+  // 2. 경기도 (31개 전 시·군 — 양평군, 화성시, 고양시 및 전 시·군 완비)
   // =========================================================================
   {
     slug: 'yangpyeong-gun',
@@ -1339,16 +1396,25 @@ export const legalizationRegions: LegalizationRegion[] = [
     metro: '경기',
     officeName: '양평군청',
     department: '허가과 · 건축과',
+    verifiedOrdinance: {
+      title: '양평군 특정건축물 정리에 관한 특별조치 조례(조례 제3262호, 2026-12-30 공포)',
+      summary:
+        '단독주택 양성화 적용 기준을 연면적 330㎡ 이하로 확대하고, 특정건축물 양성화 시 부설주차장 설치 의무를 면제하며 지원센터 설치 근거를 마련한 조례입니다.',
+      href: 'https://www.law.go.kr/자치법규/양평군특정건축물정리에관한특별조치조례',
+      checkedAt: '2027-01-02',
+      detachedMaxSqm: 330,
+      parkingRelief: 'exempt',
+    },
     lawSearchQuery: '경기도 양평군 특정건축물',
     keyDistricts: ['양평읍', '양서면', '서종면', '옥천면', '용문면', '강하면', '강상면', '개군면', '지평면'],
     housingProfile: 'rural-detached',
     localSummary:
-      '양평군은 양서·서종·옥천·강하·강상·용문면과 양평읍 일대에 전원주택과 단독주택이 밀집해 있어, 데크·썬룸·창고·다락 무단 증축 상담이 매우 많은 지역입니다. 양평군 단독주택 양성화의 성패는 ① 연면적 165㎡ 기본 상한(양평군 자체 330㎡ 확대 조례 제정 여부), ② 상수원보호구역·수변구역·보전산지·개발제한구역 등 제외구역 판정, ③ 건폐율 여유가 있는 필지의 일반 추인허가 비교에서 갈립니다.',
+      '양평군은 양서·서종·옥천·강하·강상·용문면과 양평읍 일대에 전원주택과 단독주택이 밀집해 있어, 데크·썬룸·창고·다락 무단 증축 상담이 매우 많은 지역입니다. 특히 2026년 12월 30일 「양평군 특정건축물 정리에 관한 특별조치 조례(제3262호)」가 공포되어 단독주택 연면적 330㎡ 이하 확대와 부설주차장 설치 의무 면제 특례가 적용되며, 상수원보호구역·보전산지·개발제한구역 판정과 건폐율 여유 필지의 일반 추인허가 비교가 핵심입니다.',
     commonViolations: [
       {
         type: '양서·서종·옥천·강하면 전원주택 썬룸·데크 지붕 확장',
         scenario: '사용승인 후 테라스·데크에 유리·판넬 지붕과 벽체를 설치해 거실·온실로 증축한 사례',
-        keyCheck: '무단 증축 포함 연면적 165㎡ 이하(조례 확대 시 최대 330㎡) 여부와 일반 추인 신고 가능성 비교',
+        keyCheck: '양평군 조례 제3262호 적용(무단 증축 포함 연면적 330㎡ 이하) 및 건폐율 여유 시 일반 추인 비교',
       },
       {
         type: '양평읍·용문·강상면 단독주택 창고·차고·다락 무단 증축',
@@ -1358,11 +1424,11 @@ export const legalizationRegions: LegalizationRegion[] = [
       {
         type: '농막·근생·창고 허가 건물의 주거 무단 사용',
         scenario: '창고·근린생활시설로 허가받은 뒤 주택으로 개조해 실거주 중인 비도시지역 사례',
-        keyCheck: '건축물대장 용도 확인, 주거용 50% 이상·2023년 말 이전 주거 증빙(전기·수도·전입) 확보',
+        keyCheck: '양평군 조례 주차장 면제 적용 여부, 주거용 50% 이상·2023년 말 이전 주거 증빙(전기·수도·전입) 확보',
       },
     ],
     exclusionFocus: [
-      '양평군 전원주택은 연면적 165㎡를 넘는 사례가 많으므로, 양평군청 허가과·건축과에서 단독주택 면적 330㎡ 확대 조례 제정 여부를 먼저 확인해야 합니다.',
+      '「양평군 특정건축물 정리에 관한 특별조치 조례(제3262호, 2026-12-30 공포)」로 단독주택 연면적 330㎡ 이하 확대와 부설주차장 설치 의무 면제 특례가 시행 중입니다.',
       '양서·서종·강하·옥천면 등은 팔당 상수원보호구역·자연보전권역·보전산지·개발제한구역·접도구역이 넓게 분포하므로 토지이음(eum.go.kr)에서 특별법 제외구역 해당 여부를 필지별로 반드시 확인해야 합니다.',
       '계획관리지역·보전관리지역 단독주택 중 건폐율(20~40%) 여유가 남아 있다면, 과태료 5회분이 부과되는 특별법보다 일반 추인(증축 신고·허가)이 비용과 속도 면에서 훨씬 유리할 수 있습니다.',
     ],
@@ -1370,12 +1436,12 @@ export const legalizationRegions: LegalizationRegion[] = [
       {
         question: '양평군 전원주택 데크에 썬룸(유리 지붕·창호)을 달아 단속되었는데 양성화할 수 있습니까?',
         answer:
-          '2023년 12월 31일 이전에 완공되었고 제외구역(보전산지·접도구역 등)이 아니며, 썬룸 면적을 더한 주택 전체 연면적이 165㎡ 이하(양평군 확대 조례 제정 시 최대 330㎡ 이하)라면 특별법 신고 대상이 될 수 있습니다. 다만 대지 건폐율 여유가 남아 있다면 과태료 부담이 적은 일반 추인(증축 신고)이 가능한지 먼저 비교하는 것이 유리합니다.',
+          '2023년 12월 31일 이전에 완공되었고 제외구역(보전산지·접도구역 등)이 아니며, 양평군 조례 제3262호 기준(썬룸 면적 합산 연면적 330㎡ 이하)을 충족하면 특별법 신고 대상이 됩니다. 다만 대지 건폐율 여유가 남아 있다면 과태료 부담이 적은 일반 추인(증축 신고)이 가능한지 먼저 비교하는 것이 유리합니다.',
       },
       {
         question: '양평군 단독주택이 210㎡인데 330㎡까지 양성화가 됩니까?',
         answer:
-          '특별조치법 기본 기준은 단독주택 165㎡ 이하이며, 165㎡ 초과 330㎡ 이하는 양평군 자체 조례로 허용 범위를 확대해야 신고할 수 있습니다. 신고 기한이 2028년 6월 16일까지이므로 양평군청 허가과·건축과에 확대 조례 제정 여부를 확인하고, 현행 건폐율·용적률 범위 내 일반 추인 가능성도 함께 검토하십시오.',
+          '네. 2026년 12월 30일 공포된 양평군 특정건축물 정리에 관한 특별조치 조례(제3262호) 제2조로 단독주택 적용 기준이 연면적 330㎡ 이하로 확대되었고 제4조로 부설주차장 설치 의무도 면제됩니다. 다만 보전산지·접도구역 등 제외구역과 일반 추인 유불리를 함께 검토하십시오.',
       },
       {
         question: '양평군 상수원보호구역·수변구역이나 보전산지 안의 전원주택도 양성화 대상입니까?',
@@ -1551,7 +1617,7 @@ export const legalizationRegions: LegalizationRegion[] = [
     addressPlaceholder: '예: 경기 수원시 팔달구 인계동 000-0 또는 권선구 세류동 000-0',
     messagePlaceholder: '예: 수원 매탄동 다가구 원룸 방쪼개기·옥탑 증축 양성화 문의',
     relatedProjectSlugs: ['gallery-69'],
-    nearbySlugs: ['yongin-si', 'hwaseong-si', 'osan-si', 'anyang-si', 'gunpo-si'],
+    nearbySlugs: ['yongin-si', 'hwaseong-si', 'osan-si', 'anyang-si', 'gunpo-si', 'uiwang-si'],
   },
   {
     slug: 'yongin-si',
@@ -1590,7 +1656,7 @@ export const legalizationRegions: LegalizationRegion[] = [
     ],
     addressPlaceholder: '예: 경기 용인시 기흥구 동백동 000-0 또는 처인구 모현읍',
     messagePlaceholder: '예: 용인 수지구 타운하우스 테라스 썬룸 증축 양성화·추인 비교 문의',
-    nearbySlugs: ['seongnam-si', 'suwon-si', 'hwaseong-si', 'gwangju-si-gyeonggi', 'icheon-si', 'osan-si'],
+    nearbySlugs: ['seongnam-si', 'suwon-si', 'hwaseong-si', 'gwangju-si-gyeonggi', 'icheon-si', 'osan-si', 'anseong-si'],
   },
   {
     slug: 'seongnam-si',
@@ -1600,37 +1666,46 @@ export const legalizationRegions: LegalizationRegion[] = [
     metro: '경기',
     officeName: '성남시청',
     department: '건축과 · 3개 구청(수정·중원·분당) 건축과',
+    verifiedOrdinance: {
+      title: '성남시 특정건축물 정리에 관한 특별조치 조례(조례 제4463호, 2026-12-28 공포)',
+      summary:
+        '단독주택 양성화 적용 기준을 연면적 330㎡ 이하로 확대하고, 근생빌라·방쪼개기 부설주차장 산정 주차대수를 1/2로 일률 완화한 조례입니다.',
+      href: 'https://www.law.go.kr/자치법규/성남시특정건축물정리에관한특별조치조례',
+      checkedAt: '2027-01-02',
+      detachedMaxSqm: 330,
+      parkingRelief: 'half',
+    },
     lawSearchQuery: '경기도 성남시 특정건축물',
     keyDistricts: ['수정구(태평·수진·신흥·산성·위례)', '중원구(성남·상대원·금광·은행)', '분당구(판교·운중·서현·정자·야탑·대장동)'],
     housingProfile: 'redevelopment-old',
     localSummary:
-      '성남시는 수정·중원구 구도심의 경사지 노후 다가구·다세대 밀집지와 분당·판교·운중·대장동의 고급 단독·점포겸용 주택지가 뚜렷하게 대비됩니다. 수정·중원구 재개발 정비구역 예외 및 구옥 옥탑·방쪼개기, 판교·분당 단독·점포주택의 165㎡ 상한과 주거 비율(50%) 판정이 핵심입니다.',
+      '성남시는 수정·중원구 구도심의 경사지 노후 다가구·다세대 밀집지와 분당·판교·운중·대장동의 고급 단독·점포겸용 주택지가 뚜렷하게 대비됩니다. 2026년 12월 28일 「성남시 특정건축물 정리에 관한 특별조치 조례(제4463호)」가 공포되어 단독주택 330㎡ 이하 확대와 부설주차장 대수 1/2 완화가 시행 중이며, 수정·중원구 재개발 정비구역 예외 및 판교·분당 주거 비율(50%) 판정이 핵심입니다.',
     commonViolations: [
       {
         type: '수정·중원구(태평·수진·상대원·은행동) 노후 다가구·빌라 증축',
         scenario: '경사지 구옥의 옥탑방·베란다 무단 증축 및 원룸 방쪼개기·근생빌라 사례',
-        keyCheck: '재개발 정비구역 지정·사업 지장 없음 확인, 다가구 660㎡·다세대 85㎡ 기준, 경계·일조 심의',
+        keyCheck: '성남시 조례 제4463호 부설주차장 1/2 완화 적용, 재개발 정비구역 지장 없음 확인, 경계·일조 심의',
       },
       {
         type: '판교·서판교·분당 점포겸용 상가주택 방쪼개기·다락 확장',
         scenario: '1층 상가 위 주택층의 다락 개조·발코니 확장·가구 분할 사례',
-        keyCheck: '전체 연면적 중 주거용 50% 이상 충족 여부, 지구단위계획 및 증가 가구 주차장 기준',
+        keyCheck: '전체 연면적 중 주거용 50% 이상 충족 여부, 지구단위계획 및 완화 주차장 기준 적용',
       },
       {
         type: '운중·대장·고등·신촌동 단독주택 썬룸·창고 증축',
         scenario: '단독주택 마당 데크 지붕·창고 증축 및 개발제한구역 인접지 위반 사례',
-        keyCheck: '단독 165㎡ 기본 상한(성남시 조례 확대 여부), 개발제한구역·비행안전구역 제외 예외 검토',
+        keyCheck: '성남시 조례 제4463호 단독 330㎡ 이하 적용, 개발제한구역·비행안전구역 제외 예외 검토',
       },
     ],
     exclusionFocus: [
+      '「성남시 특정건축물 정리에 관한 특별조치 조례(제4463호, 2026-12-28 공포)」로 단독주택 연면적 330㎡ 이하 확대와 근생빌라·방쪼개기 부설주차장 산정 대수 1/2 완화가 적용됩니다.',
       '수정·중원구 재개발·재건축 정비구역은 사업 지장 없음 인정 여부와 감정평가·분양권 영향을 먼저 확인해야 합니다.',
       '서울공항 인접 수정구·분당 일부 지역은 군사시설 보호구역·개발제한구역 지정 전후 완공 시점을 확인하십시오.',
-      '성남시 3개 구청(수정·중원·분당) 건축과에서 성남시 자체 완화 조례 제정 여부를 확인해야 합니다.',
     ],
     addressPlaceholder: '예: 경기 성남시 수정구 태평동 000-0 또는 분당구 판교동 000-0',
     messagePlaceholder: '예: 성남 중원구 다가구주택 옥탑방 증축 또는 판교 점포주택 양성화 문의',
     relatedProjectSlugs: ['gallery-7'],
-    nearbySlugs: ['gangnam-gu', 'seocho-gu', 'songpa-gu', 'hanam-si', 'gwangju-si-gyeonggi', 'yongin-si'],
+    nearbySlugs: ['gangnam-gu', 'seocho-gu', 'songpa-gu', 'gwacheon-si', 'hanam-si', 'gwangju-si-gyeonggi', 'yongin-si'],
   },
   {
     slug: 'bucheon-si',
@@ -1639,12 +1714,21 @@ export const legalizationRegions: LegalizationRegion[] = [
     parentRegion: '경기도',
     metro: '경기',
     officeName: '부천시청',
-    department: '건축허가과 · 3개 구청(원미·소사·오정) 건축과',
+    department: '건축허가과 · 3개 구청(원미·소사·오정) 환경건축과',
+    verifiedOrdinance: {
+      title: '부천시 특정건축물 정리에 관한 특별조치 조례(조례 제4385호, 2026-12-21 공포)',
+      summary:
+        '단독주택 양성화 적용 기준을 연면적 330㎡ 이하로 확대하고, 근생빌라·방쪼개기 부설주차장 설치비용의 50%를 감액하는 조례입니다.',
+      href: 'https://www.law.go.kr/자치법규/부천시특정건축물정리에관한특별조치조례',
+      checkedAt: '2027-01-02',
+      detachedMaxSqm: 330,
+      parkingRelief: 'cost-half',
+    },
     lawSearchQuery: '경기도 부천시 특정건축물',
     keyDistricts: ['원미구(심곡·역곡·중동·상동·원미·춘의)', '소사구(소사본·괴안·송내·범박·옥길)', '오정구(원종·고강·여월·오정)'],
     housingProfile: 'urban-villa',
     localSummary:
-      '부천시는 심곡·원미·역곡·소사본·원종·고강동 일대가 수도권에서 다세대·빌라·근생빌라 밀집도가 가장 높은 대표 지역입니다. 빌라 발코니·옥탑 증축, 근생빌라 주거 전환, 전세사기피해자 특례 확인, 미니뉴타운·소규모정비 구역 예외 검토가 실무 핵심입니다.',
+      '부천시는 심곡·원미·역곡·소사본·원종·고강동 일대가 수도권에서 다세대·빌라·근생빌라 밀집도가 가장 높은 대표 지역입니다. 2026년 12월 21일 「부천시 특정건축물 정리에 관한 특별조치 조례(제4385호)」가 공포되어 단독주택 330㎡ 확대와 부설주차장 설치비용 50% 감액이 적용되며, 전세사기피해자 특례 확인과 미니뉴타운·소규모정비 구역 예외 검토가 실무 핵심입니다.',
     commonViolations: [
       {
         type: '심곡·원종·고강·소사본동 다세대(빌라) 옥탑·베란다 증축',
@@ -1654,22 +1738,22 @@ export const legalizationRegions: LegalizationRegion[] = [
       {
         type: '역곡·송내·원미동 근생빌라·방쪼개기',
         scenario: '저층 근린생활시설을 주택으로 개조했거나 다가구 호실을 늘린 사례',
-        keyCheck: '2023-12-31 이전 주거 사용 증빙, 부설주차장 기준, 전세사기피해자 면제 특례 해당 여부',
+        keyCheck: '부천시 조례 제4385호 주차장 설치비용 50% 감액, 2023-12-31 이전 주거 증빙, 전세사기피해자 특례 확인',
       },
       {
         type: '옥길·범박·상동 점포·단독주택 테라스·다락 증축',
         scenario: '택지지구 단독·점포주택의 다락 확장 및 마당 지붕 설치 사례',
-        keyCheck: '단독 165㎡ 기본 상한, 주거용 50% 이상 비율 및 지구단위계획 검토',
+        keyCheck: '부천시 조례 제4385호 단독 330㎡ 이하 적용, 주거용 50% 이상 비율 및 지구단위계획 검토',
       },
     ],
     exclusionFocus: [
-      '부천시 원미·소사·오정 구청 건축과에서 부천시 자체 완화 조례(단독 330㎡·주차장 특례) 공포 현황을 확인하십시오.',
+      '「부천시 특정건축물 정리에 관한 특별조치 조례(제4385호, 2026-12-21 공포)」로 단독주택 330㎡ 확대 및 근생빌라·방쪼개기 부설주차장 설치비용 50% 감액이 시행 중입니다.',
       '부천 구도심 가로주택정비·미니뉴타운 추진 구역 및 대장·고강 일대 개발제한구역·공항 고도제한 구역을 선확인해야 합니다.',
       '다세대 공용부분 증축은 집합건물법상 동의율 확보가 관건이므로 착수 전 관리단 협의 가능성을 점검하십시오.',
     ],
     addressPlaceholder: '예: 경기 부천시 원미구 심곡동 000-0 또는 오정구 원종동 000-0',
     messagePlaceholder: '예: 부천 심곡동 근생빌라 주거 전환 호실 양성화 가능 여부 문의',
-    nearbySlugs: ['gangseo-gu', 'yangcheon-gu', 'guro-gu', 'gwangmyeong-si', 'siheung-si', 'bupyeong-gu'],
+    nearbySlugs: ['gangseo-gu', 'yangcheon-gu', 'guro-gu', 'gwangmyeong-si', 'siheung-si', 'bupyeong-gu', 'gyeyang-gu'],
   },
   {
     slug: 'ansan-si',
@@ -1708,7 +1792,7 @@ export const legalizationRegions: LegalizationRegion[] = [
     ],
     addressPlaceholder: '예: 경기 안산시 상록구 본오동 000-0 또는 단원구 와동 000-0',
     messagePlaceholder: '예: 안산 본오동 다가구주택 방쪼개기·옥탑방 양성화 문의',
-    nearbySlugs: ['siheung-si', 'gunpo-si', 'hwaseong-si', 'suwon-si', 'anyang-si'],
+    nearbySlugs: ['siheung-si', 'gunpo-si', 'hwaseong-si', 'suwon-si', 'anyang-si', 'ongjin-gun'],
   },
   {
     slug: 'anyang-si',
@@ -1747,7 +1831,7 @@ export const legalizationRegions: LegalizationRegion[] = [
     ],
     addressPlaceholder: '예: 경기 안양시 만안구 안양동 000-0 또는 동안구 관양동 000-0',
     messagePlaceholder: '예: 안양 박달동 빌라 옥탑방·베란다 확장 양성화 가능 여부 문의',
-    nearbySlugs: ['gunpo-si', 'gwangmyeong-si', 'geumcheon-gu', 'gwanak-gu', 'suwon-si'],
+    nearbySlugs: ['gunpo-si', 'uiwang-si', 'gwacheon-si', 'gwangmyeong-si', 'geumcheon-gu', 'gwanak-gu', 'suwon-si'],
   },
   {
     slug: 'namyangju-si',
@@ -1787,7 +1871,7 @@ export const legalizationRegions: LegalizationRegion[] = [
     addressPlaceholder: '예: 경기 남양주시 화도읍 000-0 또는 별내동 000-0',
     messagePlaceholder: '예: 남양주 별내 점포주택 또는 화도읍 전원주택 썬룸 증축 양성화 문의',
     relatedProjectSlugs: ['gallery-24'],
-    nearbySlugs: ['hanam-si', 'yangpyeong-gun', 'gapyeong-gun', 'uijeongbu-si', 'jungnang-gu', 'nowon-gu'],
+    nearbySlugs: ['guri-si', 'hanam-si', 'yangpyeong-gun', 'gapyeong-gun', 'uijeongbu-si', 'jungnang-gu', 'nowon-gu'],
   },
   {
     slug: 'pyeongtaek-si',
@@ -1797,16 +1881,25 @@ export const legalizationRegions: LegalizationRegion[] = [
     metro: '경기',
     officeName: '평택시청',
     department: '건축허가과 · 송탄·안중출장소 건축녹지과',
+    verifiedOrdinance: {
+      title: '평택시 특정건축물 정리에 관한 특별조치 조례(조례 제2690호, 2026-11-16 공포)',
+      summary:
+        '단독주택 양성화 적용 기준을 연면적 330㎡ 이하로 확대하고 특정건축물 지원센터 근거를 마련한 조례입니다(부설주차장 별도 완화 조항 없음).',
+      href: 'https://www.law.go.kr/자치법규/평택시특정건축물정리에관한특별조치조례',
+      checkedAt: '2027-01-02',
+      detachedMaxSqm: 330,
+      parkingRelief: 'none',
+    },
     lawSearchQuery: '경기도 평택시 특정건축물',
     keyDistricts: ['고덕동(고덕신도시)', '비전동', '합정동', '세교동', '서정동(송탄)', '지산동', '팽성읍', '안중읍', '포승읍'],
     housingProfile: 'suburban-newtown',
     localSummary:
-      '평택시는 고덕신도시·소사벌·청북 이주자택지 상가주택, 송탄·비전·안중·포승·팽성읍 다가구·원룸 밀집지, 외곽 농촌·전원주택이 혼재합니다. 고덕·팽성 일대 임대형 다가구 방쪼개기, 점포주택 주거비율 50% 판정, 미군기지 주변 군사시설보호구역 예외 확인이 중요합니다.',
+      '평택시는 고덕신도시·소사벌·청북 이주자택지 상가주택, 송탄·비전·안중·포승·팽성읍 다가구·원룸 밀집지, 외곽 농촌·전원주택이 혼재합니다. 2026년 11월 16일 「평택시 특정건축물 정리에 관한 특별조치 조례(제2690호)」가 공포되어 단독주택 330㎡ 이하 확대가 적용되며, 점포주택 주거비율 50% 판정과 미군기지 주변 군사시설보호구역 예외 확인이 중요합니다.',
     commonViolations: [
       {
         type: '고덕·소사벌·포승·안중 점포주택·다가구 방쪼개기',
         scenario: '산단·신도시 배후 다가구·상가주택의 가구 수 증설 및 다락·발코니 확장 사례',
-        keyCheck: '주거용 50% 이상, 다가구 660㎡ 상한, 증가 가구 주차장·소방 기준 검토',
+        keyCheck: '주거용 50% 이상, 다가구 660㎡ 상한, 현행 평택시 주차장 조례 기준·소방 검토',
       },
       {
         type: '송탄(서정·지산)·비전·합정동 구도심 빌라·근생빌라',
@@ -1816,17 +1909,17 @@ export const legalizationRegions: LegalizationRegion[] = [
       {
         type: '팽성·진위·서탄·현덕면 단독·전원주택 창고·테라스 증축',
         scenario: '농촌·전원주택 마당 창고·차고·데크 지붕 무단 증축 사례',
-        keyCheck: '단독 165㎡ 기본 상한(평택시 조례 확대 여부), 군사시설보호구역·일반 추인 비교',
+        keyCheck: '평택시 조례 제2690호 단독 330㎡ 이하 적용, 군사시설보호구역 확인 및 일반 추인 비교',
       },
     ],
     exclusionFocus: [
-      '평택시는 본청·송탄출장소·안중출장소로 관할이 나뉘므로 소재지 담당 부서에서 시정명령 이력과 평택시 조례 제정 현황을 확인하십시오.',
-      '팽성읍·서탄면·송탄 일대 군사시설 보호구역(비행안전구역)과 외곽 보전산지·접도구역 해당 여부를 토지이음에서 확인해야 합니다.',
+      '「평택시 특정건축물 정리에 관한 특별조치 조례(제2690호, 2026-11-16 공포)」로 단독주택 연면적 330㎡ 이하가 적용됩니다. 다만 부설주차장 별도 완화 조항은 없으므로 근생빌라·방쪼개기는 평택시 주차장 조례를 확인해야 합니다.',
+      '평택시는 본청·송탄출장소·안중출장소로 관할이 나뉘므로 소재지 담당 부서에서 시정명령 이력과 군사시설보호구역(비행안전구역) 협의 여부를 확인하십시오.',
       '비도시지역 단독주택은 건폐율 여유가 있는 경우가 많아 일반 추인(증축 신고) 가능성을 먼저 비교하는 것이 유리합니다.',
     ],
     addressPlaceholder: '예: 경기 평택시 고덕동 000-0 또는 팽성읍 ○○리',
     messagePlaceholder: '예: 평택 고덕 이주자택지 상가주택 다락·방쪼개기 양성화 문의',
-    nearbySlugs: ['hwaseong-si', 'osan-si', 'cheonan-si', 'yongin-si'],
+    nearbySlugs: ['hwaseong-si', 'osan-si', 'anseong-si', 'cheonan-si', 'yongin-si'],
   },
   {
     slug: 'siheung-si',
@@ -1865,7 +1958,7 @@ export const legalizationRegions: LegalizationRegion[] = [
     ],
     addressPlaceholder: '예: 경기 시흥시 정왕동 000-0 또는 신천동 000-0',
     messagePlaceholder: '예: 시흥 정왕동 다가구 원룸 방쪼개기 양성화 가능 여부 문의',
-    nearbySlugs: ['ansan-si', 'bucheon-si', 'gwangmyeong-si', 'namdong-gu', 'hwaseong-si'],
+    nearbySlugs: ['ansan-si', 'bucheon-si', 'gwangmyeong-si', 'namdong-gu', 'yeonsu-gu', 'hwaseong-si'],
   },
   {
     slug: 'paju-si',
@@ -1875,21 +1968,30 @@ export const legalizationRegions: LegalizationRegion[] = [
     metro: '경기',
     officeName: '파주시청',
     department: '건축디자인과 · 허가총괄과',
+    verifiedOrdinance: {
+      title: '파주시 특정건축물 정리에 관한 특별조치 조례(조례 제2467호, 2026-12-28 공포)',
+      summary:
+        '단독주택 양성화 적용 기준을 연면적 330㎡ 이하로 확대하고, 근생빌라·방쪼개기 부설주차장 설치기준을 법정 대수의 최대 1/2까지 완화(비용 납부 갈음 가능)한 조례입니다.',
+      href: 'https://www.law.go.kr/자치법규/파주시특정건축물정리에관한특별조치조례',
+      checkedAt: '2027-01-02',
+      detachedMaxSqm: 330,
+      parkingRelief: 'half',
+    },
     lawSearchQuery: '경기도 파주시 특정건축물',
     keyDistricts: ['운정(야당·동패·목동·와동)', '금촌동', '문산읍', '조리읍', '탄현면', '교하동', '파주읍', '광탄면'],
     housingProfile: 'suburban-newtown',
     localSummary:
-      '파주시는 운정신도시·야당동 일대 신축 빌라·타운하우스·점포주택과 금촌·문산 구도심 다가구, 탄현·조리·광탄면 전원주택이 넓게 분포합니다. 야당동 빌라·타운하우스 테라스·복층 확장, 운정 점포주택 주거비율 50%, 접경지역 군사시설보호구역·보전산지 확인이 핵심입니다.',
+      '파주시는 운정신도시·야당동 일대 신축 빌라·타운하우스·점포주택과 금촌·문산 구도심 다가구, 탄현·조리·광탄면 전원주택이 넓게 분포합니다. 2026년 12월 28일 「파주시 특정건축물 정리에 관한 특별조치 조례(제2467호)」가 공포되어 단독주택 330㎡ 확대와 부설주차장 1/2 완화가 적용되며, 접경지역 군사시설보호구역·보전산지 확인이 핵심입니다.',
     commonViolations: [
       {
         type: '야당동·운정·교하 빌라·타운하우스 테라스·복층·다락 확장',
         scenario: '다세대·타운하우스 테라스 지붕 설치, 다락층 주거 확장, 근생빌라 전환 사례',
-        keyCheck: '세대 전용 85㎡·단독 165㎡(조례 확대 시 최대 330㎡) 상한 및 공용부분 결의',
+        keyCheck: '파주시 조례 제2467호 단독 330㎡·주차장 1/2 완화 적용, 세대 전용 85㎡ 상한 및 공용부분 결의',
       },
       {
         type: '금촌·문산·조리읍 다세대·다가구 방쪼개기·옥탑 증축',
         scenario: '구도심·산단 배후 다가구 원룸 증설 및 발코니·옥탑 무단 증축 사례',
-        keyCheck: '다가구 660㎡ 기준, 2023-12-31 이전 완공 입증, 부설주차장·소방 기준',
+        keyCheck: '다가구 660㎡ 기준, 2023-12-31 이전 완공 입증, 완화된 부설주차장·소방 기준 검토',
       },
       {
         type: '탄현·광탄·법원·적성면 전원주택 썬룸·창고 증축',
@@ -1898,14 +2000,14 @@ export const legalizationRegions: LegalizationRegion[] = [
       },
     ],
     exclusionFocus: [
+      '「파주시 특정건축물 정리에 관한 특별조치 조례(제2467호, 2026-12-28 공포)」로 단독주택 330㎡ 확대와 부설주차장 법정 대수 최대 1/2 완화(비용 납부 갈음)가 시행 중입니다.',
       '파주시는 군사시설 보호구역(통제·제한보호구역) 분포가 넓으므로, 구역 지정 이전 건축 여부와 군 협의 요건을 토지이음에서 먼저 확인해야 합니다.',
-      '파주시 자체 완화 조례(단독 330㎡·주차장 특례) 공포 현황을 파주시청 건축디자인과·허가총괄과에서 확인하십시오.',
       '비도시지역 단독주택은 건폐율 여유가 있는 경우 일반 추인(증축 신고·허가)이 특별법보다 유리한지 함께 비교해야 합니다.',
     ],
     addressPlaceholder: '예: 경기 파주시 야당동 000-0 또는 조리읍 ○○리',
     messagePlaceholder: '예: 파주 야당동 빌라 테라스·복층 확장 양성화 가능 여부 문의',
     relatedProjectSlugs: ['gallery-32'],
-    nearbySlugs: ['goyang-si', 'yangju-si', 'gimpo-si', 'ganghwa-gun'],
+    nearbySlugs: ['goyang-si', 'yangju-si', 'yeoncheon-gun', 'gimpo-si', 'ganghwa-gun'],
   },
   {
     slug: 'uijeongbu-si',
@@ -1945,7 +2047,7 @@ export const legalizationRegions: LegalizationRegion[] = [
     addressPlaceholder: '예: 경기 의정부시 가능동 000-0 또는 호원동 000-0',
     messagePlaceholder: '예: 의정부 가능동 다세대주택 옥탑방 증축 양성화 문의',
     relatedProjectSlugs: ['gallery-81'],
-    nearbySlugs: ['yangju-si', 'dobong-gu', 'nowon-gu', 'namyangju-si', 'pocheon-si'],
+    nearbySlugs: ['yangju-si', 'dongducheon-si', 'dobong-gu', 'nowon-gu', 'namyangju-si', 'pocheon-si'],
   },
   {
     slug: 'gimpo-si',
@@ -1984,7 +2086,7 @@ export const legalizationRegions: LegalizationRegion[] = [
     ],
     addressPlaceholder: '예: 경기 김포시 장기동 000-0 또는 고촌읍 ○○리',
     messagePlaceholder: '예: 김포 운양동 단독주택 썬룸·창고 증축 양성화 문의',
-    nearbySlugs: ['goyang-si', 'gangseo-gu', 'seo-gu-incheon', 'ganghwa-gun', 'paju-si'],
+    nearbySlugs: ['goyang-si', 'gangseo-gu', 'seo-gu-incheon', 'gyeyang-gu', 'ganghwa-gun', 'paju-si'],
   },
   {
     slug: 'gwangju-si-gyeonggi',
@@ -2063,7 +2165,7 @@ export const legalizationRegions: LegalizationRegion[] = [
     ],
     addressPlaceholder: '예: 경기 하남시 덕풍동 000-0 또는 망월동 000-0',
     messagePlaceholder: '예: 하남 미사 점포주택 다락 확장 또는 덕풍동 빌라 옥탑 양성화 문의',
-    nearbySlugs: ['gangdong-gu', 'songpa-gu', 'seongnam-si', 'gwangju-si-gyeonggi', 'namyangju-si'],
+    nearbySlugs: ['gangdong-gu', 'songpa-gu', 'guri-si', 'seongnam-si', 'gwangju-si-gyeonggi', 'namyangju-si'],
   },
   {
     slug: 'gwangmyeong-si',
@@ -2141,7 +2243,7 @@ export const legalizationRegions: LegalizationRegion[] = [
     ],
     addressPlaceholder: '예: 경기 군포시 당동 000-0 또는 산본동 000-0',
     messagePlaceholder: '예: 군포 금정동 다세대주택 옥탑방·근생빌라 양성화 문의',
-    nearbySlugs: ['anyang-si', 'ansan-si', 'suwon-si'],
+    nearbySlugs: ['anyang-si', 'uiwang-si', 'ansan-si', 'suwon-si'],
   },
   {
     slug: 'osan-si',
@@ -2190,21 +2292,30 @@ export const legalizationRegions: LegalizationRegion[] = [
     metro: '경기',
     officeName: '이천시청',
     department: '건축과 · 허가과',
+    verifiedOrdinance: {
+      title: '이천시 특정건축물 정리에 관한 조례(조례 제2422호, 2026-11-06 공포)',
+      summary:
+        '단독주택 양성화 적용 기준을 연면적 330㎡ 이하로 확대하고, 특정건축물 양성화 시 부설주차장 설치비용을 최대 50%까지 감액할 수 있도록 정한 조례입니다.',
+      href: 'https://www.law.go.kr/자치법규/이천시특정건축물정리에관한조례',
+      checkedAt: '2027-01-02',
+      detachedMaxSqm: 330,
+      parkingRelief: 'cost-half',
+    },
     lawSearchQuery: '경기도 이천시 특정건축물',
     keyDistricts: ['창전동', '중리동', '관고동', '부발읍', '마장면', '백사면', '신둔면', '호법면', '장호원읍'],
     housingProfile: 'rural-detached',
     localSummary:
-      '이천시는 부발읍·창전·중리동 일대 산단 배후 다가구·빌라와 신둔·백사·마장·호법면 전원주택·농촌 단독주택이 넓게 분포합니다. 전원주택 데크·썬룸·창고 증축의 단독 165㎡/330㎡ 기준 및 일반 추인 비교, 부발읍 원룸 방쪼개기 주차장 검토가 핵심입니다.',
+      '이천시는 부발읍·창전·중리동 일대 산단 배후 다가구·빌라와 신둔·백사·마장·호법면 전원주택·농촌 단독주택이 넓게 분포합니다. 2026년 11월 6일 「이천시 특정건축물 정리에 관한 조례(제2422호)」가 선제 공포되어 단독주택 330㎡ 확대와 부설주차장 설치비용 최대 50% 감액이 적용되며, 건폐율 여유 필지의 일반 추인허가 비교가 핵심입니다.',
     commonViolations: [
       {
         type: '신둔·백사·마장·호법면 전원·단독주택 데크·창고 증축',
         scenario: '마당 조립식 창고, 테라스 썬룸, 다락 무단 증축으로 항공사진 단속된 사례',
-        keyCheck: '단독 165㎡ 기본 상한(이천시 조례 확대 여부), 건폐율 여유 시 일반 추인허가 비교',
+        keyCheck: '이천시 조례 제2422호 단독 330㎡ 이하 적용, 건폐율 여유 시 일반 추인허가 비교',
       },
       {
         type: '부발읍·창전·중리동 다가구 원룸 방쪼개기·근생빌라',
         scenario: '하이닉스 등 산단 배후 다가구 가구 수 증설 및 근생 호실 주거 전환 사례',
-        keyCheck: '다가구 660㎡ 상한, 주거용 50% 이상, 증가 가구 주차장·소방 기준 확인',
+        keyCheck: '이천시 조례 부설주차장 설치비용 최대 50% 감액, 다가구 660㎡ 상한, 소방 기준 확인',
       },
       {
         type: '관고·장호원읍 노후 단독·다세대 옥탑·베란다 증축',
@@ -2213,13 +2324,13 @@ export const legalizationRegions: LegalizationRegion[] = [
       },
     ],
     exclusionFocus: [
+      '「이천시 특정건축물 정리에 관한 조례(제2422호, 2026-11-06 공포)」로 단독주택 330㎡ 이하 확대와 부설주차장 설치비용 최대 50% 감액이 시행 중입니다.',
       '이천시 비도시지역 단독주택은 자연보전권역·보전산지·농업진흥구역·접도구역 해당 여부를 토지이음에서 확인해야 합니다.',
-      '이천시 자체 완화 조례(단독 330㎡·주차장 특례) 공포 현황을 이천시청 건축과·허가과에서 확인하십시오.',
       '건폐율 여유가 남은 단독주택 필지는 과태료 5회분이 붙는 특별법보다 일반 추인(증축 신고)이 유리할 수 있습니다.',
     ],
     addressPlaceholder: '예: 경기 이천시 부발읍 ○○리 또는 신둔면 ○○리',
     messagePlaceholder: '예: 이천 신둔면 단독주택 창고·썬룸 증축 양성화·추인 문의',
-    nearbySlugs: ['yeoju-si', 'gwangju-si-gyeonggi', 'yongin-si', 'yangpyeong-gun'],
+    nearbySlugs: ['yeoju-si', 'gwangju-si-gyeonggi', 'yongin-si', 'anseong-si', 'yangpyeong-gun'],
   },
   {
     slug: 'yeoju-si',
@@ -2299,7 +2410,7 @@ export const legalizationRegions: LegalizationRegion[] = [
     addressPlaceholder: '예: 경기 양주시 덕계동 000-0 또는 장흥면 ○○리',
     messagePlaceholder: '예: 양주 옥정 점포주택 또는 장흥면 단독주택 증축 양성화 문의',
     relatedProjectSlugs: ['gallery-85'],
-    nearbySlugs: ['uijeongbu-si', 'paju-si', 'goyang-si', 'pocheon-si', 'dobong-gu'],
+    nearbySlugs: ['uijeongbu-si', 'dongducheon-si', 'yeoncheon-gun', 'paju-si', 'goyang-si', 'pocheon-si', 'dobong-gu'],
   },
   {
     slug: 'gapyeong-gun',
@@ -2377,11 +2488,287 @@ export const legalizationRegions: LegalizationRegion[] = [
     ],
     addressPlaceholder: '예: 경기 포천시 소흘읍 ○○리 또는 내촌면 ○○리',
     messagePlaceholder: '예: 포천 전원주택 조립식 창고·테라스 증축 양성화·추인 문의',
-    nearbySlugs: ['yangju-si', 'uijeongbu-si', 'namyangju-si', 'gapyeong-gun'],
+    nearbySlugs: ['yangju-si', 'dongducheon-si', 'yeoncheon-gun', 'uijeongbu-si', 'namyangju-si', 'gapyeong-gun'],
+  },
+  {
+    slug: 'guri-si',
+    name: '구리시',
+    fullName: '경기도 구리시',
+    parentRegion: '경기도',
+    metro: '경기',
+    officeName: '구리시청',
+    department: '건축과',
+    lawSearchQuery: '경기도 구리시 특정건축물',
+    keyDistricts: ['수택동', '교문동', '인창동', '갈매동', '토평동', '아천동', '사노동'],
+    housingProfile: 'urban-villa',
+    localSummary:
+      '구리시는 서울 중랑·광진·강동구와 맞닿아 수택·교문·인창동 일대에 다세대·다가구 밀집 주거지가 형성되어 있고, 갈매지구 단독·점포주택과 토평·아천·사노동 개발제한구역이 공존합니다. 구도심 빌라 옥탑·근생빌라 주차장 검토, 수택동 재개발 정비구역 예외, 외곽 그린벨트 지정 전후 건축 시점 확인이 실무 핵심입니다.',
+    commonViolations: [
+      {
+        type: '수택·교문·인창동 다세대(빌라)·다가구 옥탑·베란다 증축',
+        scenario: '구도심 저층 빌라의 발코니 샤시 확장, 옥탑방 신설, 근생 호실 주거 전환 사례',
+        keyCheck: '세대 전용 85㎡·다가구 660㎡ 상한, 공용부분 관리단 동의율 및 수택 재개발 구역 예외 확인',
+      },
+      {
+        type: '갈매지구 점포겸용 상가주택 다락·테라스 확장',
+        scenario: '택지개발지구 단독·점포주택에서 다락을 주거로 확장하거나 가구를 분할한 사례',
+        keyCheck: '1층 상가 포함 전체 연면적 대비 주거용 50% 이상, 지구단위계획 및 증가 가구 주차장 기준',
+      },
+      {
+        type: '토평·아천·사노동 개발제한구역 인접 단독주택 증축',
+        scenario: '한강변·그린벨트 인접 구옥의 마당 창고·보일러실·테라스 무단 증축 사례',
+        keyCheck: '개발제한구역 지정 이전 건축 예외 여부, 단독 165㎡ 기본 상한 및 시계열 항공사진 입증',
+      },
+    ],
+    exclusionFocus: [
+      '수택·교문·인창동 일대 재개발·재정비촉진구역은 구리시청이 사업에 지장이 없다고 인정해야 예외적으로 양성화 신고가 가능합니다.',
+      '토평·아천·사노·동구동 외곽은 개발제한구역(그린벨트) 비중이 높으므로 토지이음에서 지정 전 건축 예외를 선확인해야 합니다.',
+      '구리시 자체 완화 조례(단독 330㎡·주차장 특례) 공포 현황을 구리시청 건축과에서 확인하십시오.',
+    ],
+    customFaq: [
+      {
+        question: '구리시 수택동 재개발 추진 구역의 빌라 옥탑방도 특별법 양성화를 신청할 수 있습니까?',
+        answer:
+          '정비구역 지정 전이라면 신청할 수 있고, 이미 정비구역으로 지정된 상태라면 구리시청이 정비사업에 지장이 없다고 인정하는 예외에 해당해야 합니다. 추진 단계와 감정평가·입주권 영향을 착수 전에 함께 검토하십시오.',
+      },
+    ],
+    addressPlaceholder: '예: 경기 구리시 수택동 000-0 또는 교문동 000-0',
+    messagePlaceholder: '예: 구리 수택동 다세대 옥탑방 증축 또는 갈매동 점포주택 양성화 문의',
+    nearbySlugs: ['namyangju-si', 'hanam-si', 'jungnang-gu', 'gangdong-gu', 'gwangjin-gu'],
+  },
+  {
+    slug: 'uiwang-si',
+    name: '의왕시',
+    fullName: '경기도 의왕시',
+    parentRegion: '경기도',
+    metro: '경기',
+    officeName: '의왕시청',
+    department: '건축과',
+    lawSearchQuery: '경기도 의왕시 특정건축물',
+    keyDistricts: ['오전동', '내손동', '포일동', '청계동', '고천동', '부곡동(삼동·이동)', '학의동(백운호수)'],
+    housingProfile: 'suburban-newtown',
+    localSummary:
+      '의왕시는 전체 시 면적에서 개발제한구역(그린벨트) 비중이 매우 높은 도시로, 오전·내손·부곡동 구도심 다세대·다가구와 백운밸리·포일·청계동 단독·타운하우스, 외곽 개발제한구역 단독주택이 혼재합니다. 필지별 그린벨트 지정 전 건축 예외 확인, 오전·내손 재개발 구역 지장 여부, 단독 165㎡ 기본 상한 점검이 핵심입니다.',
+    commonViolations: [
+      {
+        type: '청계·포일·학의·월암동 단독·타운하우스 썬룸·창고 증축',
+        scenario: '단독·타운하우스 테라스 지붕·썬룸 설치 및 개발제한구역 인접 부속 창고 무단 증축 사례',
+        keyCheck: '개발제한구역 지정 전후 완공 시점 확인, 단독 165㎡ 기본 상한(조례 여부) 및 일반 추인 비교',
+      },
+      {
+        type: '오전·내손·고천·부곡동 구도심 다세대·다가구·근생빌라',
+        scenario: '구도심 빌라 발코니 확장·옥탑방 신설, 근린생활시설 호실 주거 전환 사례',
+        keyCheck: '세대 전용 85㎡·다가구 660㎡ 상한, 정비구역 예외 확인 및 공용부분 관리단 결의',
+      },
+      {
+        type: '백운밸리·장안지구 점포겸용 상가주택 다락·가구 분할',
+        scenario: '신규 택지지구 상가주택의 다락 주거 개조 및 임대 가구 증설 사례',
+        keyCheck: '1층 상가 포함 전체 연면적 대비 주거용 50% 이상, 지구단위계획 및 주차장 기준 확인',
+      },
+    ],
+    exclusionFocus: [
+      '의왕시는 개발제한구역(그린벨트)과 공공주택지구·도시개발구역 비중이 높아 토지이음에서 제외구역 및 지정 전 건축 예외를 가장 먼저 확인해야 합니다.',
+      '오전·내손·부곡동 일대 재개발·재건축 정비구역은 의왕시청 건축과에서 사업 지장 없음 인정 여부를 사전 확인하십시오.',
+      '의왕시 자체 완화 조례(단독 330㎡·주차장 특례) 공포 현황을 의왕시청 건축과 및 국가법령정보센터에서 확인해야 합니다.',
+    ],
+    customFaq: [
+      {
+        question: '의왕시 학의동·청계동 개발제한구역 안 단독주택에 2015년 창고를 붙였는데 양성화가 됩니까?',
+        answer:
+          '개발제한구역은 구역으로 지정되기 이전에 건축·대수선된 부분에 한해 특별법 예외가 적용됩니다. 개발제한구역 지정 이후(2015년 등)에 무단 증축한 부분이라면 특별법 적용이 어렵므로 개발제한구역법상 이축·행위허가 또는 원상복구 가능성을 따로 검토해야 합니다.',
+      },
+    ],
+    addressPlaceholder: '예: 경기 의왕시 오전동 000-0 또는 내손동 000-0',
+    messagePlaceholder: '예: 의왕 내손동 빌라 옥탑방 또는 청계동 단독주택 증축 양성화 문의',
+    nearbySlugs: ['anyang-si', 'gunpo-si', 'gwacheon-si', 'suwon-si', 'seongnam-si'],
+  },
+  {
+    slug: 'anseong-si',
+    name: '안성시',
+    fullName: '경기도 안성시',
+    parentRegion: '경기도',
+    metro: '경기',
+    officeName: '안성시청',
+    department: '건축과 · 허가과',
+    lawSearchQuery: '경기도 안성시 특정건축물',
+    keyDistricts: ['공도읍', '대덕면', '안성동(석정·옥산·아양)', '원곡면', '양성면', '일죽면', '미양면', '보개면'],
+    housingProfile: 'rural-detached',
+    localSummary:
+      '안성시는 공도읍·대덕면·아양지구 일대 산단·대학 배후 다가구·다세대 밀집지와 원곡·양성·보개·일죽·미양면 등 넓은 농촌·전원주택 권역으로 구성됩니다. 비도시지역 전원·농촌 단독주택의 165㎡ 기본 상한 및 건폐율 여유 필지 일반 추인 비교, 공도·대덕 원룸 다가구 방쪼개기 주차장 검토가 핵심입니다.',
+    commonViolations: [
+      {
+        type: '원곡·양성·보개·일죽면 전원·농촌 단독주택 창고·썬룸 증축',
+        scenario: '마당 조립식 창고·차고 신설, 데크 썬룸 확장, 보일러실 무단 증축으로 단속된 사례',
+        keyCheck: '단독 165㎡ 기본 상한(안성시 확대 조례 여부), 보전산지·농업진흥구역 확인 및 일반 추인 비교',
+      },
+      {
+        type: '공도읍·대덕면·석정동 다가구 원룸 방쪼개기·근생빌라',
+        scenario: '대학·산단 배후 다가구 가구 수 증설 및 저층 근생 호실 주거 사용 사례',
+        keyCheck: '다가구 660㎡ 상한, 주거용 50% 이상, 2023-12-31 이전 주거 증빙 및 부설주차장 기준',
+      },
+      {
+        type: '농막·창고·축사 부속 건물의 주거 무단 사용 및 무허가 구옥',
+        scenario: '비주거 허가 건물을 주택으로 개조했거나 오래된 농촌 구옥이 대장에 미등재된 사례',
+        keyCheck: '2023년 말 이전 완공·주거 증빙(항공사진·재산세·공공요금) 및 대지 권리 확보 여부',
+      },
+    ],
+    exclusionFocus: [
+      '안성시 비도시지역 단독주택은 보전산지, 농업진흥구역, 접도구역, 상수원 규제 해당 여부를 토지이음에서 먼저 확인해야 합니다.',
+      '안성시 자체 완화 조례(단독 330㎡·주차장 특례) 공포 현황을 안성시청 건축과·허가과에서 확인하십시오.',
+      '계획관리지역 등 건폐율 여유가 남은 단독주택은 과태료 5회분이 드는 특별법보다 일반 추인(증축 신고)이 훨씬 유리한 경우가 많습니다.',
+    ],
+    customFaq: [
+      {
+        question: '안성시 공도읍·원곡면 단독주택에 붙인 15㎡ 조립식 창고는 특별법과 일반 추인 중 어느 쪽이 쌉니까?',
+        answer:
+          '대지 건폐율·이격거리 등 현행 건축 기준에 여유가 있다면 과태료 5회분이 부과되는 특별법보다 보통 이행강제금 1회분으로 정리하는 일반 추인(증축 신고)이 훨씬 저렴합니다. 먼저 건축물대장과 건폐율 여유부터 검토해 보십시오.',
+      },
+    ],
+    addressPlaceholder: '예: 경기 안성시 공도읍 ○○리 또는 원곡면 ○○리',
+    messagePlaceholder: '예: 안성 원곡면 단독주택 창고·썬룸 증축 또는 공도읍 다가구 양성화 문의',
+    nearbySlugs: ['pyeongtaek-si', 'yongin-si', 'icheon-si', 'cheonan-si', 'osan-si'],
+  },
+  {
+    slug: 'gwacheon-si',
+    name: '과천시',
+    fullName: '경기도 과천시',
+    parentRegion: '경기도',
+    metro: '경기',
+    officeName: '과천시청',
+    department: '건축과',
+    lawSearchQuery: '경기도 과천시 특정건축물',
+    keyDistricts: ['문원동', '중앙동', '별양동', '부림동', '갈현동(지식정보타운)', '주암동', '과천동', '막계동'],
+    housingProfile: 'high-value-mixed',
+    localSummary:
+      '과천시는 서울 서초구와 맞닿아 시가표준액과 지가가 매우 높아 이행강제금 1회분 부담이 큰 지역입니다. 문원동 단독·다가구 주거지의 옥탑·베란다·다락 증축 및 방쪼개기, 갈현동 지식정보타운 단독·점포주택, 그리고 주암·과천·막계동 개발제한구역(그린벨트) 지정 전후 완공 시점 확인이 실무 핵심입니다.',
+    commonViolations: [
+      {
+        type: '문원동·부림동 단독·다가구 옥탑·베란다·방쪼개기',
+        scenario: '고급 단독·다가구주택의 발코니 확장, 다락 주거 개조, 임대 가구 수 증설 사례',
+        keyCheck: '단독 165㎡·다가구 660㎡ 상한, 높은 시가표준액 기준 5년 유지 대비 양성화·추인 총비용 비교',
+      },
+      {
+        type: '문원·별양·중앙동 근생빌라·상가주택 주거 전환',
+        scenario: '1~2층 근린생활시설을 주택으로 개조했거나 상가주택 면적 비율이 경계에 걸린 사례',
+        keyCheck: '전체 연면적 중 주거용 50% 이상, 2023년 말 이전 주거 증빙 및 부설주차장 설치비용 비교',
+      },
+      {
+        type: '주암·과천·막계동 개발제한구역 인접 단독주택 증축',
+        scenario: '그린벨트·자연녹지 내 오래된 단독주택의 창고·테라스·방 무단 증축 사례',
+        keyCheck: '개발제한구역 지정 이전 건축 예외 여부와 공공주택지구(과천과천지구 등) 제외 구역 확인',
+      },
+    ],
+    exclusionFocus: [
+      '과천시는 개발제한구역과 공공주택지구(과천과천·주암지구) 비중이 높으므로 토지이음에서 제외구역 및 지정 전 건축 예외를 선확인해야 합니다.',
+      '과천시 자체 완화 조례(단독 330㎡·주차장 특례) 공포 현황을 과천시청 건축과에서 확인하고, 용적률 여유가 있는 단독주택은 일반 추인(1회분)을 우선 비교하십시오.',
+      '을지건축은 과천지식정보타운 대형 건축 설계 실적을 보유하고 있어 과천시 인허가·지구단위계획 실무에 밝습니다.',
+    ],
+    customFaq: [
+      {
+        question: '과천시 문원동 단독주택(200㎡) 증축은 과천시 조례가 없을 때 어떻게 정리합니까?',
+        answer:
+          '과천시에 단독주택 330㎡ 확대 조례가 공포되지 않은 상태에서는 165㎡ 초과 단독주택이 특별법 대상에서 제외됩니다. 다만 문원동 단독주택 필지 중 건폐율·용적률과 정북일조 여유가 있다면 과태료 5회분 대신 보통 이행강제금 1회분으로 정리하는 일반 추인허가가 가능할 수 있으므로 현장 실측부터 검토하십시오.',
+      },
+    ],
+    addressPlaceholder: '예: 경기 과천시 문원동 000-0 또는 갈현동 000-0',
+    messagePlaceholder: '예: 과천 문원동 단독·다가구주택 증축 양성화·일반 추인 비교 문의',
+    nearbySlugs: ['seocho-gu', 'anyang-si', 'uiwang-si', 'seongnam-si', 'gwanak-gu'],
+  },
+  {
+    slug: 'dongducheon-si',
+    name: '동두천시',
+    fullName: '경기도 동두천시',
+    parentRegion: '경기도',
+    metro: '경기',
+    officeName: '동두천시청',
+    department: '건축과',
+    lawSearchQuery: '경기도 동두천시 특정건축물',
+    keyDistricts: ['지행동', '생연동', '중앙동', '보산동', '송내동', '소요동', '상패동', '불현동'],
+    housingProfile: 'redevelopment-old',
+    localSummary:
+      '동두천시는 생연·중앙·보산동 구도심 노후 단독·다가구 밀집지와 지행·송내동 신시가지 다세대·상가주택, 소요·상패·탑동 외곽 산지·군사보호 인접 주택지가 공존합니다. 구옥의 2023년 12월 31일 이전 완공 시계열 항공사진 입증, 군사시설보호구역·보전산지 제외 예외, 대지 경계·맹지 소방 협의가 핵심입니다.',
+    commonViolations: [
+      {
+        type: '생연·중앙·보산동 노후 단독·다가구 옥탑·창고·방 증축',
+        scenario: '구도심 구옥 마당이나 옥상에 방·화장실·보일러실·창고를 무단 증축한 사례',
+        keyCheck: '2023-12-31 이전 완공 항공사진·재산세 입증, 단독 165㎡·다가구 660㎡ 상한 및 경계 침범 점검',
+      },
+      {
+        type: '지행·송내·불현동 다세대·다가구 베란다 확장·근생빌라',
+        scenario: '발코니 샤시 확장, 최상층 옥탑 증축, 근린생활시설 호실 주거 사용 사례',
+        keyCheck: '세대 전용 85㎡ 상한, 공용부분 관리단 동의율 및 부설주차장 기준 확인',
+      },
+      {
+        type: '소요·상패·탑동 외곽 단독·전원주택 증축',
+        scenario: '산지·군사시설 인접 단독주택의 데크 지붕·창고 무단 증축 사례',
+        keyCheck: '군사시설보호구역·보전산지·접도구역 제외 여부 및 건폐율 여유 시 일반 추인 비교',
+      },
+    ],
+    exclusionFocus: [
+      '동두천시는 군사시설 보호구역(미군 공여지·주변 보호구역)과 보전산지 비중이 높으므로 토지이음에서 제외구역 및 지정 전 건축 예외를 먼저 확인해야 합니다.',
+      '생연·중앙동 구도심 노후 구옥은 좁은 골목 맹지 여부(소방서 협의 특례)와 인접 대지 경계 침범 여부를 건축사 실측으로 선확인하십시오.',
+      '동두천시 자체 완화 조례(단독 330㎡·주차장 특례) 공포 현황을 동두천시청 건축과에서 확인하십시오.',
+    ],
+    customFaq: [
+      {
+        question: '동두천시 생연동 오래된 구옥이 건축물대장 면적보다 넓은데 단속된 적이 없어도 신청합니까?',
+        answer:
+          '단속 이력이 없는 미등재 위반건축물도 2023년 12월 31일 이전 완공을 항공사진·재산세 과세내역 등으로 입증하면 신청할 수 있습니다. 다만 미단속 건물이 반려되면 위반 사실이 구청에 인지될 수 있으므로 접수 전 건축사와 완공 입증·경계 침범 여부를 먼저 검증하십시오.',
+      },
+    ],
+    addressPlaceholder: '예: 경기 동두천시 지행동 000-0 또는 생연동 000-0',
+    messagePlaceholder: '예: 동두천 생연동 구옥 단독주택 증축 또는 지행동 빌라 양성화 문의',
+    nearbySlugs: ['yangju-si', 'pocheon-si', 'yeoncheon-gun', 'uijeongbu-si'],
+  },
+  {
+    slug: 'yeoncheon-gun',
+    name: '연천군',
+    fullName: '경기도 연천군',
+    parentRegion: '경기도',
+    metro: '경기',
+    officeName: '연천군청',
+    department: '건축과',
+    lawSearchQuery: '경기도 연천군 특정건축물',
+    keyDistricts: ['전곡읍', '연천읍', '청산면', '군남면', '미산면', '백학면', '왕징면', '신서면', '장남면'],
+    housingProfile: 'rural-detached',
+    localSummary:
+      '연천군은 전곡읍·연천읍 시가지 단독·다가구 주택과 청산·군남·미산·백학면 등 임진강·한탄강변 농촌·전원주택이 널리 분포한 접경지역입니다. 군사시설보호구역(통제·제한보호구역)과 보전산지·농업진흥구역 제외 예외 판별, 단독주택 165㎡ 기본 상한, 그리고 건폐율 여유가 큰 비도시지역 필지의 일반 추인허가 비교가 핵심입니다.',
+    commonViolations: [
+      {
+        type: '청산·군남·미산·백학면 농촌·전원주택 창고·썬룸 증축',
+        scenario: '단독주택 마당 조립식 창고, 보일러실, 테라스 지붕·썬룸 무단 증축 사례',
+        keyCheck: '단독 165㎡ 기본 상한(연천군 조례 여부), 군사시설보호구역·보전산지 확인 및 일반 추인 비교',
+      },
+      {
+        type: '전곡읍·연천읍 시가지 노후 단독·다가구·근생빌라',
+        scenario: '구도심 주택 옥탑방·베란다 증축, 근생 호실 주거 전환, 원룸 방쪼개기 사례',
+        keyCheck: '다가구 660㎡·다세대 85㎡ 기준, 2023년 말 이전 완공·주거 증빙 및 주차장 기준',
+      },
+      {
+        type: '비도시지역 대장 미등재 무허가 농촌 구옥 정리',
+        scenario: '과거 허가·신고 없이 지어 건축물대장이 없는 단독주택을 양성화하려는 사례',
+        keyCheck: '2006년 5월 이전 비도시 무허가 주택 포함 완공 입증, 대지 소유권·사용승낙서 확보',
+      },
+    ],
+    exclusionFocus: [
+      '연천군은 접경지역으로 군사시설 보호구역(통제·제한보호구역), 보전산지, 농업진흥구역, 하천구역 분포가 넓으므로 토지이음에서 제외구역 및 지정 전 건축 예외를 최우선 확인해야 합니다.',
+      '연천군청 건축과(031-839-2402)에서 연천군 자체 완화 조례(단독 330㎡·주차장 특례) 공포 현황과 군 협의 절차를 확인하십시오.',
+      '비도시지역 단독주택 중 건폐율 여유가 남아 있다면 과태료 5회분이 드는 특별법보다 일반 추인(증축 신고)이 비용과 절차 면에서 유리할 수 있습니다.',
+    ],
+    customFaq: [
+      {
+        question: '연천군 전곡읍·군남면 군사시설 보호구역 내 단독주택도 양성화 신청이 가능합니까?',
+        answer:
+          '군사시설 보호구역은 원칙적으로 제외 대상이나, 구역 지정 이전에 건축·대수선된 주택이거나 관계 군 부대 협의 등 법령상 예외 요건에 해당하면 검토가 가능합니다. 연천군청 건축과(031-839-2402)와 토지이음에서 필지별 규제와 지정일을 먼저 확인하십시오.',
+      },
+    ],
+    addressPlaceholder: '예: 경기 연천군 전곡읍 ○○리 또는 청산면 ○○리',
+    messagePlaceholder: '예: 연천군 단독주택 창고·테라스 증축 양성화 및 일반 추인 비교 문의',
+    nearbySlugs: ['pocheon-si', 'dongducheon-si', 'paju-si', 'yangju-si'],
   },
 
   // =========================================================================
-  // 3. 인천광역시 (5개 주요 구·군)
+  // 3. 인천광역시 (10개 전 군·구 완비)
   // =========================================================================
   {
     slug: 'bupyeong-gu',
@@ -2420,7 +2807,7 @@ export const legalizationRegions: LegalizationRegion[] = [
     ],
     addressPlaceholder: '예: 인천 부평구 부평동 000-0 또는 산곡동 000-0',
     messagePlaceholder: '예: 인천 부평구 빌라 발코니 확장·근생빌라 양성화 문의',
-    nearbySlugs: ['namdong-gu', 'michuhol-gu', 'seo-gu-incheon', 'bucheon-si'],
+    nearbySlugs: ['gyeyang-gu', 'namdong-gu', 'michuhol-gu', 'dong-gu-incheon', 'seo-gu-incheon', 'bucheon-si'],
   },
   {
     slug: 'namdong-gu',
@@ -2459,7 +2846,7 @@ export const legalizationRegions: LegalizationRegion[] = [
     ],
     addressPlaceholder: '예: 인천 남동구 간석동 000-0 또는 만수동 000-0',
     messagePlaceholder: '예: 인천 간석동 근생빌라·옥탑방 양성화 가능 여부 문의',
-    nearbySlugs: ['bupyeong-gu', 'michuhol-gu', 'siheung-si', 'bucheon-si'],
+    nearbySlugs: ['yeonsu-gu', 'bupyeong-gu', 'michuhol-gu', 'siheung-si', 'bucheon-si'],
   },
   {
     slug: 'michuhol-gu',
@@ -2498,7 +2885,7 @@ export const legalizationRegions: LegalizationRegion[] = [
     ],
     addressPlaceholder: '예: 인천 미추홀구 주안동 000-0 또는 숭의동 000-0',
     messagePlaceholder: '예: 미추홀구 주안동 근생빌라(전세사기 특례 여부 포함) 양성화 문의',
-    nearbySlugs: ['namdong-gu', 'bupyeong-gu', 'seo-gu-incheon'],
+    nearbySlugs: ['namdong-gu', 'yeonsu-gu', 'jung-gu-incheon', 'dong-gu-incheon', 'bupyeong-gu', 'seo-gu-incheon'],
   },
   {
     slug: 'seo-gu-incheon',
@@ -2537,7 +2924,7 @@ export const legalizationRegions: LegalizationRegion[] = [
     ],
     addressPlaceholder: '예: 인천 서구 석남동 000-0 또는 당하동 000-0',
     messagePlaceholder: '예: 인천 서구 청라 단독주택 썬룸 또는 석남동 빌라 양성화 문의',
-    nearbySlugs: ['bupyeong-gu', 'michuhol-gu', 'gimpo-si', 'ganghwa-gun'],
+    nearbySlugs: ['gyeyang-gu', 'bupyeong-gu', 'dong-gu-incheon', 'jung-gu-incheon', 'michuhol-gu', 'gimpo-si', 'ganghwa-gun'],
   },
   {
     slug: 'ganghwa-gun',
@@ -2576,7 +2963,237 @@ export const legalizationRegions: LegalizationRegion[] = [
     ],
     addressPlaceholder: '예: 인천 강화군 길상면 ○○리 또는 화도면 ○○리',
     messagePlaceholder: '예: 강화군 전원주택 데크 썬룸·창고 증축 양성화 및 일반 추인 비교 문의',
-    nearbySlugs: ['gimpo-si', 'seo-gu-incheon', 'paju-si'],
+    nearbySlugs: ['gimpo-si', 'seo-gu-incheon', 'ongjin-gun', 'paju-si'],
+  },
+  {
+    slug: 'yeonsu-gu',
+    name: '인천 연수구',
+    fullName: '인천광역시 연수구',
+    parentRegion: '인천광역시',
+    metro: '인천',
+    officeName: '연수구청',
+    department: '건축과',
+    lawSearchQuery: '인천광역시 연수구 특정건축물',
+    keyDistricts: ['옥련동', '청학동', '연수동', '선학동', '동춘동', '송도동(송도국제도시)'],
+    housingProfile: 'suburban-newtown',
+    localSummary:
+      '인천 연수구는 옥련·청학·연수·선학·동춘동 원도심의 다세대·다가구·단독주택 밀집지와 송도국제도시 단독·점포겸용 주택지가 뚜렷하게 구분됩니다. 원도심 빌라 옥탑·베란다 확장과 근생빌라 주차장 검토, 송도 단독주택 썬룸·다락 확장의 지구단위계획 및 관할(연수구청·인천경제자유구역청) 구분 확인이 실무 핵심입니다.',
+    commonViolations: [
+      {
+        type: '옥련·청학·연수·선학동 원도심 빌라·다가구·근생빌라',
+        scenario: '저층 다세대 발코니·옥탑 증축, 다가구 원룸 방쪼개기, 근생 호실 주거 전환 사례',
+        keyCheck: '세대 전용 85㎡·다가구 660㎡ 기준, 2023년 말 이전 주거 증빙 및 부설주차장 기준 확인',
+      },
+      {
+        type: '송도동·동춘동 단독·점포겸용 주택 썬룸·다락 확장',
+        scenario: '단독주택 마당 데크 지붕·썬룸 설치, 다락 주거 개조, 가구 분할 사례',
+        keyCheck: '단독 165㎡ 기본 상한(연수구 조례 여부), 주거용 50% 이상 및 지구단위계획 검토',
+      },
+      {
+        type: '청학·옥련동 경사지 구옥 경계·일조 위반 증축',
+        scenario: '문학산·청량산 인접 노후 단독·다세대주택의 외벽 확장·창고 증축 사례',
+        keyCheck: '보전산지·도시계획시설 부지 제외 확인, 인접 대지 경계 침범 및 일조 심의 대비',
+      },
+    ],
+    exclusionFocus: [
+      '연수구청 건축과(032-749-8602)에서 인천시 합동 시민 맞춤형 상담센터 일정과 연수구 자체 완화 조례 공포 현황을 확인하십시오.',
+      '송도국제도시 등 경제자유구역 내 필지는 관할 기관(인천경제자유구역청)과 지구단위계획상 가구 수·건폐율 기준을 선확인해야 합니다.',
+      '옥련·청학·연수동 원도심 재개발·소규모정비 추진 구역은 사업 지장 없음 인정 여부를 먼저 점검하십시오.',
+    ],
+    customFaq: [
+      {
+        question: '인천 연수구 청학동·옥련동 다세대주택 베란다 확장은 양성화할 때 주차장이 더 필요합니까?',
+        answer:
+          '단순 베란다·옥탑방 무단 증축은 특별조치법상 부설주차장 추가 설치 의무가 붙지 않습니다. 다만 세대 전용면적(확장 포함) 85㎡ 이하와 이웃 정북일조·공용부분 결의 요건을 확인해야 하며, 연수구청 건축과(032-749-8602)에서 세부 서류를 안내받을 수 있습니다.',
+      },
+    ],
+    addressPlaceholder: '예: 인천 연수구 옥련동 000-0 또는 청학동 000-0',
+    messagePlaceholder: '예: 인천 연수구 청학동 빌라 베란다 확장 또는 송도 단독주택 썬룸 양성화 문의',
+    nearbySlugs: ['namdong-gu', 'michuhol-gu', 'jung-gu-incheon', 'ongjin-gun', 'siheung-si'],
+  },
+  {
+    slug: 'gyeyang-gu',
+    name: '인천 계양구',
+    fullName: '인천광역시 계양구',
+    parentRegion: '인천광역시',
+    metro: '인천',
+    officeName: '계양구청',
+    department: '건축과',
+    lawSearchQuery: '인천광역시 계양구 특정건축물',
+    keyDistricts: ['계산동', '작전동', '효성동', '임학동', '박촌동', '병방동', '용종동', '계양동(귤현·장기·동양)'],
+    housingProfile: 'urban-villa',
+    localSummary:
+      '인천 계양구는 계산·작전·효성·임학·병방동 일대 다세대·빌라·다가구 밀집지와 계양산·귤현·장기·갈현동 개발제한구역(그린벨트) 인접 단독주택지가 공존합니다. 원도심 빌라의 발코니·옥탑 증축과 근생빌라 주차장 검토, 효성·작전 재개발 정비구역 예외, 외곽 그린벨트 지정 전 건축 확인이 핵심입니다.',
+    commonViolations: [
+      {
+        type: '계산·작전·효성·임학동 다세대(빌라) 옥탑·베란다 증축',
+        scenario: '구도심 빌라의 발코니 샤시 확장, 최상층 옥탑방 신설, 필로티 창고 설치 사례',
+        keyCheck: '세대 전용 85㎡ 기준, 집합건물 공용부분 관리단 결의 및 일조·구조 심의',
+      },
+      {
+        type: '작전·병방·계산동 근생빌라·다가구 방쪼개기',
+        scenario: '1~2층 근생 호실 주거 전환 및 역세권 다가구 원룸 가구 수 증설 사례',
+        keyCheck: '2023-12-31 이전 주거 증빙, 부설주차장 기준, 전세사기피해자 면제 특례 해당 여부',
+      },
+      {
+        type: '귤현·장기·박촌·계양동 외곽 단독주택 창고·테라스 증축',
+        scenario: '개발제한구역·계양산 인접 단독주택의 창고·데크 지붕 무단 증축 사례',
+        keyCheck: '개발제한구역 지정 전후 완공 시점, 김포공항 고도제한 및 단독 165㎡ 상한 확인',
+      },
+    ],
+    exclusionFocus: [
+      '계양구청 건축과(032-450-5593)에서 인천시 합동 시민 맞춤형 상담센터 예약 및 계양구 자체 완화 조례 공포 현황을 확인하십시오.',
+      '귤현·장기·상야·하야동 등 계양구 북·동부 개발제한구역과 계양테크노밸리·공공주택지구 제외 구역을 토지이음에서 선확인해야 합니다.',
+      '효성·작전·계산동 재개발·소규모정비 구역은 사업 지장 없음 확인과 감정평가 영향을 함께 점검하십시오.',
+    ],
+    customFaq: [
+      {
+        question: '인천 계양구 계산동·작전동 근생빌라는 2023년 이전 주거 사용을 무엇으로 증명합니까?',
+        answer:
+          '근생빌라는 외관 변화가 없어 항공사진만으로 입증이 어려우므로, 2023년 12월 31일 이전 주택용 전기·도시가스·상수도 요금 고지서, 인터넷·IPTV 설치확인서, 전입세대열람내역과 확정일자 임대차계약서를 복수로 묶어 계양구청 건축과(032-450-5593) 접수에 대비해야 합니다.',
+      },
+    ],
+    addressPlaceholder: '예: 인천 계양구 계산동 000-0 또는 작전동 000-0',
+    messagePlaceholder: '예: 인천 계양구 작전동 빌라 옥탑방·근생빌라 양성화 문의',
+    nearbySlugs: ['bupyeong-gu', 'seo-gu-incheon', 'bucheon-si', 'gimpo-si', 'gangseo-gu'],
+  },
+  {
+    slug: 'jung-gu-incheon',
+    name: '인천 중구',
+    fullName: '인천광역시 중구',
+    parentRegion: '인천광역시',
+    metro: '인천',
+    officeName: '인천 중구청',
+    department: '주택건축과 (영종경제청 영종관리과 병행)',
+    lawSearchQuery: '인천광역시 중구 특정건축물',
+    keyDistricts: ['신포동', '동인천(인현·경동·전동)', '도원·율목동', '연안·신흥동', '운서동', '영종동(하늘도시)', '용유·무의동'],
+    housingProfile: 'redevelopment-old',
+    localSummary:
+      '인천 중구는 개항장·신포·동인천·도원·신흥동 원도심의 노후 구옥·상가주택 밀집지와 영종국제도시(운서·중산·운남동)·용유·무의도의 단독·점포겸용·전원주택 권역으로 크게 나뉩니다. 원도심 문화재·정비구역 예외와 영종·용유 지역 관할(중구청 vs 인천경제자유구역청 영종관리과)·공항권 규제 확인이 핵심입니다.',
+    commonViolations: [
+      {
+        type: '신포·동인천·도원·신흥동 구도심 구옥 옥탑·창고 증축',
+        scenario: '오래된 조적·목조 단독·다가구 주택의 방·화장실·창고 무단 증축 사례',
+        keyCheck: '2023-12-31 이전 완공 시계열 항공사진 입증, 문화재·정비구역 예외 및 맹지 소방 협의',
+      },
+      {
+        type: '영종하늘도시·운서동 점포겸용 상가주택 다락·방쪼개기',
+        scenario: '이주자택지·점포주택의 다락 주거 개조 및 임대 원룸 가구 수 증설 사례',
+        keyCheck: '1층 상가 포함 주거용 50% 이상, 다가구 660㎡ 상한, IFEZ 영종관리과 지구단위계획 확인',
+      },
+      {
+        type: '용유·을왕·무의동 해안 단독·전원주택 테라스·창고 증축',
+        scenario: '해안·비도시지역 단독주택의 썬룸·데크 지붕·부속 창고 무단 증축 사례',
+        keyCheck: '단독 165㎡ 기본 상한, 펜션 등 비주거 제외 판별, 보전산지·군사보호 확인 및 일반 추인 비교',
+      },
+    ],
+    exclusionFocus: [
+      '인천 중구는 원도심(중구청 주택건축과 032-760-7481)과 영종국제도시(인천경제자유구역청 영종관리과)로 건축 관할이 나뉘므로 지번별 관할 기관을 먼저 확인해야 합니다.',
+      '개항장·동인천 일대 역사문화환경 보존지역·정비구역과 용유·무의도 보전산지·개발제한구역·공항 소음/고도제한 구역을 토지이음에서 점검하십시오.',
+      '인천 중구 자체 완화 조례(단독 330㎡·주차장 특례) 공포 현황과 인천시 합동 상담센터 일정을 착수 전 확인하십시오.',
+    ],
+    customFaq: [
+      {
+        question: '인천 영종국제도시(운서동·중산동) 점포주택 양성화는 중구청과 경제자유구역청 중 어디로 접수합니까?',
+        answer:
+          '영종국제도시 경제자유구역 안의 필지는 인천경제자유구역청 영종관리과가, 원도심(신포·동인천·신흥·연안동 등)과 경제자유구역 외 필지는 인천 중구청 주택건축과(032-760-7481)가 관할합니다. 세움터 접수 전 토지이용계획에서 관할 기관을 먼저 확인하십시오.',
+      },
+    ],
+    addressPlaceholder: '예: 인천 중구 신흥동 000-0 또는 운서동 000-0',
+    messagePlaceholder: '예: 인천 영종도 점포주택 다락 확장 또는 동인천 구옥 증축 양성화 문의',
+    nearbySlugs: ['dong-gu-incheon', 'michuhol-gu', 'yeonsu-gu', 'seo-gu-incheon', 'ongjin-gun'],
+  },
+  {
+    slug: 'dong-gu-incheon',
+    name: '인천 동구',
+    fullName: '인천광역시 동구',
+    parentRegion: '인천광역시',
+    metro: '인천',
+    officeName: '인천 동구청',
+    department: '건축과',
+    lawSearchQuery: '인천광역시 동구 특정건축물',
+    keyDistricts: ['송현동', '화수동', '만석동', '송림동', '금창동', '화평동', '창영동'],
+    housingProfile: 'redevelopment-old',
+    localSummary:
+      '인천 동구는 송현·화수·만석·송림·금창·창영동 일대에 1970~90년대 노후 단독주택과 소규모 다세대·다가구주택이 밀집한 대표 원도심입니다. 구옥의 2023년 12월 31일 이전 완공 입증, 다수의 재개발·주거환경개선 정비구역 사업 지장 없음 예외 확인, 좁은 골목 맹지의 소방 협의 특례와 경계 침범 점검이 핵심입니다.',
+    commonViolations: [
+      {
+        type: '송현·송림·화수동 구옥 단독·다가구 옥탑·부속실 증축',
+        scenario: '노후 슬래브·조적 주택의 옥상 방, 마당 화장실·보일러실·창고 무단 증축 사례',
+        keyCheck: '2023-12-31 이전 완공 시계열 항공사진·재산세 입증, 대지 경계 침범 및 맹지 소방 협의',
+      },
+      {
+        type: '만석·송림·금창동 재개발·정비구역 내 위반건축물',
+        scenario: '재개발·가로주택정비·주거환경개선 구역 안에 위치한 단독·다가구 위반 사례',
+        keyCheck: '정비구역 지정 여부·사업 지장 없음 인정 가능성 및 감정평가 기준일(사업시행인가) 검토',
+      },
+      {
+        type: '화평·창영·송림동 다세대·근생빌라 용도 전환',
+        scenario: '구도심 저층 근린생활시설을 주택으로 개조해 실거주·임대 중인 사례',
+        keyCheck: '세대 전용 85㎡·주거용 50% 이상 충족, 2023년 말 이전 주거 증빙 및 주차장 기준',
+      },
+    ],
+    exclusionFocus: [
+      '인천 동구청 건축과(032-770-6632)에서 인천시 합동 시민 맞춤형 상담센터 일정과 송림·금송·화수 등 정비구역 사업 지장 여부를 사전 확인하십시오.',
+      '구도심 좁은 골목 맹지 구옥은 시행령 제7조(30m 내 4m 도로·20m 내 소화전 등 소방서 협의 특례)와 옆집 대지 경계 침범 여부를 실측으로 먼저 확인해야 합니다.',
+      '인천 동구 자체 완화 조례(단독 330㎡·주차장 특례) 공포 현황을 동구청 건축과에서 확인하십시오.',
+    ],
+    customFaq: [
+      {
+        question: '인천 동구 송림동·화수동 좁은 골목 구옥(도로 폭 2m 미만)도 특별법 양성화가 됩니까?',
+        answer:
+          '현황도로가 좁거나 도로에 접하지 않은 맹지 구옥이라도, 특별법 시행령 제7조에 따라 30m 안에 너비 4m 이상 도로가 있거나 20m 안에 소화전이 있는 등 관할 소방서 협의로 소방에 지장이 없다고 인정되면 양성화 대상이 될 수 있습니다. 인천 동구청 건축과(032-770-6632)와 건축사 실측으로 먼저 확인하십시오.',
+      },
+    ],
+    addressPlaceholder: '예: 인천 동구 송림동 000-0 또는 송현동 000-0',
+    messagePlaceholder: '예: 인천 동구 송림동 구옥 단독주택 증축·정비구역 양성화 문의',
+    nearbySlugs: ['jung-gu-incheon', 'michuhol-gu', 'seo-gu-incheon', 'bupyeong-gu'],
+  },
+  {
+    slug: 'ongjin-gun',
+    name: '인천 옹진군',
+    fullName: '인천광역시 옹진군',
+    parentRegion: '인천광역시',
+    metro: '인천',
+    officeName: '옹진군청',
+    department: '건축허가과',
+    lawSearchQuery: '인천광역시 옹진군 특정건축물',
+    keyDistricts: ['영흥면(선재·내리·외리)', '북도면(신도·시도·모도)', '덕적면', '자월면', '백령면', '연평면', '대청면'],
+    housingProfile: 'rural-detached',
+    localSummary:
+      '인천 옹진군은 영흥면(영흥도·선재도)과 북도면(신도·시도·모도), 덕적·자월·백령면 등 도서 지역에 전원주택·세컨드하우스·농어촌 단독주택이 넓게 분포합니다. 해안·도서 주택의 썬룸·데크·창고 증축에 대한 단독 165㎡ 기본 상한, 펜션·숙박시설 제외 판별, 군사시설보호구역·보전산지 확인 및 일반 추인 비교가 핵심입니다.',
+    commonViolations: [
+      {
+        type: '영흥·선재·북도면 전원·단독주택 썬룸·데크 지붕·창고 증축',
+        scenario: '바닷가 단독·세컨드하우스 테라스 지붕·유리벽(썬룸)·조립식 창고 무단 증축 사례',
+        keyCheck: '단독 165㎡ 기본 상한(옹진군 조례 여부), 건폐율 여유 시 일반 추인 신고 가능성 비교',
+      },
+      {
+        type: '민박·펜션 겸용 주택의 주거용 비율 및 대상 판별',
+        scenario: '단독주택이나 근생·숙박 겸용 건물에 객실·바비큐장·창고를 늘려 단속된 사례',
+        keyCheck: '숙박시설은 특별법 제외이므로 건축물대장 용도와 실제 주거용 50% 이상 요건 선판별',
+      },
+      {
+        type: '도서 지역 노후 농어촌 무허가 구옥·부속실 증축',
+        scenario: '과거 허가 없이 짓거나 증축해 대장과 다른 농어촌 단독주택 사례',
+        keyCheck: '시계열 항공사진·재산세 완공 입증, 대지 소유권·사용승낙서 및 해안 접도·보전산지 확인',
+      },
+    ],
+    exclusionFocus: [
+      '옹진군은 서해5도·도서 접경지역 특성상 군사시설 보호구역, 보전산지, 자연공원·해안 규제, 접도구역 분포가 넓으므로 토지이음에서 제외구역 및 지정 전 건축 예외를 선확인해야 합니다.',
+      '옹진군청 건축허가과(032-899-2811)에서 인천시 합동 상담센터 안내와 옹진군 자체 완화 조례(단독 330㎡·주차장 특례) 공포 현황을 확인하십시오.',
+      '비도시지역 단독주택 중 건폐율 여유가 남아 있다면 과태료 5회분이 드는 특별법보다 일반 추인(증축 신고)이 비용 면에서 유리할 수 있습니다.',
+    ],
+    customFaq: [
+      {
+        question: '인천 옹진군 영흥도·선재도에서 펜션으로 운영하는 건물도 특별법으로 양성화할 수 있습니까?',
+        answer:
+          '숙박시설(펜션) 등 비주거 건축물은 특별조치법 적용 대상에서 제외됩니다. 다만 건축물대장상 단독주택으로 실제 주거용 면적이 50% 이상이고 2023년 12월 31일 이전 완공 및 면적 상한(기본 165㎡)을 충족한다면 검토가 가능하므로, 옹진군청 건축허가과(032-899-2811)와 건축사를 통해 용도와 추인 가능성을 먼저 확인하십시오.',
+      },
+    ],
+    addressPlaceholder: '예: 인천 옹진군 영흥면 ○○리 또는 북도면 ○○리',
+    messagePlaceholder: '예: 옹진군 영흥도 단독주택 썬룸·창고 증축 양성화·일반 추인 문의',
+    nearbySlugs: ['jung-gu-incheon', 'ganghwa-gun', 'yeonsu-gu', 'ansan-si'],
   },
 
   // =========================================================================
@@ -2935,7 +3552,7 @@ export const legalizationRegions: LegalizationRegion[] = [
     ],
     addressPlaceholder: '예: 충남 천안시 서북구 두정동 000-0 또는 동남구 목천읍',
     messagePlaceholder: '예: 천안 두정동 다가구 원룸 또는 불당 상가주택 양성화 문의',
-    nearbySlugs: ['pyeongtaek-si', 'sejong', 'cheongju-si', 'daejeon'],
+    nearbySlugs: ['pyeongtaek-si', 'anseong-si', 'sejong', 'cheongju-si', 'daejeon'],
   },
   {
     slug: 'jeonju-si',
@@ -3057,6 +3674,31 @@ export const legalizationRegions: LegalizationRegion[] = [
   },
 ];
 
+export const legalizationRegions: LegalizationRegion[] = rawLegalizationRegions.map((region) => {
+  const extra = regionEnrichmentBySlug[region.slug];
+  if (!extra) return region;
+  const mergedFaq =
+    extra.customFaq && extra.customFaq.length > 0
+      ? [...(region.customFaq ?? []), ...extra.customFaq]
+      : region.customFaq;
+  return {
+    ...region,
+    updatedAt: extra.updatedAt ?? region.updatedAt,
+    officePhone: extra.officePhone ?? region.officePhone,
+    officeNoticeUrl: extra.officeNoticeUrl ?? region.officeNoticeUrl,
+    localReference: extra.localReference ?? region.localReference,
+    relatedProjectSlugs: extra.relatedProjectSlugs ?? region.relatedProjectSlugs,
+    relatedPostSlugs: extra.relatedPostSlugs ?? region.relatedPostSlugs,
+    customFaq: mergedFaq,
+  };
+});
+
+export const LATEST_REGION_UPDATED_AT: string =
+  legalizationRegions
+    .map((region) => getRegionUpdatedAt(region))
+    .sort()
+    .at(-1) ?? REGION_UPDATED_AT;
+
 export const findRegion = (slug: string | undefined): LegalizationRegion | undefined =>
   slug ? legalizationRegions.find((region) => region.slug === slug) : undefined;
 
@@ -3071,6 +3713,7 @@ export const getRegionFaqs = (region: LegalizationRegion): RegionFaqItem[] => {
   const primaryViolation = region.commonViolations[0];
   const conciseDistricts = formatConciseDistricts(region.keyDistricts, 3);
   const phoneNote = region.officePhone ? `(${region.officePhone})` : '';
+  const ord = region.verifiedOrdinance;
 
   const violationFaq: RegionFaqItem = {
     question: `${region.name}의 ${primaryViolation.type} 사례도 특별조치법으로 양성화할 수 있습니까?`,
@@ -3079,15 +3722,18 @@ export const getRegionFaqs = (region: LegalizationRegion): RegionFaqItem[] => {
 
   const ordinanceFaq: RegionFaqItem = {
     question: `${region.name}(${conciseDistricts} 등)에서 양성화 신고 전 ${region.officeName} 조례와 제외구역은 무엇을 먼저 확인해야 합니까?`,
-    answer: region.verifiedOrdinance
-      ? `${region.verifiedOrdinance.title} — ${region.verifiedOrdinance.summary} 다만 ${region.exclusionFocus[0]}`
+    answer: ord
+      ? `${ord.title} — ${ord.summary} 아울러 ${region.exclusionFocus[1] ?? region.exclusionFocus[0]}`
       : `${region.exclusionFocus[0]} 또한 단독주택 330㎡ 확대 조례와 부설주차장 특례 조례는 지자체별 공포 시점이 다르므로 착수 전 ${region.officeName} ${region.department}${phoneNote} 및 국가법령정보센터에서 최신 기준을 확인해야 합니다.`,
   };
 
   const profileFaqByType: Record<HousingProfile, RegionFaqItem> = {
     'rural-detached': {
       question: `${region.name} 단독·전원주택이 165㎡를 넘으면 양성화가 불가능합니까?`,
-      answer: `법률 기본 기준은 무단 증축을 포함한 연면적 165㎡ 이하이며, 165㎡ 초과 330㎡ 이하는 관할 지자체가 자체 조례로 상한을 확대한 경우에만 신고할 수 있습니다. 착수 전 ${region.officeName} ${region.department}${phoneNote}에서 확대 조례 제정 현황을 확인하고, 건폐율 여유가 남아 있다면 현행 건축법상 일반 추인(증축 신고·허가) 가능성도 함께 비교해 보십시오.`,
+      answer:
+        ord?.detachedMaxSqm === 330
+          ? `${region.name}에서는 ${ord.title}가 공포·시행되어 무단 증축 포함 연면적 330㎡ 이하 단독주택까지 특별법 신고 대상에 포함됩니다. 다만 제외구역(보전산지·접도구역 등) 확인과 함께, 건폐율 여유가 남아 있다면 과태료 부담이 적은 일반 추인(증축 신고·허가)과 총비용을 비교해 보십시오.`
+          : `법률 기본 기준은 무단 증축을 포함한 연면적 165㎡ 이하이며, 165㎡ 초과 330㎡ 이하는 관할 지자체가 자체 조례로 상한을 확대한 경우에만 신고할 수 있습니다. 착수 전 ${region.officeName} ${region.department}${phoneNote}에서 확대 조례 제정 현황을 확인하고, 건폐율 여유가 남아 있다면 현행 건축법상 일반 추인(증축 신고·허가) 가능성도 함께 비교해 보십시오.`,
     },
     'redevelopment-old': {
       question: `${region.name} 재개발·정비구역이나 노후 구옥의 위반건축물도 양성화 신청이 가능합니까?`,
@@ -3095,11 +3741,17 @@ export const getRegionFaqs = (region: LegalizationRegion): RegionFaqItem[] => {
     },
     'suburban-newtown': {
       question: `${region.name} 점포겸용 상가주택이나 신도시 단독주택은 어떤 면적·용도 기준이 적용됩니까?`,
-      answer: `1층 상가를 포함한 건물 전체 연면적의 50% 이상을 실제로 주거용으로 써야 하며, 다가구주택은 660㎡ 이하·단독주택은 165㎡ 이하(관할 조례 확대 시 최대 330㎡)가 상한입니다. 택지개발지구·이주자택지 필지는 ${region.officeName}의 지구단위계획상 가구 수·주차장 기준을 함께 확인해야 합니다.`,
+      answer: `1층 상가를 포함한 건물 전체 연면적의 50% 이상을 실제로 주거용으로 써야 하며, 다가구주택은 660㎡ 이하·단독주택은 ${
+        ord?.detachedMaxSqm === 330 ? `${ord.title}에 따라 330㎡ 이하` : '165㎡ 이하(관할 조례 확대 시 최대 330㎡)'
+      }가 상한입니다. 택지개발지구·이주자택지 필지는 ${region.officeName}의 지구단위계획상 가구 수·주차장 기준을 함께 확인해야 합니다.`,
     },
     'urban-villa': {
       question: `${region.name} 다세대(빌라) 옥탑·베란다 증축이나 근생빌라 양성화 시 가장 많이 보완되는 항목은 무엇입니까?`,
-      answer: `다세대주택은 무단 증축 포함 세대 전용면적 85㎡ 이하 충족 여부와 옥상·외벽 등 공용부분 변경 시 집합건물 관리단 결의서 확보가 핵심입니다. 근생빌라·방쪼개기는 2023년 말 이전 주거 사용 증빙과 ${region.officeName} 부설주차장 설치(또는 비용 납부·조례 면제) 기준을 사전에 확인해야 합니다.`,
+      answer: `다세대주택은 무단 증축 포함 세대 전용면적 85㎡ 이하 충족 여부와 옥상·외벽 등 공용부분 변경 시 집합건물 관리단 결의서 확보가 핵심입니다. 근생빌라·방쪼개기는 2023년 말 이전 주거 사용 증빙과 ${
+        ord?.parkingRelief && ord.parkingRelief !== 'none'
+          ? `${ord.title}에 따른 주차장 특례 적용 여부`
+          : `${region.officeName} 부설주차장 설치(또는 비용 납부·조례 면제) 기준`
+      }를 사전에 확인해야 합니다.`,
     },
     'high-value-mixed': {
       question: `${region.name}처럼 시가표준액이 높은 지역의 근생빌라·다가구는 이행강제금과 양성화 과태료를 어떻게 비교해야 합니까?`,
@@ -3114,7 +3766,7 @@ export const getRegionFaqs = (region: LegalizationRegion): RegionFaqItem[] => {
 
   const remoteConsultFaq: RegionFaqItem = {
     question: `강남구 삼성동 소재 을지건축에서 ${region.name} 현장도 양성화 설계·세움터 신고가 가능합니까?`,
-    answer: `가능합니다. 건축사 현장 실측·설계도서 작성 및 세움터 전자신고는 ${region.fullName} 관할 ${region.officeName}을 포함해 전국 지자체 인허가가 가능합니다. 지번과 위반 현황을 알려주시면 건축물대장과 토지이용계획을 무료로 사전 검토해 특별법 대상 여부와 일반 추인 가능성을 안내해 드립니다.`,
+    answer: `가능합니다. 건축사 현장 실측·설계도서 작성 및 세움터 전자신고는 ${region.fullName} 관할 ${region.officeName}을 포함해 전국 지자체 인허가가 가능합니다. 지번과 위반 현황을 알려주시면 건축물대장과 토지이용계획을 사전 검토해 특별법 대상 여부와 일반 추인 가능성을 안내해 드립니다.`,
   };
 
   const dynamicPool = [violationFaq, ordinanceFaq, profileFaqByType[region.housingProfile], unreportedFaq, remoteConsultFaq];

@@ -364,7 +364,7 @@ const Company: React.FC = () => {
       <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-5 text-sm font-semibold text-ink">
         <Link to="/blog" className={linkClass}>건축 실무 가이드 전체</Link>
         <Link to="/news" className={linkClass}>위반건축물 양성화 안내</Link>
-        <Link to="/contact" className={linkClass}>필지·건물 무료 사전 검토 문의</Link>
+        <Link to="/contact" className={linkClass}>필지·건물 사전 검토 문의</Link>
       </div>
     </section>
   </div>

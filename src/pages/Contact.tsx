@@ -16,7 +16,7 @@ const contactStructuredData = {
       url: contactPageUrl,
       name: `오시는 길·문의 | ${site.companyName}`,
       description:
-        '서울시 강남구 삼성동 10-9 도안빌딩 2층전관 을지엔지니어링 종합건축사사무소 위치·방문 상담 및 무료 사전 검토 안내. 위반건축물(불법건축물) 양성화, 건축설계·인허가, 용도변경·대수선, 공사감리 문의를 받습니다.',
+        '서울시 강남구 삼성동 10-9 도안빌딩 2층전관 을지엔지니어링 종합건축사사무소 위치·방문 상담 및 사전 검토 안내. 위반건축물(불법건축물) 양성화, 건축설계·인허가, 용도변경·대수선, 공사감리 문의를 받습니다.',
       inLanguage: 'ko',
       isPartOf: { '@id': site.websiteId },
       about: { '@id': site.organizationId },
@@ -45,7 +45,7 @@ const contactStructuredData = {
             '@type': 'ContactPoint',
             telephone: site.phone,
             email: site.email,
-            contactType: '위반건축물 양성화·건축인허가 무료 사전 검토 상담',
+            contactType: '위반건축물 양성화·건축인허가 사전 검토 상담',
             areaServed: [
               { '@type': 'AdministrativeArea', name: '삼성동' },
               { '@type': 'AdministrativeArea', name: '강남구' },
@@ -86,10 +86,10 @@ const Contact: React.FC = () => {
           <div className="grid gap-10 lg:grid-cols-12">
             <div className="lg:col-span-4">
               <h2 id="contact-pre-review-title" className="section-title">
-                강남구 삼성동 방문 · 무료 사전 검토 안내
+                강남구 삼성동 방문 · 사전 검토 안내
               </h2>
               <p className="mt-4 leading-7 text-graphite">
-                {site.companyName}는 강남구 삼성동 10-9 도안빌딩 2층전관에 위치해 있으며, 강남구·서울특별시 및 전국 필지를 대상으로 위반건축물 양성화와 건축 인허가 무료 사전 검토 상담을 진행합니다.
+                {site.companyName}는 강남구 삼성동 10-9 도안빌딩 2층전관에 위치해 있으며, 강남구·서울특별시 및 전국 필지를 대상으로 위반건축물 양성화와 건축 인허가 사전 검토 상담을 진행합니다.
               </p>
             </div>
 
@@ -120,7 +120,7 @@ const Contact: React.FC = () => {
               </div>
 
               <div className="border border-line bg-white p-6">
-                <h3 className="text-lg font-semibold text-ink">위반건축물 양성화 · 건축인허가 무료 사전 검토</h3>
+                <h3 className="text-lg font-semibold text-ink">위반건축물 양성화 · 건축인허가 사전 검토</h3>
                 <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-6 text-ink">
                   <li>
                     <strong>위반건축물(불법건축물) 양성화</strong>: 특정건축물 정리에 관한 특별조치법(신고 기한 2028년 6월 16일) 대상 여부, 면적·주차장·구청 조례 확인, 추인허가 비교 및 세움터 신고 절차 안내
@@ -130,7 +130,7 @@ const Contact: React.FC = () => {
                   </li>
                 </ul>
                 <p className="mt-4 text-xs leading-5 text-graphite">
-                  초기 대상 여부 및 법규 사전 검토 상담은 무료입니다. 현장 실측·설계도서 작성·세움터 신고 대행은 별도 협의하며, 최종 승인 여부는 관할 허가권자(구청) 심의 기준에 따릅니다.
+                  지번·건축물대장을 바탕으로 초기 대상 여부와 법규 사전 검토를 안내합니다. 현장 실측·설계도서 작성·세움터 신고 대행은 별도 협의하며, 최종 승인 여부는 관할 허가권자(구청) 심의 기준에 따릅니다.
                 </p>
                 <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-line pt-4 text-sm font-semibold text-ink">
                   <Link to="/news" className={linkClass}>양성화 대상·자가진단 안내</Link>

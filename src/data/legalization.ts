@@ -19,10 +19,25 @@ export const legalizationSources = {
 } as const;
 
 export interface Finding {
-  /** block: 신고 대상이 아닐 가능성이 높음, check: 추가 확인이 필요함 */
-  level: 'block' | 'check';
+  /** block: 신고 대상이 아닐 가능성이 높음, check: 추가 확인이 필요함, info: 관할 지자체 특례 적용 안내 */
+  level: 'block' | 'check' | 'info';
   text: string;
   basis: string;
+}
+
+export interface RegionCheckContext {
+  slug?: string;
+  name: string;
+  officeName: string;
+  department: string;
+  officePhone?: string;
+  verifiedOrdinance?: {
+    title: string;
+    summary: string;
+    href: string;
+    detachedMaxSqm?: 165 | 330;
+    parkingRelief?: 'exempt' | 'half' | 'cost-half' | 'none';
+  };
 }
 
 export interface CheckOption {
@@ -43,6 +58,7 @@ export type Answers = Partial<Record<string, string>>;
 
 const block = (text: string, basis: string): Finding => ({ level: 'block', text, basis });
 const check = (text: string, basis: string): Finding => ({ level: 'check', text, basis });
+const info = (text: string, basis: string): Finding => ({ level: 'info', text, basis });
 
 const UNKNOWN_LABEL = '잘 모르겠음';
 
@@ -263,18 +279,157 @@ const zoneQuestion: CheckQuestion = {
   ],
 };
 
-/** 면적 기준은 건물 종류에 따라 다르다. 종류를 모르거나 대상이 아니면 묻지 않는다. */
-export const getAreaQuestion = (type: string | undefined): CheckQuestion | undefined =>
-  type ? areaQuestions[type] : undefined;
+const withEunNeun = (word: string): string => {
+  const clean = word.replace(/\([^)]*\)/g, '').trim();
+  const last = clean.charCodeAt(clean.length - 1);
+  if (last >= 0xac00 && last <= 0xd7a3) {
+    return `${word}${(last - 0xac00) % 28 !== 0 ? '은' : '는'}`;
+  }
+  return `${word}은(는)`;
+};
 
-export const getCheckQuestions = (answers: Answers): CheckQuestion[] => {
-  const areaQuestion = getAreaQuestion(answers.type);
+const buildSingleAreaQuestion = (region?: RegionCheckContext): CheckQuestion => {
+  const ord = region?.verifiedOrdinance;
+  const phoneNote = region?.officePhone ? `(${region.officePhone})` : '';
+
+  if (region && ord?.detachedMaxSqm === 330) {
+    const subject = withEunNeun(region.name);
+    return {
+      id: 'area',
+      title: '2023년 12월 31일 당시 건물 전체의 연면적은 얼마였습니까?',
+      help: `${areaHelp} ${subject} 관할 조례로 단독주택 연면적 330㎡ 이하까지 확대 적용 중입니다.`,
+      options: [
+        { value: 'within', label: '165㎡ 이하' },
+        {
+          value: 'ordinance',
+          label: `165㎡ 초과 330㎡ 이하 (${region.name} 조례 허용 구간)`,
+          finding: info(
+            `${subject} ${ord.title} 시행으로 연면적 330㎡ 이하 단독주택까지 특별법 신고 대상에 포함됩니다. 실측 면적(무단 증축 합산)이 330㎡를 넘지 않는지 확인하고, 건폐율 여유가 있다면 일반 추인허가와 비용도 비교해 보십시오.`,
+            `법 제3조 제1항 제2호, ${ord.title}`,
+          ),
+        },
+        {
+          value: 'over',
+          label: '330㎡ 초과',
+          finding: block(
+            '단독주택은 조례가 있는 지역에서도 연면적 330㎡까지만 신고할 수 있습니다.',
+            '법 제3조 제1항 제2호',
+          ),
+        },
+        areaUnknown,
+      ],
+    };
+  }
+
+  return {
+    ...areaQuestions.single,
+    options: areaQuestions.single.options.map((option) =>
+      option.value === 'ordinance' && region
+        ? {
+            ...option,
+            finding: check(
+              `조례로 허용한 지역에서만 신고할 수 있습니다. ${withEunNeun(region.name)} 2027년 1월 2일 기준 단독 330㎡ 확대 조례가 확인되지 않아 신고 전 ${region.officeName} ${region.department}${phoneNote}에서 최신 조례 제정 여부를 확인해야 합니다.`,
+              '법 제3조 제1항 제2호, 부칙 제4조',
+            ),
+          }
+        : option,
+    ),
+  };
+};
+
+const buildChangeQuestion = (region?: RegionCheckContext): CheckQuestion => {
+  const ord = region?.verifiedOrdinance;
+  const parkingRelief = ord?.parkingRelief;
+  if (!region || !ord || !parkingRelief || parkingRelief === 'none') {
+    if (!region) return changeQuestion;
+    const phoneNote = region.officePhone ? `(${region.officePhone})` : '';
+    const regionParkingText = `피난·방화·소방 기준을 맞춰야 하고, ${region.officeName} 주차장 기준에 따라 주차장을 설치하거나 설치 비용을 내야 합니다. 착수 전 ${region.officeName} ${region.department}${phoneNote}에서 최신 주차장 완화·면제 조례 공포 여부를 확인하십시오.`;
+    return {
+      ...changeQuestion,
+      options: changeQuestion.options.map((option) => {
+        if (option.value === 'shop') {
+          return {
+            ...option,
+            finding: check(`${shopEvidence} 또 ${regionParkingText}`, '법 제3조 제1항 제3호, 제6조 제1항 제3호, 제7조'),
+          };
+        }
+        if (option.value === 'split') {
+          return {
+            ...option,
+            finding: check(`방쪼개기는 ${regionParkingText}`, '법 제6조 제1항 제3호, 제7조'),
+          };
+        }
+        if (option.value === 'both') {
+          return {
+            ...option,
+            finding: check(`${shopEvidence} 또 ${regionParkingText}`, '법 제3조 제1항 제3호, 제6조 제1항 제3호, 제7조'),
+          };
+        }
+        return option;
+      }),
+    };
+  }
+
+  const subject = withEunNeun(region.name);
+  const reliefLabel =
+    parkingRelief === 'exempt'
+      ? `${subject} ${ord.title}에 따라 부설주차장 추가 설치 의무가 면제됩니다. 다만 피난·방화·소방 기준은 그대로 충족해야 합니다.`
+      : parkingRelief === 'half'
+        ? `${subject} ${ord.title}에 따라 부설주차장 설치기준이 법정 대수의 1/2로 완화됩니다. 완화된 주차 기준과 피난·방화·소방 기준을 함께 확인해야 합니다.`
+        : `${subject} ${ord.title}에 따라 부설주차장 설치비용의 50% 감액 특례가 적용됩니다. 감액 후 주차장 비용과 피난·방화·소방 기준을 함께 확인해야 합니다.`;
+
+  const helpSuffix =
+    parkingRelief === 'exempt'
+      ? `${subject} 조례 특례로 부설주차장 설치 의무가 면제됩니다.`
+      : parkingRelief === 'half'
+        ? `${subject} 조례 특례로 부설주차장 산정 대수가 1/2로 완화됩니다.`
+        : `${subject} 조례 특례로 부설주차장 설치비용이 50% 감액됩니다.`;
+
+  return {
+    ...changeQuestion,
+    help: `${changeQuestion.help} ${helpSuffix}`,
+    options: changeQuestion.options.map((option) => {
+      if (option.value === 'shop') {
+        return {
+          ...option,
+          finding: check(`${shopEvidence} ${reliefLabel}`, `법 제3조 제1항 제3호, 제7조, ${ord.title}`),
+        };
+      }
+      if (option.value === 'split') {
+        return {
+          ...option,
+          finding: check(`방쪼개기 양성화 시 ${reliefLabel}`, `법 제6조 제1항 제3호, 제7조, ${ord.title}`),
+        };
+      }
+      if (option.value === 'both') {
+        return {
+          ...option,
+          finding: check(`${shopEvidence} ${reliefLabel}`, `법 제3조 제1항 제3호, 제7조, ${ord.title}`),
+        };
+      }
+      return option;
+    }),
+  };
+};
+
+/** 면적 기준은 건물 종류에 따라 다르다. 종류를 모르거나 대상이 아니면 묻지 않는다. */
+export const getAreaQuestion = (
+  type: string | undefined,
+  region?: RegionCheckContext,
+): CheckQuestion | undefined => {
+  if (!type) return undefined;
+  if (type === 'single') return buildSingleAreaQuestion(region);
+  return areaQuestions[type];
+};
+
+export const getCheckQuestions = (answers: Answers, region?: RegionCheckContext): CheckQuestion[] => {
+  const areaQuestion = getAreaQuestion(answers.type, region);
   return [
     typeQuestion,
     completionQuestion,
     ...(areaQuestion ? [areaQuestion] : []),
     residentialQuestion,
-    changeQuestion,
+    buildChangeQuestion(region),
     zoneQuestion,
   ];
 };
@@ -287,8 +442,8 @@ export interface CheckResult {
 }
 
 /** 모든 질문에 답하기 전에는 undefined를 돌려준다. */
-export const evaluateAnswers = (answers: Answers): CheckResult | undefined => {
-  const selected = getCheckQuestions(answers).map((question) =>
+export const evaluateAnswers = (answers: Answers, region?: RegionCheckContext): CheckResult | undefined => {
+  const selected = getCheckQuestions(answers, region).map((question) =>
     question.options.find((option) => option.value === answers[question.id]),
   );
   if (selected.some((option) => !option)) return undefined;
@@ -296,9 +451,10 @@ export const evaluateAnswers = (answers: Answers): CheckResult | undefined => {
   const findings = selected.flatMap((option) => (option?.finding ? [option.finding] : []));
   const blocks = findings.filter((finding) => finding.level === 'block');
   const checks = findings.filter((finding) => finding.level === 'check');
+  const infos = findings.filter((finding) => finding.level === 'info');
 
-  if (blocks.length > 0) return { verdict: 'hard', findings: [...blocks, ...checks] };
-  return { verdict: checks.length > 0 ? 'check' : 'likely', findings: checks };
+  if (blocks.length > 0) return { verdict: 'hard', findings: [...blocks, ...checks, ...infos] };
+  return { verdict: checks.length > 0 ? 'check' : 'likely', findings: [...checks, ...infos] };
 };
 
 export const legalizationFaq: Array<{ question: string; answer: string }> = [

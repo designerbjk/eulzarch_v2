@@ -1,10 +1,10 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Outlet, useLocation, useNavigationType } from 'react-router';
 import Header from './Header';
 import Footer from './Footer';
 import StructuredData from './StructuredData';
 import { site } from '../config/site';
-import { applyRouteMeta, getRouteMeta } from '../seo/routeMeta';
+import { applyRouteMeta, normalizePath, notFoundMeta, resolveRouteMeta } from '../seo/clientRouteMeta';
 
 const officeAddress = {
   '@type': 'PostalAddress',
@@ -119,7 +119,7 @@ const siteStructuredData = {
               name: '위반건축물(불법건축물) 양성화 사전 검토·설계·세움터 신고',
               serviceType: '위반건축물(불법건축물) 양성화 상담 및 설계·신고',
               description:
-                '특정건축물 정리에 관한 특별조치법 적용 대상 무료 사전 검토, 건축사 현장 실측·설계도서·현장조사서 작성, 세움터 신고 및 건축위원회 심의 대응.',
+                '특정건축물 정리에 관한 특별조치법 적용 대상 사전 검토, 건축사 현장 실측·설계도서·현장조사서 작성, 세움터 신고 및 건축위원회 심의 대응.',
               url: `${site.url}/news`,
             },
           },
@@ -193,9 +193,29 @@ const siteStructuredData = {
 const Layout: React.FC = () => {
   const { pathname, hash } = useLocation();
   const navigationType = useNavigationType();
+  const isInitialLoad = useRef(true);
 
   useEffect(() => {
-    applyRouteMeta(getRouteMeta(pathname));
+    const normalized = normalizePath(pathname);
+    if (isInitialLoad.current) {
+      isInitialLoad.current = false;
+      const prerenderPath = document.getElementById('root')?.dataset.prerenderPath;
+      if (prerenderPath && normalizePath(prerenderPath) === normalized) {
+        return;
+      }
+    }
+
+    let cancelled = false;
+    void resolveRouteMeta(pathname)
+      .then((meta) => {
+        if (!cancelled) applyRouteMeta(meta);
+      })
+      .catch(() => {
+        if (!cancelled) applyRouteMeta(notFoundMeta);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [pathname]);
 
   // Open a newly clicked page at its top. Back/forward (POP) and #links keep their own position.

@@ -108,7 +108,7 @@ export const legalizationTaxOrdinance: PostBody = {
         },
         {
           type: 'p',
-          text: '강남구처럼 아직 자체 완화 조례가 확정·공포되기 전인 자치구에 165~330㎡ 단독주택이나 주차장이 부족한 근생빌라를 두고 있다면, 무작정 먼저 신고했다가 반려되기보다 구청 건축과에 조례 입법예고 일정을 확인한 뒤 신고 시점을 잡는 전략이 중요합니다. 특별법 신고 기간은 2028년 6월 16일까지 18개월입니다. 강남구 세부 절차는 [강남구 위반건축물 양성화 절차](/blog/gangnam-violation-building-legalization)에 따로 정리했습니다.',
+          text: '강남구처럼 아직 자체 완화 조례가 확정·공포되기 전인 자치구에 165~330㎡ 단독주택이나 주차장이 부족한 근생빌라를 두고 있다면, 무작정 먼저 신고했다가 반려되기보다 구청 건축과에 조례 입법예고 일정을 확인한 뒤 신고 시점을 잡는 전략이 중요합니다. 특별법 신고 기간은 2028년 6월 16일까지 18개월입니다. 주차장 면제 조례(제1855호)가 시행 중인 [종로구 양성화 안내](/legalization/jongno-gu)와 강남구 관할 창구·자가진단은 [강남구 양성화 지역 허브](/legalization/gangnam-gu)에서, 구청 AI 자가진단 이후 세움터·심의 실무는 [강남구청 AI 자가진단 다음 단계 절차](/blog/gangnam-violation-building-legalization)에서 확인하십시오. 경기도에서는 [양평군(330㎡·주차장 면제)](/legalization/yangpyeong-gun), [성남시(330㎡·주차장 1/2)](/legalization/seongnam-si), [파주시(330㎡·주차장 1/2)](/legalization/paju-si), [부천시(330㎡·주차비 50% 감액)](/legalization/bucheon-si) 등이 조례를 공포했으며, 전국 78개 시·군·구 현황은 [전국 지역별 양성화 안내](/legalization)에서 한눈에 볼 수 있습니다.',
         },
         {
           type: 'lawBox',

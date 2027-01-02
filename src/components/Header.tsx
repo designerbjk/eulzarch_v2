@@ -8,6 +8,7 @@ const menu = [
   { to: '/business', label: '업무내용' },
   { to: '/company', label: '회사소개' },
   { to: '/news', label: '양성화 안내' },
+  { to: '/cases', label: '양성화 사례' },
   { to: '/blog', label: '블로그' },
   { to: '/project/movie', label: '홍보영상' },
   { to: '/contact', label: '문의' },
@@ -48,7 +49,7 @@ const Header: React.FC = () => {
         </LogoHeading>
 
         <nav aria-label="메인 네비게이션" className="hidden lg:block">
-          <ul className="flex items-center gap-7 text-[15px]">
+          <ul className="flex items-center gap-5 text-[15px] xl:gap-7">
             {menu.map(({ to, label }) => (
               <li key={to}>
                 <NavLink

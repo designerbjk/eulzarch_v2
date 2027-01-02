@@ -11,11 +11,11 @@ import {
   buildOrdinanceSearchUrl,
   buildRegionMetaDescription,
   findRegion,
+  formatKoreanDate,
   getRegionFaqs,
+  getRegionUpdatedAt,
   housingProfileMeta,
   REGION_PUBLISHED_AT,
-  REGION_UPDATED_AT,
-  REGION_UPDATED_AT_LABEL,
   regionPath,
   type LegalizationRegion,
 } from '../data/legalizationRegions';
@@ -29,6 +29,8 @@ const buildStructuredData = (region: LegalizationRegion) => {
   const url = `${site.url}${regionPath(region)}`;
   const faqs = getRegionFaqs(region);
   const pageDescription = buildRegionMetaDescription(region);
+  const regionUpdatedAt = getRegionUpdatedAt(region);
+  const regionShareImage = `${site.url}/legalization_img/og/${region.slug}.jpg`;
   const organization = {
     '@type': 'Organization',
     '@id': site.organizationId,
@@ -104,8 +106,8 @@ const buildStructuredData = (region: LegalizationRegion) => {
         description: pageDescription,
         inLanguage: 'ko',
         datePublished: REGION_PUBLISHED_AT,
-        dateModified: REGION_UPDATED_AT,
-        primaryImageOfPage: `${site.url}${site.ogImagePath}`,
+        dateModified: regionUpdatedAt,
+        primaryImageOfPage: regionShareImage,
         isPartOf: { '@id': site.websiteId },
         breadcrumb: { '@id': `${url}#breadcrumb` },
         mainEntity: { '@id': `${url}#service` },
@@ -130,9 +132,7 @@ const buildStructuredData = (region: LegalizationRegion) => {
         provider: organization,
         offers: {
           '@type': 'Offer',
-          name: `${region.name} 위반건축물 양성화 무료 사전 검토 상담`,
-          price: '0',
-          priceCurrency: 'KRW',
+          name: `${region.name} 위반건축물 양성화 사전 검토 상담`,
           url: `${url}#region-contact`,
           availability: 'https://schema.org/InStock',
           validThrough: '2028-06-16',
@@ -216,6 +216,8 @@ const LegalizationRegionLanding: React.FC = () => {
   const profile = housingProfileMeta[region.housingProfile];
   const faqs = getRegionFaqs(region);
   const ordinanceSearchUrl = buildOrdinanceSearchUrl(region.lawSearchQuery);
+  const regionUpdatedAt = getRegionUpdatedAt(region);
+  const regionUpdatedAtLabel = formatKoreanDate(regionUpdatedAt);
 
   const postSlugs = region.relatedPostSlugs ?? profile.defaultPosts;
   const relatedPosts = postSlugs.flatMap((slug) => findPost(slug) ?? []);
@@ -256,7 +258,7 @@ const LegalizationRegionLanding: React.FC = () => {
           </span>
           <span aria-hidden="true">·</span>
           <span>
-            법령 확인 기준일 <time dateTime={REGION_UPDATED_AT}>{REGION_UPDATED_AT_LABEL}</time>
+            법령 확인 기준일 <time dateTime={regionUpdatedAt}>{regionUpdatedAtLabel}</time>
           </span>
         </p>
 
@@ -288,7 +290,7 @@ const LegalizationRegionLanding: React.FC = () => {
           </ul>
           <div className="mt-5 flex flex-wrap gap-3">
             <a href="#region-contact" className={`${primaryButtonClass} min-h-11 px-5 py-2.5 text-sm`}>
-              {region.name} 지번 무료 사전 검토
+              {region.name} 지번 사전 검토 문의
             </a>
             <a href="#self-check" className={`${secondaryButtonClass} min-h-11 bg-white px-5 py-2.5 text-sm`}>
               자가진단 바로가기
@@ -395,13 +397,25 @@ const LegalizationRegionLanding: React.FC = () => {
               </div>
               {region.officePhone && (
                 <div>
-                  <dt className="text-graphite">구청 안내 창구</dt>
+                  <dt className="text-graphite">관할 안내 창구</dt>
                   <dd className="mt-0.5 font-semibold tabular-nums text-ink">
                     <a href={`tel:${region.officePhone.replace(/[^0-9]/g, '')}`} className={linkClass}>
                       {region.officePhone}
                     </a>
                   </dd>
                 </div>
+              )}
+              {region.localReference && (
+                <>
+                  <div className="sm:col-span-2">
+                    <dt className="text-graphite">조례 · 부설주차장 확인 참고</dt>
+                    <dd className="mt-0.5 leading-6 text-ink">{region.localReference.parkingNote}</dd>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <dt className="text-graphite">지자체 상담 · 확인 안내</dt>
+                    <dd className="mt-0.5 leading-6 text-ink">{region.localReference.supportNote}</dd>
+                  </div>
+                </>
               )}
             </dl>
             <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-line pt-4 text-sm font-medium text-ink">
@@ -447,13 +461,26 @@ const LegalizationRegionLanding: React.FC = () => {
           </div>
 
           {region.slug === 'gangnam-gu' && (
-            <p className="mt-4 text-sm leading-6 text-ink">
-              강남구청 AI 자가진단 이후 단계별 서류·종로구 조례 비교·실측 체크리스트는 심화 가이드{' '}
-              <Link to="/blog/gangnam-violation-building-legalization" className={linkClass}>
-                강남구 위반건축물 양성화 절차와 조례 체크리스트
-              </Link>
-              에서 더 자세히 보실 수 있습니다.
-            </p>
+            <div className="mt-6 border border-line bg-mist/70 p-5">
+              <h3 className="text-base font-semibold text-ink">강남구 양성화 심화 가이드 역할별 바로가기</h3>
+              <p className="mt-1.5 text-sm leading-6 text-graphite">
+                이 페이지(강남구 지역 허브)에서 자가진단과 관할 창구를 확인하신 뒤, 필요한 실무 심화 가이드를 이어서 보실 수 있습니다.
+              </p>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-ink">
+                <li>
+                  <strong>세움터 신고 · 건축위원회 심의 실무 절차:</strong>{' '}
+                  <Link to="/blog/gangnam-violation-building-legalization" className={linkClass}>
+                    강남구청 AI 자가진단 다음 단계 — 설계도서·세움터 신고·심의 체크리스트
+                  </Link>
+                </li>
+                <li>
+                  <strong>이행강제금 vs 양성화 vs 추인 vs 철거 5종 비용 비교:</strong>{' '}
+                  <Link to="/blog/gangnam-violation-cost-comparison" className={linkClass}>
+                    강남구 위반건축물 5종 비용 비교(원상복구 vs 양성화·추인 실계산)
+                  </Link>
+                </li>
+              </ul>
+            </div>
           )}
         </Section>
 
@@ -461,7 +488,7 @@ const LegalizationRegionLanding: React.FC = () => {
         <Section id="region-process" title={`3. ${region.name} 양성화 진행 절차와 비용 구조`}>
           <ol className="mt-5 list-decimal space-y-2.5 pl-5 leading-7 text-ink">
             <li>
-              <strong>건축물대장·토지이용계획 무료 사전 검토:</strong> 지번으로 대장 용도·위반 이력·제외구역과 일반 추인허가 가능성을 먼저 비교합니다.
+              <strong>건축물대장·토지이용계획 사전 검토:</strong> 지번으로 대장 용도·위반 이력·제외구역과 일반 추인허가 가능성을 먼저 비교합니다.
             </li>
             <li>
               <strong>건축사 현장 실측 및 도서 작성:</strong> 현장을 실측해 구조안전·피난·방화·일조 침해 여부를 점검하고 설계도서와 현장조사서를 작성합니다.
@@ -492,18 +519,18 @@ const LegalizationRegionLanding: React.FC = () => {
             </div>
             <div className="mt-4 shrink-0 sm:mt-0">
               <Link
-                to="/blog/penalty-or-legalization#legalization-penalty-calculator"
+                to={`/blog/penalty-or-legalization?region=${region.slug}#legalization-penalty-calculator`}
                 className={`${primaryButtonClass} min-h-11 px-5 py-2.5 text-sm`}
               >
                 <Calculator aria-hidden="true" size={17} />
-                과태료 계산기 열기
+                {region.name} 프리셋 계산기 열기
               </Link>
             </div>
           </aside>
         </Section>
 
         {/* 인터랙티브 자가진단기 */}
-        <LegalizationSelfCheck key={region.slug} regionName={region.name} />
+        <LegalizationSelfCheck key={region.slug} region={region} />
 
         {/* 섹션 4: 지역 맞춤 FAQ */}
         <Section id="region-faq" title={`${region.name} 불법건축물 양성화 자주 묻는 질문`}>
@@ -565,11 +592,11 @@ const LegalizationRegionLanding: React.FC = () => {
           </Section>
         )}
 
-        {/* 지역 맞춤 무료 상담 폼 */}
-        <Section id="region-contact" title={`${region.name} 불법건축물 양성화 무료 사전 검토`}>
+        {/* 지역 맞춤 사전 검토 문의 폼 */}
+        <Section id="region-contact" title={`${region.name} 불법건축물 양성화 사전 검토 문의`}>
           <p className="mt-4 leading-7 text-ink">
             {region.fullName} 소재 건물의 지번과 위반 현황을 알려주시면 건축물대장과 토지이용계획을 확인해 특별조치법 대상 여부,
-            일반 추인 가능성, 예상 절차와 준비 서류를 무료로 안내해 드립니다. 상담은 법률 자문이나 승인 보장이 아니며 최종 판단은{' '}
+            일반 추인 가능성, 예상 절차와 준비 서류를 안내해 드립니다. 상담은 법률 자문이나 승인 보장이 아니며 최종 판단은{' '}
             {region.officeName} 심의 결과에 따릅니다.
           </p>
           <div className="mt-6">
@@ -665,7 +692,7 @@ const LegalizationRegionLanding: React.FC = () => {
             <div>
               <dt className="text-graphite">법령 확인 기준일</dt>
               <dd className="mt-0.5 text-ink">
-                <time dateTime={REGION_UPDATED_AT}>{REGION_UPDATED_AT_LABEL}</time>
+                <time dateTime={regionUpdatedAt}>{regionUpdatedAtLabel}</time>
               </dd>
             </div>
           </dl>

@@ -16,7 +16,7 @@ const ContactSection: React.FC<ContactSectionProps> = ({ titleAs: Title = 'h2' }
         <div className="lg:col-span-4">
           <Title id="contact-title" className={Title === 'h1' ? 'page-title' : 'section-title'}>문의</Title>
           <p className="mt-5 leading-7 text-graphite">
-            전화·이메일 또는 아래 간편 상담 양식으로 건물 주소나 지번을 알려 주시면 건축물대장과 토지이용계획을 확인하고 무료로 상담해 드립니다.
+            전화·이메일 또는 아래 간편 상담 양식으로 건물 주소나 지번을 알려 주시면 건축물대장과 토지이용계획을 확인하고 상담해 드립니다.
           </p>
           <dl className="mt-8 space-y-5">
             <div>

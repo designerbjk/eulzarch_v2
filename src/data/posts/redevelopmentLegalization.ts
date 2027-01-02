@@ -94,7 +94,7 @@ export const redevelopmentLegalization: PostBody = {
         },
         {
           type: 'p',
-          text: '소규모주택정비사업(모아타운·가로주택)이나 정비유형별 사업 구조는 [소규모주택정비사업과 노후계획도시 비교](/blog/small-scale-redevelopment-old-newtown)를 함께 참고하십시오.',
+          text: '소규모주택정비사업(모아타운·가로주택)이나 정비유형별 사업 구조는 [소규모주택정비사업과 노후계획도시 비교](/blog/small-scale-redevelopment-old-newtown)를 함께 참고하십시오. 재개발·정비구역이 밀집한 [용산구](/legalization/yongsan-gu), [성북구](/legalization/seongbuk-gu), [은평구](/legalization/eunpyeong-gu), [종로구](/legalization/jongno-gu), [성남시](/legalization/seongnam-si) 등 지역별 정비구역 예외 확인 포인트는 [전국 지역별 양성화 안내](/legalization)에서 관할 시·군·구별로 바로 확인하실 수 있습니다.',
         },
         {
           type: 'lawBox',

@@ -1,8 +1,14 @@
+import { existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
+import { createRequire } from 'node:module';
 import lighthouse from 'lighthouse';
 import { launch } from 'chrome-launcher';
+
+const require = createRequire(import.meta.url);
+const lighthouseConfig = require('../lighthouse.config.cjs');
 
 const label = process.argv.at(-1);
 if (!label || !/^[a-z0-9][a-z0-9-]*$/.test(label)) {
@@ -14,7 +20,19 @@ const root = process.cwd();
 const outputDir = path.join(root, 'artifacts', 'lighthouse', label);
 const url = 'http://127.0.0.1:4173/';
 const required = ['largest-contentful-paint', 'total-blocking-time', 'total-byte-weight'];
-const chromePath = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const resolveChromePath = () => {
+  const candidates = [
+    process.env.CHROME_PATH,
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    path.join(
+      os.homedir(),
+      'Library/Caches/ms-playwright/chromium-1194/chrome-mac/Chromium.app/Contents/MacOS/Chromium',
+    ),
+  ].filter(Boolean);
+  return candidates.find((candidate) => existsSync(candidate));
+};
+
+const chromePath = resolveChromePath();
 let chrome;
 
 const waitForChrome = async (port) => {
@@ -81,12 +99,15 @@ try {
 
   const runs = [];
   for (let index = 1; index <= 5; index += 1) {
-    const result = await lighthouse(url, {
-      port: chrome.port,
-      configPath: path.join(root, 'lighthouse.config.cjs'),
-      output: 'json',
-      logLevel: 'error',
-    });
+    const result = await lighthouse(
+      url,
+      {
+        port: chrome.port,
+        output: 'json',
+        logLevel: 'error',
+      },
+      lighthouseConfig,
+    );
     if (!result?.lhr) throw new Error(`Lighthouse returned no result for run ${index}`);
 
     const { audits, finalDisplayedUrl, lighthouseVersion } = result.lhr;

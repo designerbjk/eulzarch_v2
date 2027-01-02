@@ -37,7 +37,7 @@ export const rooftopBalcony: PostBody = {
         },
         {
           type: 'p',
-          text: '단독주택은 조례가 있는 지역에서 330㎡까지 신고할 수 있습니다. 어느 경우든 건물 전체 면적의 절반 이상을 집으로 써야 합니다. 제외되는 구역과 필요한 서류는 [위반건축물 양성화 안내](/news)에 있습니다.',
+          text: '단독주택은 조례가 있는 지역에서 330㎡까지 신고할 수 있습니다(예: 경기도 [양평군](/legalization/yangpyeong-gun)·[성남시](/legalization/seongnam-si)·[파주시](/legalization/paju-si)·[부천시](/legalization/bucheon-si) 등 조례 공포 지역). 어느 경우든 건물 전체 면적의 절반 이상을 집으로 써야 하며, 관할 시·군·구별 조례·제외구역은 [전국 지역별 양성화 안내](/legalization)와 [위반건축물 양성화 종합 허브](/news)에서 확인하십시오.',
         },
       ],
     },
@@ -267,7 +267,7 @@ export const shopVillaParking: PostBody = {
         },
         {
           type: 'p',
-          text: '법이 시행된 지 얼마 되지 않아 조례를 새로 만드는 곳이 이어지고 있습니다. 신고하기 전에 관할 구청에 다시 확인하십시오.',
+          text: '법이 시행된 지 얼마 되지 않아 조례를 새로 만드는 곳이 이어지고 있습니다. 서울에서는 [종로구(부설주차장 면제 제1855호)](/legalization/jongno-gu)가, 경기에서는 [양평군(면제)](/legalization/yangpyeong-gun)·[성남시(1/2 완화)](/legalization/seongnam-si)·[부천시(설치비 50% 감액)](/legalization/bucheon-si) 등이 특례 조례를 시행 중입니다. 내 건물 소재지의 최신 현황은 [강남구 양성화 안내](/legalization/gangnam-gu)와 [전국 지역별 양성화 안내](/legalization)에서 확인한 뒤 관할 구청에 최종 문의하십시오.',
         },
       ],
     },
@@ -485,7 +485,7 @@ export const penaltyOrLegalization: PostBody = {
         },
         {
           type: 'p',
-          text: '양성화 대상은 2023년 12월 31일 이전에 완공된 소규모 주택입니다. [위반건축물 양성화 안내](/news)의 자가진단으로 확인할 수 있습니다.',
+          text: '양성화 대상은 2023년 12월 31일 이전에 완공된 소규모 주택입니다. [위반건축물 양성화 안내](/news)의 자가진단이나 관할 지자체 조례가 반영된 [전국 지역별 양성화 안내](/legalization)([강남구](/legalization/gangnam-gu)·[종로구](/legalization/jongno-gu)·[양평군](/legalization/yangpyeong-gun) 등 78개 지역)에서 지역별 기준을 바로 확인하실 수 있습니다.',
         },
       ],
     },
@@ -718,7 +718,7 @@ export const legalizationCost: PostBody = {
         },
         {
           type: 'p',
-          text: '광명시는 지역 건축사회와 함께 현장 실측을 무료로 해 주고 설계비를 20~30% 할인합니다. 지역마다 지원이 다르므로 구청이나 시청 건축과에 먼저 물어보십시오.',
+          text: '[광명시](/legalization/gwangmyeong-si)는 지역 건축사회와 함께 현장 실측을 무료로 해 주고 설계비를 20~30% 할인합니다. [종로구](/legalization/jongno-gu)·[부천시](/legalization/bucheon-si)처럼 주차장 특례 조례가 시행 중인 곳과 아닌 곳의 비용 차이가 크므로, [전국 지역별 양성화 안내](/legalization)에서 관할 시·군·구 지원 제도와 조례 현황을 먼저 확인하십시오.',
         },
       ],
     },

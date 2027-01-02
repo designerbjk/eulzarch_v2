@@ -46,6 +46,11 @@ export const interactiveTools: InteractiveTool[] = [
     to: '/blog/penalty-or-legalization#legalization-penalty-calculator',
   },
   {
+    title: '위반건축물 양성화 자가진단 · 사례 케이스 생성',
+    description: '특정건축물 특별조치법(2026.12.17 시행) 신고 대상 여부 점검 및 익명 진단 케이스 리포트 생성',
+    to: '/cases',
+  },
+  {
     title: '위반건축물 양성화 자가진단',
     description: '특정건축물 특별조치법(2026.12.17 시행) 신고 대상 여부 점검',
     to: '/news#self-check',

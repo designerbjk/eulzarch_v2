@@ -1,38 +1,122 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router';
-import { getProjectPhotos } from '../data/projectDisplay';
 
-/** 첫 화면의 대표 작품. 사진 번호는 상세 페이지의 사진 순서와 같다(0부터). */
-const works = [
-  { id: '86', photo: 1, slug: 'gallery-86', use: '문화', name: '류경희 아트갤러리하우스', year: 2018 },
-  { id: '91', photo: 0, slug: 'yeoju-logistics-center-91', use: '물류', name: '여주 걸은리 물류센터', year: 2026 },
-  { id: '7', photo: 0, slug: 'gallery-7', use: '근생', name: '대장동 자동차관련시설', year: 2022 },
-  { id: '3', photo: 0, slug: 'gallery-3', use: '종교', name: '와동제일교회', year: 2010 },
-  { id: '44', photo: 0, slug: 'gallery-44', use: '숙박', name: '임페리얼펠리스호텔 세부리조트', year: 2010 },
-  { id: '65', photo: 1, slug: 'gallery-65', use: '연구', name: '삼성종합기술원', year: 1988 },
-].map((work) => ({ ...work, image: getProjectPhotos(work.id)[work.photo] }));
+interface HeroWork {
+  id: string;
+  slug: string;
+  use: string;
+  name: string;
+  year: number;
+  image: {
+    src: string;
+    srcSet: string;
+    avifSrcSet?: string;
+    width: number;
+    height: number;
+  };
+}
 
-/** The first photo decides how fast the page appears, so it has its own sizes (preloaded in index.html). */
-works[0].image = {
-  ...works[0].image,
-  src: '/hero/gallery-86-1154.webp',
-  srcSet: '/hero/gallery-86-480.webp 480w, /hero/gallery-86-800.webp 800w, /hero/gallery-86-1154.webp 1154w',
-};
+const HERO_SIZES =
+  '(min-width: 1024px) 64vw, (min-width: 768px) calc((100vw - 80px) * 0.6), (min-width: 640px) calc((100vw - 40px) * 0.6), calc((100vw - 40px) * 0.86)';
+
+/** 첫 화면의 대표 작품. 주 번들에 프로젝트 전체 데이터(Projects_Data·projectImages)를 끌어오지 않도록 직접 정의한다. */
+const works: HeroWork[] = [
+  {
+    id: '86',
+    slug: 'gallery-86',
+    use: '문화',
+    name: '류경희 아트갤러리하우스',
+    year: 2018,
+    image: {
+      src: '/hero/gallery-86-1154.webp',
+      srcSet:
+        '/hero/gallery-86-400.webp 400w, /hero/gallery-86-640.webp 640w, /hero/gallery-86-800.webp 800w, /hero/gallery-86-1154.webp 1154w',
+      avifSrcSet:
+        '/hero/gallery-86-400.avif 400w, /hero/gallery-86-640.avif 640w, /hero/gallery-86-800.avif 800w, /hero/gallery-86-1154.avif 1154w',
+      width: 1154,
+      height: 1113,
+    },
+  },
+  {
+    id: '91',
+    slug: 'yeoju-logistics-center-91',
+    use: '물류',
+    name: '여주 걸은리 물류센터',
+    year: 2026,
+    image: {
+      src: '/sub_images/91/image_1-1280.webp',
+      srcSet: '/sub_images/91/image_1-640.webp 640w, /sub_images/91/image_1-1280.webp 1280w',
+      width: 1280,
+      height: 960,
+    },
+  },
+  {
+    id: '7',
+    slug: 'gallery-7',
+    use: '근생',
+    name: '대장동 자동차관련시설',
+    year: 2022,
+    image: {
+      src: '/sub_images/7/image_1-745.webp',
+      srcSet: '/sub_images/7/image_1-640.webp 640w, /sub_images/7/image_1-745.webp 745w',
+      width: 745,
+      height: 640,
+    },
+  },
+  {
+    id: '3',
+    slug: 'gallery-3',
+    use: '종교',
+    name: '와동제일교회',
+    year: 2010,
+    image: {
+      src: '/sub_images/3/image_1-1230.webp',
+      srcSet: '/sub_images/3/image_1-640.webp 640w, /sub_images/3/image_1-1230.webp 1230w',
+      width: 1230,
+      height: 868,
+    },
+  },
+  {
+    id: '44',
+    slug: 'gallery-44',
+    use: '숙박',
+    name: '임페리얼펠리스호텔 세부리조트',
+    year: 2010,
+    image: {
+      src: '/sub_images/44/image_1-1230.webp',
+      srcSet: '/sub_images/44/image_1-640.webp 640w, /sub_images/44/image_1-1230.webp 1230w',
+      width: 1230,
+      height: 923,
+    },
+  },
+  {
+    id: '65',
+    slug: 'gallery-65',
+    use: '연구',
+    name: '삼성종합기술원',
+    year: 1988,
+    image: {
+      src: '/sub_images/65/image_2-729.webp',
+      srcSet: '/sub_images/65/image_2-640.webp 640w, /sub_images/65/image_2-729.webp 729w',
+      width: 729,
+      height: 583,
+    },
+  },
+];
 
 const MainVisualSection: React.FC = () => {
   const [active, setActive] = useState(0);
-  // The other photos wait until the page has loaded, so they never delay the first one.
+  // Desktop mounts only the hovered/focused slide on demand; mobile touch/scroll reveals all carousel slides.
+  const [loadedSlides, setLoadedSlides] = useState<number[]>([0]);
   const [showAll, setShowAll] = useState(false);
 
-  useEffect(() => {
-    const show = () => setShowAll(true);
-    if (document.readyState === 'complete') {
-      const timer = window.setTimeout(show, 0);
-      return () => window.clearTimeout(timer);
-    }
-    window.addEventListener('load', show, { once: true });
-    return () => window.removeEventListener('load', show);
-  }, []);
+  const ensureSlideLoaded = (index: number) => {
+    setLoadedSlides((prev) => (prev.includes(index) ? prev : [...prev, index]));
+  };
+
+  const revealAll = () => {
+    if (!showAll) setShowAll(true);
+  };
 
   return (
     <section
@@ -58,13 +142,23 @@ const MainVisualSection: React.FC = () => {
 
       {/* Phones swipe through the photos. On wide screens the same list becomes an index
           on the left, and the photo of the pointed row fills the right side. */}
-      <ol className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-8 [scrollbar-width:none] md:px-10 lg:mt-auto lg:block lg:w-[36%] lg:overflow-visible lg:pb-10 lg:pl-[max(2.5rem,calc((100vw-1600px)/2+2.5rem))] lg:pr-8">
+      <ol
+        onTouchStart={revealAll}
+        onScroll={revealAll}
+        className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-8 [scrollbar-width:none] md:px-10 lg:mt-auto lg:block lg:w-[36%] lg:overflow-visible lg:pb-10 lg:pl-[max(2.5rem,calc((100vw-1600px)/2+2.5rem))] lg:pr-8"
+      >
         {works.map((work, index) => (
           <li key={work.id} className="w-[86%] shrink-0 snap-center sm:w-[60%] lg:w-auto">
             <Link
               to={`/project/gallery/${work.slug}`}
-              onMouseEnter={() => setActive(index)}
-              onFocus={() => setActive(index)}
+              onMouseEnter={() => {
+                ensureSlideLoaded(index);
+                setActive(index);
+              }}
+              onFocus={() => {
+                ensureSlideLoaded(index);
+                setActive(index);
+              }}
               className="block"
             >
               <span
@@ -72,19 +166,37 @@ const MainVisualSection: React.FC = () => {
                   index === active ? 'lg:opacity-100' : 'lg:pointer-events-none lg:opacity-0'
                 }`}
               >
-                {(index === 0 || showAll) && (
-                  <img
-                    src={work.image.src}
-                    srcSet={work.image.srcSet}
-                    sizes="(min-width: 1024px) 64vw, (min-width: 640px) 60vw, 86vw"
-                    width={work.image.width}
-                    height={work.image.height}
-                    alt={`${work.year}년 ${work.name}`}
-                    loading={index === 0 ? 'eager' : 'lazy'}
-                    fetchPriority={index === 0 ? 'high' : 'auto'}
-                    decoding="async"
-                    className="h-full w-full object-cover"
-                  />
+                {(index === 0 || showAll || loadedSlides.includes(index)) && (
+                  work.image.avifSrcSet ? (
+                    <picture className="block h-full w-full">
+                      <source type="image/avif" srcSet={work.image.avifSrcSet} sizes={HERO_SIZES} />
+                      <img
+                        src={work.image.src}
+                        srcSet={work.image.srcSet}
+                        sizes={HERO_SIZES}
+                        width={work.image.width}
+                        height={work.image.height}
+                        alt={`${work.year}년 ${work.name}`}
+                        loading="eager"
+                        fetchPriority="high"
+                        decoding="async"
+                        className="h-full w-full object-cover"
+                      />
+                    </picture>
+                  ) : (
+                    <img
+                      src={work.image.src}
+                      srcSet={work.image.srcSet}
+                      sizes={HERO_SIZES}
+                      width={work.image.width}
+                      height={work.image.height}
+                      alt={`${work.year}년 ${work.name}`}
+                      loading="lazy"
+                      fetchPriority="auto"
+                      decoding="async"
+                      className="h-full w-full object-cover"
+                    />
+                  )
                 )}
               </span>
               <span

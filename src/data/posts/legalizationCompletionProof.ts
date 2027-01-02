@@ -219,7 +219,7 @@ export const legalizationCompletionProof: PostBody = {
         },
         {
           type: 'p',
-          text: '다세대·빌라 옥상이나 외벽처럼 공용부분이 걸려 있다면 완공 입증과 별개로 구분소유자 결의 요건을 갖춰야 합니다. 자세한 동의율은 [빌라 공용부분 양성화 동의율과 일조·경계 분쟁 대응](/blog/villa-common-area-legalization-consent)에서 확인하십시오.',
+          text: '다세대·빌라 옥상이나 외벽처럼 공용부분이 걸려 있다면 완공 입증과 별개로 구분소유자 결의 요건을 갖춰야 합니다. 자세한 동의율은 [빌라 공용부분 양성화 동의율과 일조·경계 분쟁 대응](/blog/villa-common-area-legalization-consent)에서, [강남구](/legalization/gangnam-gu)·[양평군](/legalization/yangpyeong-gun)·[고양시](/legalization/goyang-si) 등 관할 시·군·구별 접수 창구와 제외구역 체크포인트는 [전국 지역별 양성화 안내](/legalization)에서 확인하십시오.',
         },
       ],
     },

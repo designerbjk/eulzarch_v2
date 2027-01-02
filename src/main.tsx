@@ -32,4 +32,22 @@ if (shouldHydrate) {
   createRoot(root).render(app)
 }
 
-void import('./fonts')
+// Load webfont stylesheet on desktop after initial page load so mobile stays on
+// native Korean system fonts (saving ~310 KB and 19 requests) and LCP is never delayed.
+const shouldLoadWebfont = () => {
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+  if (connection?.saveData) return false
+  return window.matchMedia('(min-width: 768px)').matches
+}
+
+const loadFonts = () => {
+  if (shouldLoadWebfont()) {
+    void import('./fonts')
+  }
+}
+
+if (document.readyState === 'complete') {
+  loadFonts()
+} else {
+  window.addEventListener('load', loadFonts, { once: true })
+}

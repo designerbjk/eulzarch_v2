@@ -231,7 +231,7 @@ export const villaCommonAreaConsent: PostBody = {
         },
         {
           type: 'p',
-          text: '강남구 등 서울 도심 다세대 밀집 지역에서 건축위원회 심의와 조례를 함께 확인해야 한다면 [강남구 위반건축물 양성화 절차](/blog/gangnam-violation-building-legalization)와 [양성화 가능·불가 사례 12가지](/blog/legalization-examples)를 이어서 확인하십시오.',
+          text: '다세대·빌라 밀집 지역인 [강남구](/legalization/gangnam-gu)·[관악구](/legalization/gwanak-gu)·[강서구](/legalization/gangseo-gu)·[부천시](/legalization/bucheon-si) 등 관할 시·군·구별 심의 기준과 조례는 [전국 지역별 양성화 안내](/legalization)에서 확인하시고, 구청 자가진단 이후 세움터 신고·심의 절차는 [강남구청 AI 자가진단 다음 단계 실무 절차](/blog/gangnam-violation-building-legalization)와 [양성화 가능·불가 사례 12가지](/blog/legalization-examples)를 이어서 확인하십시오.',
         },
       ],
     },

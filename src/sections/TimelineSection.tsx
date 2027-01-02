@@ -48,12 +48,13 @@ const TimelineSection: React.FC = () => {
                       >
                         <img
                           src={`/project_img/optimized/${work.project.id}-96.webp`}
-                          srcSet={`/project_img/optimized/${work.project.id}-96.webp 96w, /project_img/optimized/${work.project.id}-320.webp 320w`}
-                          sizes="72px"
+                          srcSet={`/project_img/optimized/${work.project.id}-96.webp 96w, /project_img/optimized/${work.project.id}-144.webp 144w, /project_img/optimized/${work.project.id}-320.webp 320w`}
+                          sizes="(min-width: 768px) 72px, 52px"
                           alt={`${work.year} ${work.name}`}
                           width={96}
                           height={96}
                           loading="lazy"
+                          fetchPriority="low"
                           decoding="async"
                           className="h-[52px] w-[52px] bg-mist object-cover transition-opacity hover:opacity-70 md:h-[72px] md:w-[72px]"
                         />

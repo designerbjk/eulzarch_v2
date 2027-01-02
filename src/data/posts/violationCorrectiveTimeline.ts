@@ -237,7 +237,7 @@ export const violationCorrectiveTimeline: PostBody = {
         },
         {
           type: 'p',
-          text: '강남구 소재 건물로 구청 건축민원지원센터 확인과 건축사 현장조사가 필요하다면 [강남구 위반건축물 양성화 절차](/blog/gangnam-violation-building-legalization)에서 구청 점검 항목을 바로 이어서 보십시오.',
+          text: '[강남구](/legalization/gangnam-gu)·[서초구](/legalization/seocho-gu)·[수원시](/legalization/suwon-si) 등 관할 지자체별 건축과 상담 창구와 조례 현황은 [전국 지역별 양성화 안내](/legalization)에서 확인하고, 강남구청 AI 자가진단 이후 세움터 신고·건축위원회 심의 절차는 [강남구청 AI 자가진단 다음 단계 실무 절차](/blog/gangnam-violation-building-legalization)에서 바로 이어서 보십시오.',
         },
       ],
     },

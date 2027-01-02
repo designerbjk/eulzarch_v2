@@ -191,7 +191,7 @@ const getMidCtaHeadline = (category: string): string => {
     case '용도변경·대수선':
       return '우리 건물의 용도변경·대수선 가능 여부와 주차·소방 조건이 궁금하신가요?';
     case '건축 규모':
-      return '매입 예정 토지나 보유 필지의 건축 가능 규모를 무료로 검토해 드립니다';
+      return '매입 예정 토지나 보유 필지의 건축 가능 규모를 사전 검토해 드립니다';
     case '설계비·계약':
       return '프로젝트 규모별 설계 범위·협력설계·발주 방식을 함께 검토해 드립니다';
     case '공사감리':
@@ -365,18 +365,18 @@ const BlogPost: React.FC = () => {
 
             {index === midCtaAfterIndex && (
               <aside
-                aria-label="필지·건물 무료 상담 안내"
+                aria-label="필지·건물 사전 검토 안내"
                 className="mt-10 border border-ink/20 bg-mist p-5 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-6"
               >
                 <div className="min-w-0">
                   <p className="text-xs font-semibold tracking-wide text-graphite">
-                    {post.category} · 무료 사전 검토
+                    {post.category} · 사전 검토
                   </p>
                   <p className="mt-1 text-base font-semibold leading-6 text-ink">
                     {getMidCtaHeadline(post.category)}
                   </p>
                   <p className="mt-1 text-sm leading-6 text-graphite">
-                    지번이나 건물 주소를 알려주시면 건축물대장과 토지이용계획을 확인해 무료로 안내해 드립니다.
+                    지번이나 건물 주소를 알려주시면 건축물대장과 토지이용계획을 확인해 안내해 드립니다.
                   </p>
                 </div>
                 <div className="mt-4 flex shrink-0 flex-wrap gap-2.5 sm:mt-0 sm:flex-col">
@@ -443,7 +443,7 @@ const BlogPost: React.FC = () => {
 
         <Section id="contact" title="상담 안내">
           <p className="mt-4 leading-8 text-ink">
-            상담은 무료입니다. 건물 주소나 땅의 지번을 알려 주시면 건축물대장과 토지이용계획을 확인하고 상담해 드립니다. 이
+            건물 주소나 땅의 지번을 알려 주시면 건축물대장과 토지이용계획을 확인하고 상담해 드립니다. 이
             글은 일반적인 안내이며 법률 자문이 아닙니다. 조례와 허가 조건은 지역마다 다르고, 최종 판단은 관할기관이 합니다.
           </p>
           <div className="mt-6">

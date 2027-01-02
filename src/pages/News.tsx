@@ -8,8 +8,10 @@ import { site } from '../config/site';
 import { legalization, legalizationFaq, legalizationSources } from '../data/legalization';
 import {
   featuredRegions,
+  findRegion,
   legalizationRegions,
   regionPath,
+  type LegalizationRegion,
 } from '../data/legalizationRegions';
 import { findPost, postPath } from '../data/posts';
 
@@ -118,6 +120,61 @@ const legalizationHubGroups: HubGroup[] = [
   },
 ];
 
+const quickRegionalDirectory: Array<{ metro: string; subtitle: string; slugs: string[] }> = [
+  {
+    metro: '서울 주요 자치구',
+    subtitle: '25개 전 자치구 중 상담·조례 문의 상위권',
+    slugs: [
+      'gangnam-gu',
+      'jongno-gu',
+      'seocho-gu',
+      'songpa-gu',
+      'gangdong-gu',
+      'yongsan-gu',
+      'mapo-gu',
+      'gwanak-gu',
+      'gangseo-gu',
+      'seongbuk-gu',
+    ],
+  },
+  {
+    metro: '경기도 주요 시·군',
+    subtitle: '31개 전 시·군 완비 · 특례 조례 공포 지역 포함',
+    slugs: [
+      'yangpyeong-gun',
+      'seongnam-si',
+      'bucheon-si',
+      'paju-si',
+      'icheon-si',
+      'pyeongtaek-si',
+      'hwaseong-si',
+      'goyang-si',
+      'suwon-si',
+      'yongin-si',
+      'gwangmyeong-si',
+      'gwacheon-si',
+    ],
+  },
+  {
+    metro: '인천광역시 주요 군·구',
+    subtitle: '10개 전 군·구 완비 · 시민 맞춤형 상담센터 운영',
+    slugs: [
+      'michuhol-gu',
+      'bupyeong-gu',
+      'namdong-gu',
+      'seo-gu-incheon',
+      'yeonsu-gu',
+      'gyeyang-gu',
+      'ganghwa-gun',
+    ],
+  },
+  {
+    metro: '지방 주요 권역',
+    subtitle: '광역시 · 특별자치시 · 거점 시',
+    slugs: ['busan', 'daegu', 'daejeon', 'sejong', 'jeju', 'cheonan-si'],
+  },
+];
+
 const linkClass =
   'font-medium text-ink underline underline-offset-4 hover:text-ink';
 
@@ -195,8 +252,9 @@ const News: React.FC = () => (
             <strong>2027년 2월 12일 개정 유의:</strong> 2027년 2월 12일 이후 최초 시정명령 건부터는 위반건축물 연 1회 이상 조사, 이행강제금 반복 부과 의무화 및 연차별 가중이 시행됩니다.
           </li>
           <li>
-            <strong>먼저 확인할 두 가지 도구:</strong> 아래 <a href="#self-check" className={linkClass}>양성화 자가진단기</a>로 대상 여부를 점검하고,{' '}
-            <Link to="/blog/penalty-or-legalization#legalization-penalty-calculator" className={linkClass}>이행강제금·양성화 과태료 계산기</Link>로 유지 대비 총부담을 비교하십시오.
+            <strong>먼저 확인할 도구·사례:</strong> 아래 <a href="#self-check" className={linkClass}>양성화 자가진단기</a>로 대상 여부를 점검해 익명 케이스를 만들거나,{' '}
+            <Link to="/cases" className={linkClass}>양성화 사례 케이스(/cases)</Link>에서 유형·지역별 실제 진단 사례와 1~5차 특별법 연혁을,{' '}
+            <Link to="/blog/penalty-or-legalization#legalization-penalty-calculator" className={linkClass}>이행강제금·양성화 과태료 계산기</Link>에서 유지 대비 총부담을 비교하십시오.
           </li>
         </ul>
       </aside>
@@ -303,12 +361,15 @@ const News: React.FC = () => (
         <ul className={listClass}>
           <li>
             강남구는 예상 이행강제금까지 볼 수 있는 자가진단과 건축사 상담을 운영합니다. 문의는 강남구 건축민원지원센터{' '}
-            <a href="tel:02-3423-5073" className={linkClass}>02-3423-5073</a>이며, 구청 자가진단 이후 실제 실측·도면·건축위원회 심의 절차는{' '}
-            <Link to="/blog/gangnam-violation-building-legalization" className={linkClass}>강남구 위반건축물 양성화 절차</Link>에 정리했습니다.{' '}
+            <a href="tel:02-3423-5073" className={linkClass}>02-3423-5073</a>이며, 강남구 관할 요약·자가진단은{' '}
+            <Link to="/legalization/gangnam-gu" className={linkClass}>강남구 양성화 지역 허브</Link>에서, 구청 AI 자가진단 이후 세움터 신고·심의 실무는{' '}
+            <Link to="/blog/gangnam-violation-building-legalization" className={linkClass}>강남구청 AI 자가진단 다음 단계 실무 절차</Link>에서, 5종 비용 비교는{' '}
+            <Link to="/blog/gangnam-violation-cost-comparison" className={linkClass}>강남구 위반건축물 5종 비용 비교</Link>에서 확인하실 수 있습니다.{' '}
             <SourceLink href={legalizationSources.gangnam}>강남구 안내</SourceLink>
           </li>
           <li>
             종로구는 근생빌라와 방쪼개기의 주차장 설치 의무를 면제하는 조례를 2026년 12월 18일 공포했습니다.{' '}
+            <Link to="/legalization/jongno-gu" className={linkClass}>종로구 양성화 안내</Link>에서 자가진단 연동 결과를 확인하세요.{' '}
             <SourceLink href={legalizationSources.jongno}>종로구 조례</SourceLink>
           </li>
           <li>
@@ -324,7 +385,7 @@ const News: React.FC = () => (
       <Section id="news-regions-title" title={`전국 지역별 불법건축물 양성화 안내 (${legalizationRegions.length}개 지역)`}>
         <p className="mt-4 leading-7 text-ink">
           단독주택 330㎡ 확대 조례, 근생빌라 부설주차장 특례 조례, 개발제한구역·보전산지·정비구역 등 제외구역 쟁점은 관할 시·군·구마다 다릅니다.
-          서울 25개 자치구와 경기도·인천·전국 주요 지역별 개별 안내 페이지에서 관할 지자체 확인 포인트를 바로 확인하십시오.
+          서울 25개 전 자치구, 경기도 31개 전 시·군, 인천 10개 전 군·구 및 지방 주요 거점 {legalizationRegions.length}개 개별 페이지에서 관할 지자체 확인 포인트를 바로 확인하십시오.
         </p>
         <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {featuredRegions.map((region) => (
@@ -334,10 +395,45 @@ const News: React.FC = () => (
               </Link>
               <p className="mt-1 text-xs text-graphite">
                 {region.officeName} · {region.keyDistricts.slice(0, 3).join('·')}
+                {region.verifiedOrdinance ? ' · 특례 조례 시행' : ''}
               </p>
             </li>
           ))}
         </ul>
+
+        <div className="mt-7 space-y-5 border-t border-line pt-6">
+          <h3 className="text-base font-semibold text-ink">권역별 주요 지역 빠른 바로가기</h3>
+          <div className="grid gap-5 sm:grid-cols-2">
+            {quickRegionalDirectory.map((group) => {
+              const items: LegalizationRegion[] = group.slugs.flatMap((slug) => {
+                const found = findRegion(slug);
+                return found ? [found] : [];
+              });
+              return (
+                <div key={group.metro} className="border border-line bg-mist/40 p-4">
+                  <p className="text-sm font-semibold text-ink">{group.metro}</p>
+                  <p className="mt-0.5 text-xs text-graphite">{group.subtitle}</p>
+                  <ul className="mt-3 flex flex-wrap gap-1.5">
+                    {items.map((region) => (
+                      <li key={region.slug}>
+                        <Link
+                          to={regionPath(region)}
+                          className="inline-flex items-center gap-1 border border-line bg-white px-2.5 py-1 text-xs font-medium text-ink transition hover:border-ink hover:bg-mist"
+                        >
+                          <span>{region.name}</span>
+                          {region.verifiedOrdinance && (
+                            <span className="bg-ink px-1 py-0.5 text-[10px] font-semibold text-white">조례</span>
+                          )}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
         <div className="mt-5">
           <Link
             to="/legalization"
@@ -392,7 +488,7 @@ const News: React.FC = () => (
 
       <Section id="news-contact-title" title="상담 안내">
         <p className="mt-4 leading-7 text-ink">
-          상담은 무료입니다. 건축물 현황을 바탕으로 신고 대상인지, 어떤 절차와 서류가 필요한지 상담해 드립니다. 이 안내와 상담은 법률 자문이나
+          건축물 현황과 지번을 바탕으로 신고 대상인지, 어떤 절차와 서류가 필요한지 검토해 안내해 드립니다. 이 안내와 상담은 법률 자문이나
           승인 보장이 아니며, 최종 판단은 관할기관이 합니다.
         </p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">

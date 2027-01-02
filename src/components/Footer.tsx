@@ -19,6 +19,7 @@ const Footer: React.FC = () => (
         <p>부동산 개발 시행사</p>
         <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs">
           <Link to="/news" className="hover:text-ink hover:underline">양성화 종합 허브</Link>
+          <Link to="/cases" className="hover:text-ink hover:underline">양성화 사례 케이스</Link>
           <Link to="/legalization" className="hover:text-ink hover:underline">전국 지역별 양성화 안내</Link>
           <Link to="/blog" className="hover:text-ink hover:underline">건축 실무 가이드</Link>
         </p>

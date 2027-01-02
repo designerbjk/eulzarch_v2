@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router';
-import { postCover, postPath, type PostMeta } from '../../data/posts';
+import { postCover, postPath } from '../../data/posts/helpers';
+import type { PostMeta } from '../../data/posts/types';
 import { cardLinkClass } from '../styles';
 
 interface PostCardProps {

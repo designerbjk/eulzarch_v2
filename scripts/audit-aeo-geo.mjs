@@ -25,11 +25,13 @@ registerHooks({
 });
 
 const { site } = await import('../src/config/site.ts');
-const { posts } = await import('../src/data/posts/index.ts');
+const { postCover, posts } = await import('../src/data/posts/index.ts');
 const { postBodies } = await import('../src/data/posts/bodies.ts');
 const { projects_data } = await import('../src/data/Projects_Data.ts');
 const {
   getRegionFaqs,
+  getRegionUpdatedAt,
+  isRegionIndexable,
   legalizationRegions,
   regionPath,
 } = await import('../src/data/legalizationRegions.ts');
@@ -39,6 +41,7 @@ const rootDir = resolve(import.meta.dirname, '..');
 const publicDir = join(rootDir, 'public');
 const distDir = join(rootDir, 'dist');
 const ogDir = join(publicDir, 'post_img', 'og');
+const regionOgDir = join(publicDir, 'legalization_img', 'og');
 
 const errors = [];
 const warnings = [];
@@ -96,6 +99,7 @@ const extractCanonicalHref = (html) => {
 // =========================================================================
 const slugSet = new Set(posts.map((post) => post.slug));
 const projectSlugSet = new Set(projects_data.map((project) => project.slug));
+const coverSrcToSlug = new Map();
 
 let summaryCount = 0;
 let lawBoxCount = 0;
@@ -171,6 +175,21 @@ for (const post of posts) {
     }
   }
 
+  const cover = postCover(post);
+  if (!post.image) {
+    errors.push(`[${post.slug}] 전용 커버 이미지(image)가 누락되어 기본 커버(${cover.src})를 사용 중입니다.`);
+  } else {
+    const coverFile = join(publicDir, post.image.src.replace(/^\/+/, ''));
+    if (!existsSync(coverFile)) {
+      errors.push(`[${post.slug}] 커버 이미지 파일이 존재하지 않습니다: ${post.image.src}`);
+    }
+  }
+  if (coverSrcToSlug.has(cover.src)) {
+    errors.push(`[${post.slug}] 커버 이미지 중복(${coverSrcToSlug.get(cover.src)}와 동일): ${cover.src}`);
+  } else {
+    coverSrcToSlug.set(cover.src, post.slug);
+  }
+
   try {
     await access(join(ogDir, `${post.slug}.jpg`));
   } catch {
@@ -179,7 +198,7 @@ for (const post of posts) {
 }
 
 // =========================================================================
-// 2. 전국 67개 지역별 양성화 랜딩페이지 데이터 · 기술 SEO · 도어웨이 리스크 검증
+// 2. 전국 78개 지역별 양성화 랜딩페이지 데이터 · 기술 SEO · 도어웨이 리스크 검증
 // =========================================================================
 const regionSlugSet = new Set(legalizationRegions.map((region) => region.slug));
 if (regionSlugSet.size !== legalizationRegions.length) {
@@ -238,6 +257,10 @@ for (const region of legalizationRegions) {
     const shareImageFile = join(publicDir, meta.shareImage.path.replace(/^\/+/, ''));
     if (!existsSync(shareImageFile)) {
       errors.push(`[region:${region.slug}] shareImage 파일이 존재하지 않습니다: ${meta.shareImage.path}`);
+    }
+    const expectedRegionOg = join(regionOgDir, `${region.slug}.jpg`);
+    if (!existsSync(expectedRegionOg)) {
+      errors.push(`[region:${region.slug}] 전용 OG 이미지가 누락되었습니다 (pnpm run region-images 실행 필요): public/legalization_img/og/${region.slug}.jpg`);
     }
   }
 
@@ -332,6 +355,9 @@ if (existsSync(join(distDir, 'index.html'))) {
     if (!headersTxt.includes('/llms.txt') || !headersTxt.includes('/llms-full.txt')) {
       errors.push('dist/_headers에 /llms.txt 또는 /llms-full.txt UTF-8 헤더가 누락되었습니다.');
     }
+    if (!headersTxt.includes('/legalization_img/*')) {
+      errors.push('dist/_headers에 /legalization_img/* 캐시 헤더가 누락되었습니다.');
+    }
 
     // llms.txt & llms-full.txt 정합성
     if (!llmsTxt.includes('llms-full.txt')) {
@@ -398,18 +424,27 @@ if (existsSync(join(distDir, 'index.html'))) {
       errors.push('dist/legalization.html에 BreadcrumbList JSON-LD가 누락되었습니다.');
     }
 
-    // 67개 지역 정적 HTML 전수 검증
+    // 78개 지역 정적 HTML 전수 검증
     await Promise.all(
       legalizationRegions.map(async (region) => {
         const path = regionPath(region);
         const expectedCanonical = `${site.url}${path}`;
         const expectedMeta = getRouteMeta(path);
+        const expectedUpdatedAt = getRegionUpdatedAt(region);
+        const expectedOgImage = `${site.url}/legalization_img/og/${region.slug}.jpg`;
         const htmlPath = join(distDir, 'legalization', `${region.slug}.html`);
 
-        if (!sitemapEntries.has(expectedCanonical)) {
-          errors.push(`dist/sitemap.xml에 ${expectedCanonical}가 누락되었습니다.`);
-        } else if (!isoDatePattern.test(sitemapEntries.get(expectedCanonical) ?? '')) {
-          errors.push(`dist/sitemap.xml의 ${expectedCanonical}에 유효한 <lastmod>가 없습니다.`);
+        const indexable = isRegionIndexable(region);
+        if (indexable) {
+          if (!sitemapEntries.has(expectedCanonical)) {
+            errors.push(`dist/sitemap.xml에 핵심 지역 ${expectedCanonical}가 누락되었습니다.`);
+          } else if (sitemapEntries.get(expectedCanonical) !== expectedUpdatedAt) {
+            errors.push(
+              `dist/sitemap.xml의 ${expectedCanonical} <lastmod> 불일치: ${sitemapEntries.get(expectedCanonical)} !== ${expectedUpdatedAt}`,
+            );
+          }
+        } else if (sitemapEntries.has(expectedCanonical)) {
+          errors.push(`dist/sitemap.xml에 noindex 지역 ${expectedCanonical}가 포함되어 있습니다.`);
         }
 
         if (!llmsTxt.includes(expectedCanonical)) {
@@ -442,14 +477,15 @@ if (existsSync(join(distDir, 'index.html'))) {
         if (description !== expectedMeta.description) {
           errors.push(`[${label}] <meta name="description"> 불일치`);
         }
-        if (robots !== 'index,follow') {
-          errors.push(`[${label}] robots 메타가 index,follow가 아닙니다: ${robots}`);
+        const expectedRobots = indexable ? 'index,follow' : 'noindex,follow';
+        if (robots !== expectedRobots) {
+          errors.push(`[${label}] robots 메타 불일치: ${robots} !== ${expectedRobots}`);
         }
         if (canonical !== expectedCanonical) {
           errors.push(`[${label}] canonical 불일치: ${canonical} !== ${expectedCanonical}`);
         }
-        if (ogImage !== `${site.url}${site.ogImagePath}`) {
-          errors.push(`[${label}] og:image 불일치: ${ogImage}`);
+        if (ogImage !== expectedOgImage) {
+          errors.push(`[${label}] og:image 불일치: ${ogImage} !== ${expectedOgImage}`);
         }
         if (!ogImageAlt || !twitterImageAlt) {
           errors.push(`[${label}] og:image:alt 또는 twitter:image:alt가 누락되었습니다.`);
@@ -470,8 +506,8 @@ if (existsSync(join(distDir, 'index.html'))) {
           if (webPage.url !== expectedCanonical) {
             errors.push(`[${label}] WebPage.url 불일치: ${webPage.url}`);
           }
-          if (!webPage.dateModified || !webPage.breadcrumb?.['@id'] || !webPage.mainEntity?.['@id']) {
-            errors.push(`[${label}] WebPage 필수 연결 속성(dateModified/breadcrumb/mainEntity) 누락`);
+          if (!webPage.dateModified || webPage.dateModified !== expectedUpdatedAt || !webPage.breadcrumb?.['@id'] || !webPage.mainEntity?.['@id']) {
+            errors.push(`[${label}] WebPage 필수 연결 속성(dateModified=${expectedUpdatedAt}/breadcrumb/mainEntity) 검증 실패`);
           }
           if (!Array.isArray(webPage.mentions) || !webPage.mentions.some((m) => hasSchemaType(m, 'Legislation'))) {
             errors.push(`[${label}] WebPage.mentions에 Legislation 스키마가 누락되었습니다.`);
@@ -535,7 +571,8 @@ console.log(`- 법적 근거 박스(lawBox):  ${lawBoxCount}/${posts.length} (${
 console.log(`- 실무 점검표(checklist): ${checklistCount}/${posts.length} (${Math.round((checklistCount / posts.length) * 100)}%)`);
 console.log(`- 절차형 HowTo JSON-LD:   ${howToCount}편`);
 console.log(`- 블로그 FAQ 문항 합계:   ${totalFaqs}문항 (편당 평균 ${(totalFaqs / posts.length).toFixed(1)}문항)`);
-console.log(`전국 지역별 양성화 페이지: ${legalizationRegions.length}개 지역`);
+const indexableRegionCount = legalizationRegions.filter(isRegionIndexable).length;
+console.log(`전국 지역별 양성화 페이지: ${legalizationRegions.length}개 지역 (핵심 색인 ${indexableRegionCount}개 / 방문용 noindex ${legalizationRegions.length - indexableRegionCount}개)`);
 console.log(`- 고유 title/description/og:image:alt: ${regionTitles.size}/${legalizationRegions.length}개 (100%)`);
 console.log(`- 지역 맞춤 FAQ 문항 합계: ${totalRegionFaqs}문항 (지역당 평균 ${(totalRegionFaqs / legalizationRegions.length).toFixed(1)}문항, 고유 질문 ${regionFaqQuestions.size}개)`);
 console.log(

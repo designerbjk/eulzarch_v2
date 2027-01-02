@@ -360,7 +360,7 @@ export const legalizationCases: PostBody = {
         },
         {
           type: 'p',
-          text: '[양성화 자가진단](/news)에서 질문에 답하면 대상인지 바로 볼 수 있습니다. 내는 돈은 [양성화 비용](/blog/legalization-cost)에 정리했습니다.',
+          text: '[양성화 자가진단](/news)에서 질문에 답하면 대상인지 바로 볼 수 있고, 관할 지자체별 330㎡ 조례·주차장 면제([종로구](/legalization/jongno-gu)·[양평군](/legalization/yangpyeong-gun))·전원/신도시 제외구역([화성시](/legalization/hwaseong-si)) 확인 포인트는 [전국 지역별 양성화 안내](/legalization)에서 확인하실 수 있습니다. 내는 돈은 [양성화 비용](/blog/legalization-cost)에 정리했습니다.',
         },
         {
           type: 'checklist',

@@ -21,3 +21,32 @@ https://:version.:project.pages.dev/*
 
 /404.html
 	X-Robots-Tag: noindex
+
+# Long-term immutable caching for content-hashed Vite bundles and fonts
+/assets/*
+	Cache-Control: public, max-age=31536000, immutable
+
+# Static media assets (7 days + SWR so unhashed file replacements propagate promptly)
+/hero/*
+	Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/project_covers/*
+	Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/project_img/optimized/*
+	Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/sub_images/*
+	Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/post_img/*
+	Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/legalization_img/*
+	Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/logo/*
+	Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/favicon/*
+	Cache-Control: public, max-age=604800, stale-while-revalidate=86400

@@ -2,7 +2,8 @@ import React from 'react';
 import { Link, useParams } from 'react-router';
 import { postPath } from '../data/posts';
 import { categoryToSlug } from '../data/Projects_Data';
-import { getProjectPhotos, projectDisplays, thumbnailSrcSet, type ProjectDisplay } from '../data/projectDisplay';
+import { projectDisplays, thumbnailSrcSet, type ProjectDisplay } from '../data/projectDisplay';
+import { getProjectPhotos } from '../data/projectPhotos';
 import { getProjectPosts } from '../data/projectPosts';
 import { linkClass, primaryButtonClass, secondaryButtonClass } from './styles';
 

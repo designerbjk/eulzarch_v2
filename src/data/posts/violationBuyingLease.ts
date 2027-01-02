@@ -180,7 +180,7 @@ export const violationBuyingLease: PostBody = {
         },
         {
           type: 'p',
-          text: '매수하려는 물건이 재개발 구역 안에 있다면 [양성화 4가지 조건과 재개발 입주권·감정평가 기준](/blog/redevelopment-violation-legalization-guide)을, 양성화 비용과 이행강제금 비교는 [이행강제금을 계속 낼까, 양성화할까](/blog/penalty-or-legalization)를 함께 보십시오.',
+          text: '매수하려는 물건이 재개발 구역 안에 있다면 [양성화 4가지 조건과 재개발 입주권·감정평가 기준](/blog/redevelopment-violation-legalization-guide)을, 양성화 비용과 이행강제금 비교는 [이행강제금을 계속 낼까, 양성화할까](/blog/penalty-or-legalization)를 함께 보십시오. 전세사기피해자 특례나 자치구별 주차장·조례 기준은 [강남구](/legalization/gangnam-gu)·[강서구](/legalization/gangseo-gu)·[인천 미추홀구](/legalization/michuhol-gu) 등 [전국 지역별 양성화 안내](/legalization)에서 관할 시·군·구별로 확인할 수 있습니다.',
         },
       ],
     },

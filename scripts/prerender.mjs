@@ -30,6 +30,19 @@ const fillTemplate = (template, { head, route, body }) =>
     .replace(HEAD_MARKER, () => head)
     .replace(ROOT_TEMPLATE, () => `<div id="root" data-prerender-path="${route}">${body}</div>`);
 
+const STYLESHEET_LINK_RE = /<link\s+rel="stylesheet"[^>]*href="(\/assets\/[^"]+\.css)"[^>]*>/;
+const LEADING_IMAGE_PRELOADS_RE = /^(?:<link\s+rel="preload"\s+as="image"[^>]*\/>)+/;
+const LOGO_PRELOAD_RE = /<link\s+rel="preload"\s+as="image"\s+href="\/logo\/logo\.svg"\s*\/>/;
+
+/** Inlines the small main stylesheet into <head> to eliminate a render-blocking round-trip. */
+const inlineMainStylesheet = async (template) => {
+  const match = STYLESHEET_LINK_RE.exec(template);
+  if (!match) return template;
+  const cssPath = join(distDir, match[1].replace(/^\/+/, ''));
+  const css = (await readFile(cssPath, 'utf8')).replace(/<\/style/gi, '<\\/style');
+  return template.replace(match[0], () => `<style>${css}</style>`);
+};
+
 const outputPathFor = (route) =>
   join(distDir, route === '/' ? 'index.html' : `${route.slice(1)}.html`);
 
@@ -46,14 +59,20 @@ const renderSitemap = (urls) =>
   ].join('\n');
 
 try {
-  const [indexTemplate, spaTemplate] = await Promise.all([
+  const [rawIndexTemplate, rawSpaTemplate] = await Promise.all([
     readFile(indexHtmlPath, 'utf8'),
     readFile(spaHtmlPath, 'utf8'),
   ]);
-  assertTemplate(indexTemplate, 'index.html');
-  assertTemplate(spaTemplate, 'spa.html');
+  assertTemplate(rawIndexTemplate, 'index.html');
+  assertTemplate(rawSpaTemplate, 'spa.html');
+
+  const [indexTemplate, spaTemplate] = await Promise.all([
+    inlineMainStylesheet(rawIndexTemplate),
+    inlineMainStylesheet(rawSpaTemplate),
+  ]);
 
   const serverEntry = await import(pathToFileURL(join(ssrDir, 'entry-server.js')).href);
+  serverEntry.assertDataCounts();
   const routes = serverEntry.getPrerenderRoutes();
   if (routes[0] !== '/' || !routes.some((route) => route.startsWith('/project/gallery/'))) {
     throw new Error('The prerender route list is missing the homepage or project pages.');
@@ -66,7 +85,14 @@ try {
       throw new Error(`No page metadata found for ${route}.`);
     }
 
-    const body = await serverEntry.render(route);
+    const rawBody = await serverEntry.render(route);
+    // On /, index.html already declares the exact AVIF hero preload so drop React 19's
+    // duplicate leading image preloads. On other routes, keep React 19's fetchPriority="high"
+    // hero/cover preloads and only drop logo.svg so it does not compete as an Early Hint.
+    const body =
+      route === '/'
+        ? rawBody.replace(LEADING_IMAGE_PRELOADS_RE, '')
+        : rawBody.replace(LOGO_PRELOAD_RE, '');
     if (!body.includes('id="header"') || !body.includes('id="footer"')) {
       throw new Error(`Server render of ${route} did not contain the page shell.`);
     }
@@ -86,7 +112,9 @@ try {
       fillTemplate(template, { head: serverEntry.renderHeadTags(meta), route, body }),
       'utf8',
     );
-    sitemapUrls.push({ loc: meta.canonicalUrl, lastModified: serverEntry.getLastModified(route) });
+    if (!meta.noindex) {
+      sitemapUrls.push({ loc: meta.canonicalUrl, lastModified: serverEntry.getLastModified(route) });
+    }
   }
 
   // Unknown addresses get an empty app shell (served with HTTP 404) marked noindex.

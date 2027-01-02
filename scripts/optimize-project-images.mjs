@@ -53,7 +53,7 @@ await Promise.all([
 
 for (const projectId of projectIds) {
   const sourcePath = join(gallerySourceDir, `${projectId}.jpg`);
-  await writeWebpVariants(sourcePath, join(galleryOutputDir, projectId), [96, 320, 640, 790], {
+  await writeWebpVariants(sourcePath, join(galleryOutputDir, projectId), [96, 144, 320, 640, 790], {
     quality: 74,
   });
 }
@@ -111,9 +111,46 @@ await writeFile(
 );
 
 // First photo of the homepage (src/sections/MainVisualSection.tsx, preloaded in index.html).
-await writeWebpVariants(
-  join(detailSourceDir, '86', 'image_2.jpg'),
-  join(rootDir, 'public', 'hero', 'gallery-86'),
-  [480, 800, 1230],
-  { quality: 72 },
+const heroSource = join(detailSourceDir, '86', 'image_2.jpg');
+const heroOutputBase = join(rootDir, 'public', 'hero', 'gallery-86');
+await writeWebpVariants(heroSource, heroOutputBase, [400, 640, 800, 1154], { quality: 72 });
+await Promise.all(
+  [400, 640, 800, 1154].map(async (width) => {
+    await sharp(heroSource)
+      .rotate()
+      .resize({ width, withoutEnlargement: true })
+      .avif({ quality: 45, effort: 6 })
+      .toFile(`${heroOutputBase}-${width}.avif`);
+  }),
 );
+
+// Homepage category cover photos (src/sections/ProjectSection.tsx).
+const categoryCovers = [
+  ['74', 'image_2'],
+  ['24', 'image_1'],
+  ['41', 'image_1'],
+  ['10', 'image_1'],
+  ['80', 'image_1'],
+];
+const coverOutputDir = join(rootDir, 'public', 'project_covers');
+await rm(coverOutputDir, { recursive: true, force: true });
+await mkdir(coverOutputDir, { recursive: true });
+for (const [id, name] of categoryCovers) {
+  const dir = join(detailSourceDir, id);
+  const files = await readdir(dir);
+  const match = files.find((file) => file.startsWith(`${name}.`));
+  if (!match) {
+    throw new Error(`Missing required homepage cover source: src/sub_images/${id}/${name}.*`);
+  }
+  const sourcePath = join(dir, match);
+  await writeWebpVariants(sourcePath, join(coverOutputDir, id), [400, 720, 1080], { quality: 74 });
+  await Promise.all(
+    [400, 720, 1080].map(async (width) => {
+      await sharp(sourcePath)
+        .rotate()
+        .resize({ width, withoutEnlargement: true })
+        .avif({ quality: 45, effort: 6 })
+        .toFile(join(coverOutputDir, `${id}-${width}.avif`));
+    }),
+  );
+}

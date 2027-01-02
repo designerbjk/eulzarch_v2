@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
-import { fieldClass, toolClass } from '../styles';
+import React, { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router';
+import type { LegalizationRegion } from '../../data/legalizationRegions';
+import { fieldClass, linkClass, toolClass } from '../styles';
 
 interface ViolationOption {
   id: string;
@@ -221,12 +223,47 @@ const calcCumulativePenalty = (singleAmount: number, years: number, mode: Repeat
 };
 
 const LegalizationPenaltyCalculator: React.FC = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const regionSlug = searchParams.get('region') ?? undefined;
+  const [presetRegion, setPresetRegion] = useState<LegalizationRegion | undefined>(undefined);
+
   const [unitPriceText, setUnitPriceText] = useState('600000');
   const [areaText, setAreaText] = useState('20');
   const [violationId, setViolationId] = useState('no-permit');
   const [paidCount, setPaidCount] = useState(0);
   const [adjustmentId, setAdjustmentId] = useState('none');
   const [repeatModeId, setRepeatModeId] = useState('new2027-1');
+
+  useEffect(() => {
+    if (!regionSlug) return;
+    let cancelled = false;
+    void import('../../data/legalizationRegions').then(({ findRegion }) => {
+      if (cancelled) return;
+      const found = findRegion(regionSlug);
+      setPresetRegion(found);
+      if (found?.localReference) {
+        setUnitPriceText(String(found.localReference.defaultUnitPrice));
+        setAreaText(String(found.localReference.defaultAreaSqm));
+        setViolationId(found.localReference.defaultViolationId);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [regionSlug]);
+
+  const activePresetRegion =
+    regionSlug && presetRegion?.slug === regionSlug ? presetRegion : undefined;
+
+  const clearRegionPreset = () => {
+    const next = new URLSearchParams(searchParams);
+    next.delete('region');
+    setSearchParams(next, { replace: true });
+    setPresetRegion(undefined);
+    setUnitPriceText('600000');
+    setAreaText('20');
+    setViolationId('no-permit');
+  };
 
   const violation = violationOptions.find((item) => item.id === violationId) ?? violationOptions[0];
   const adjustment = adjustmentOptions.find((item) => item.id === adjustmentId) ?? adjustmentOptions[0];
@@ -260,6 +297,39 @@ const LegalizationPenaltyCalculator: React.FC = () => {
       <p className="mt-1.5 text-sm leading-6 text-graphite">
         건물 시가표준액, 위반 면적, 위반 유형과 현 소유자의 기존 납부 횟수를 입력하면 1회 이행강제금, 특별법 양성화 과태료(5회분 차액), 향후 유지 시 누적 부담을 한눈에 비교합니다.
       </p>
+
+      {activePresetRegion && (
+        <div className="mt-4 border-l-4 border-ink bg-mist p-4 text-sm leading-6 text-ink">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="font-semibold">
+              {activePresetRegion.fullName} 기준 프리셋 적용됨 ({activePresetRegion.officeName} {activePresetRegion.department}
+              {activePresetRegion.officePhone ? `, ${activePresetRegion.officePhone}` : ''})
+            </p>
+            <button
+              type="button"
+              onClick={clearRegionPreset}
+              className="border border-line bg-white px-2.5 py-1 text-xs font-medium text-graphite transition hover:border-ink hover:text-ink"
+            >
+              기본값으로 초기화
+            </button>
+          </div>
+          {activePresetRegion.verifiedOrdinance ? (
+            <p className="mt-1.5 text-xs leading-5 text-ink">
+              <strong>관할 조례 특례:</strong> {activePresetRegion.verifiedOrdinance.title} — {activePresetRegion.verifiedOrdinance.summary}
+            </p>
+          ) : activePresetRegion.localReference ? (
+            <p className="mt-1.5 text-xs leading-5 text-graphite">
+              <strong>관할 참고:</strong> {activePresetRegion.localReference.parkingNote}
+            </p>
+          ) : null}
+          <p className="mt-2 text-xs text-graphite">
+            아래 입력값(시가표준액·면적·위반유형)은 {activePresetRegion.name} 주요 상담 유형에 맞춘 참고 기본값이며, 실제 고지서 수치로 자유롭게 수정할 수 있습니다.{' '}
+            <Link to={`/legalization/${activePresetRegion.slug}`} className={linkClass}>
+              {activePresetRegion.name} 양성화 안내로 돌아가기
+            </Link>
+          </p>
+        </div>
+      )}
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <div className="block text-sm font-semibold text-ink">

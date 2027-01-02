@@ -2,10 +2,8 @@ import React from 'react';
 import { Link } from 'react-router';
 import PostCard from '../components/blog/PostCard';
 import { cardLinkClass, linkClass } from '../components/styles';
-import { posts } from '../data/posts';
+import { featuredPosts, TOTAL_POST_COUNT } from '../data/posts/featured';
 import { interactiveTools } from '../data/tools';
-
-const featuredPosts = posts.slice(0, 6);
 
 const BlogToolsSection: React.FC = () => (
   <section id="blog-preview" aria-labelledby="blog-preview-title" className="scroll-mt-20 border-t border-line py-16 md:py-28">
@@ -14,10 +12,10 @@ const BlogToolsSection: React.FC = () => (
         <div>
           <h2 id="blog-preview-title" className="section-title">건축 실무 가이드 · 법규 계산기</h2>
           <p className="mt-3 max-w-2xl leading-7 text-graphite">
-            최신 건축법·시행령·지자체 조례를 기준으로 정리한 {posts.length}편의 실무 가이드와 바로 쓰는 {interactiveTools.length}종 법규 계산기입니다.
+            최신 건축법·시행령·지자체 조례를 기준으로 정리한 {TOTAL_POST_COUNT}편의 실무 가이드와 바로 쓰는 {interactiveTools.length}종 법규 계산기입니다.
           </p>
         </div>
-        <Link to="/blog" className={linkClass}>전체 {posts.length}편 보기</Link>
+        <Link to="/blog" className={linkClass}>전체 {TOTAL_POST_COUNT}편 보기</Link>
       </div>
 
       <div className="mt-8 border border-line bg-mist p-5 sm:p-6">

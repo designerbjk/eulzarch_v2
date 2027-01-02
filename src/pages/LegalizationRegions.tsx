@@ -6,12 +6,12 @@ import { cardLinkClass, fieldClass, linkClass, primaryButtonClass, secondaryButt
 import { site } from '../config/site';
 import {
   featuredRegions,
+  formatKoreanDate,
   housingProfileMeta,
+  LATEST_REGION_UPDATED_AT,
   legalizationRegions,
   metroGroups,
   REGION_PUBLISHED_AT,
-  REGION_UPDATED_AT,
-  REGION_UPDATED_AT_LABEL,
   regionPath,
   type MetroGroup,
 } from '../data/legalizationRegions';
@@ -36,10 +36,10 @@ const structuredData = {
       '@id': `${pageUrl}#webpage`,
       url: pageUrl,
       name: `전국 지역별 불법건축물(위반건축물) 양성화 안내 | ${site.companyName}`,
-      description: `서울 25개 전 자치구, 경기도 주요 시·군(양평군·화성시·고양시 등), 인천 및 전국 주요 광역시·거점 ${legalizationRegions.length}개 지역별 불법건축물(위반건축물) 양성화 대상·조례·절차 안내 디렉토리입니다.`,
+      description: `서울 25개 전 자치구, 경기도 31개 전 시·군, 인천 10개 전 군·구 및 전국 주요 광역시·거점 ${legalizationRegions.length}개 지역별 불법건축물(위반건축물) 양성화 대상·조례·절차 안내 디렉토리입니다.`,
       inLanguage: 'ko',
       datePublished: REGION_PUBLISHED_AT,
-      dateModified: REGION_UPDATED_AT,
+      dateModified: LATEST_REGION_UPDATED_AT,
       primaryImageOfPage: `${site.url}${site.ogImagePath}`,
       isPartOf: { '@id': site.websiteId },
       breadcrumb: { '@id': `${pageUrl}#breadcrumb` },
@@ -113,16 +113,19 @@ const LegalizationRegions: React.FC = () => {
           <p className="mt-4 text-lg leading-8 text-ink">
             「특정건축물 정리에 관한 특별조치법」(2026년 12월 17일 시행, 신고 기한 2028년 6월 16일)은 전국 공통 법률이지만,
             단독주택 면적 확대(165㎡→최대 330㎡)·근생빌라 부설주차장 면제 조례와 제외구역(개발제한구역·보전산지·정비구역)은
-            관할 시·군·구마다 다릅니다. 서울 25개 자치구와 경기·인천·전국 주요 {legalizationRegions.length}개 지역의 양성화 기준과
+            관할 시·군·구마다 다릅니다. 서울 25개 전 자치구, 경기도 31개 전 시·군, 인천 10개 전 군·구 및 전국 주요 거점 {legalizationRegions.length}개 지역의 양성화 기준과
             절차를 지역별로 정리했습니다.
           </p>
           <p className="mt-3 text-sm text-graphite">
-            {site.companyName} · 법령 확인 기준일 <time dateTime={REGION_UPDATED_AT}>{REGION_UPDATED_AT_LABEL}</time>
+            {site.companyName} · 법령 확인 기준일 <time dateTime={LATEST_REGION_UPDATED_AT}>{formatKoreanDate(LATEST_REGION_UPDATED_AT)}</time>
           </p>
 
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link to="/news#self-check" className={primaryButtonClass}>
-              양성화 자가진단 시작하기
+            <Link to="/cases#case-check" className={primaryButtonClass}>
+              자가진단으로 내 케이스 만들기
+            </Link>
+            <Link to="/cases" className={secondaryButtonClass}>
+              양성화 사례 케이스 보기
             </Link>
             <Link to="/blog/penalty-or-legalization#legalization-penalty-calculator" className={`${secondaryButtonClass} gap-2`}>
               <Calculator aria-hidden="true" size={18} />
@@ -130,7 +133,7 @@ const LegalizationRegions: React.FC = () => {
             </Link>
             <a href={site.phoneHref} className={`${secondaryButtonClass} gap-2 tabular-nums`}>
               <Phone aria-hidden="true" size={18} />
-              무료 상담 {site.phone}
+              전화 문의 {site.phone}
             </a>
           </div>
         </header>
@@ -235,7 +238,7 @@ const LegalizationRegions: React.FC = () => {
                 “{query.trim()}”에 해당하는 지역 페이지를 찾지 못했습니다.
               </p>
               <p className="mt-2 text-sm leading-6 text-graphite">
-                목록에 없는 시·군·구라도 전국 어디서나 세움터 전자신고 및 무료 사전 검토가 가능합니다.
+                목록에 없는 시·군·구라도 전국 어디서나 세움터 전자신고 및 사전 검토 상담이 가능합니다.
               </p>
               <div className="mt-4 flex flex-wrap justify-center gap-3">
                 <button
@@ -249,7 +252,7 @@ const LegalizationRegions: React.FC = () => {
                   전체 지역 보기
                 </button>
                 <Link to="/contact" className={primaryButtonClass}>
-                  지번으로 무료 사전 검토 문의
+                  지번으로 사전 검토 문의
                 </Link>
               </div>
             </div>
@@ -311,13 +314,13 @@ const LegalizationRegions: React.FC = () => {
         <aside className="mt-14 border border-ink bg-mist p-6 sm:p-8">
           <h2 className="text-xl font-semibold text-ink">목록에 없는 시·군·구 건물도 상담이 가능합니다</h2>
           <p className="mt-3 max-w-3xl leading-7 text-ink">
-            {site.companyName}는 서울 강남구 삼성동에 위치해 있으며, 전국 건축물대장·토지이용계획 무료 사전 검토와
+            {site.companyName}는 서울 강남구 삼성동에 위치해 있으며, 전국 건축물대장·토지이용계획 사전 검토와
             현장 실측·설계도서 작성·세움터 전자신고를 수행합니다. 지번과 현황을 알려주시면 특별조치법 대상 여부와
             일반 추인허가 유불리를 함께 비교해 드립니다.
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             <Link to="/contact" className={primaryButtonClass}>
-              무료 사전 검토 문의하기
+              사전 검토 문의하기
             </Link>
             <Link to="/news" className={secondaryButtonClass}>
               양성화 종합 허브(/news) 보기

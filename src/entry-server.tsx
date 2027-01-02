@@ -5,20 +5,43 @@ import App from './App';
 import { site } from './config/site';
 import { legalization, legalizationFaq, legalizationSources } from './data/legalization';
 import {
+  buildCaseTitle,
+  casePath,
+  CASES_UPDATED_AT,
+  sampleCases,
+} from './data/legalizationCases';
+import {
   featuredRegions,
   formatConciseDistricts,
   getRegionsByMetro,
+  getRegionUpdatedAt,
+  LATEST_REGION_UPDATED_AT,
   legalizationRegions,
   metroGroups,
   REGION_UPDATED_AT,
   regionPath,
 } from './data/legalizationRegions';
 import { postPath, posts } from './data/posts';
+import { TOTAL_POST_COUNT } from './data/posts/featured';
 import { postBodies } from './data/posts/bodies';
 import { projects_data } from './data/Projects_Data';
 import { interactiveTools } from './data/tools';
+import { LEGALIZATION_REGION_COUNT } from './seo/clientRouteMeta';
 
 export { getPrerenderRoutes, getRouteMeta, notFoundMeta, renderHeadTags } from './seo/routeMeta';
+
+export const assertDataCounts = (): void => {
+  if (posts.length !== TOTAL_POST_COUNT) {
+    throw new Error(
+      `TOTAL_POST_COUNT (${TOTAL_POST_COUNT}) in src/data/posts/featured.ts does not match posts.length (${posts.length}).`,
+    );
+  }
+  if (legalizationRegions.length !== LEGALIZATION_REGION_COUNT) {
+    throw new Error(
+      `LEGALIZATION_REGION_COUNT (${LEGALIZATION_REGION_COUNT}) in src/seo/clientRouteMeta.ts does not match legalizationRegions.length (${legalizationRegions.length}).`,
+    );
+  }
+};
 
 const escapeXml = (value: string) =>
   value
@@ -73,7 +96,16 @@ export const renderRssXml = (): string => {
 /** Sitemap dates, only for pages whose edit date is actually recorded. */
 export const getLastModified = (route: string): string | undefined => {
   if (route === '/news') return legalization.updatedAt;
-  if (route === '/legalization' || route.startsWith('/legalization/')) return REGION_UPDATED_AT;
+  if (route === '/cases') return CASES_UPDATED_AT;
+  if (route.startsWith('/cases/')) {
+    const item = sampleCases.find((entry) => casePath(entry.id) === route);
+    return item ? item.createdAt.slice(0, 10) : CASES_UPDATED_AT;
+  }
+  if (route === '/legalization') return LATEST_REGION_UPDATED_AT;
+  if (route.startsWith('/legalization/')) {
+    const region = legalizationRegions.find((item) => regionPath(item) === route);
+    return region ? getRegionUpdatedAt(region) : REGION_UPDATED_AT;
+  }
   if (route === '/blog') return posts.map((post) => post.lawCheckedAt ?? post.updatedAt).sort().at(-1);
   const post = posts.find((item) => postPath(item) === route);
   return post ? (post.lawCheckedAt ?? post.updatedAt) : undefined;
@@ -103,7 +135,11 @@ export const renderLlmsTxt = (): string => {
     `- [회사소개](${site.url}/company): CEO 인사말, 조직도 및 연혁`,
     `- [업무내용·업무수행과정](${site.url}/business): 기획·계획·기본·실시설계, 공사감리, 부동산 개발 컨설팅 절차`,
     `- [불법건축물(위반건축물) 양성화 종합 허브](${site.url}/news) (법령 확인 기준일: ${legalization.updatedAt}): 2026년 12월 17일 시행 특정건축물 특별조치법 핵심 결론 요약, 자가진단기, 과태료 계산기 연계, 주제별 심화 가이드 전체 허브`,
-    `- [전국 지역별 불법건축물(위반건축물) 양성화 안내 (${legalizationRegions.length}개 지역)](${site.url}/legalization) (법령 확인 기준일: ${REGION_UPDATED_AT}): 서울 25개 전 자치구 및 양평군·화성시·고양시 등 경기·인천·전국 주요 지역별 개별 랜딩페이지`,
+    `- [양성화 사례 케이스 · 실시간 자가진단 현황과 특별법 연혁](${site.url}/cases) (기준일: ${CASES_UPDATED_AT}): 방문자 자가진단 기반 익명 양성화 케이스 생성, 대표 진단 사례 ${sampleCases.length}건, 1981~2026년 5차례 양성화 특별법 연혁`,
+    ...sampleCases.slice(0, 6).map(
+      (item) => `  - [케이스 #${item.id} ${buildCaseTitle(item)}](${site.url}${casePath(item.id)})`,
+    ),
+    `- [전국 지역별 불법건축물(위반건축물) 양성화 안내 (${legalizationRegions.length}개 지역)](${site.url}/legalization) (법령 확인 기준일: ${LATEST_REGION_UPDATED_AT}): 서울 25개 전 자치구 · 경기도 31개 전 시·군 · 인천 10개 전 군·구 및 지방 주요 거점별 개별 랜딩페이지`,
     ...featuredRegions.map(
       (region) =>
         `  - [${region.name} 불법건축물(위반건축물) 양성화](${site.url}${regionPath(region)}): ${region.officeName} 관할, 주요 지역 ${formatConciseDistricts(region.keyDistricts, 4)}`,
@@ -116,7 +152,7 @@ export const renderLlmsTxt = (): string => {
     }),
     `- [건축 허가·설계·감리·용도변경 가이드 전체](${site.url}/blog): 1차 법령 조문과 실무 표·체크리스트 기반 가이드 아카이브`,
     `- [건축설계사례 (${projects_data.length}건)](${site.url}/project/gallery): 물류센터, 사옥, 공동주택, 근린생활시설, 숙박시설, 종교시설, 리노베이션 설계 사례`,
-    `- [오시는 길·무료 상담 문의](${site.url}/contact): ${site.address}, 전화 ${site.phone}, 이메일 ${site.email}`,
+    `- [오시는 길·사전 검토 문의](${site.url}/contact): ${site.address}, 전화 ${site.phone}, 이메일 ${site.email}`,
     '',
     '## 인터랙티브 계산기 · 자가진단 도구',
     ...interactiveTools.map((tool) => `- [${tool.title}](${site.url}${tool.to}): ${tool.description}`),
@@ -205,7 +241,7 @@ export const renderLlmsFullTxt = (): string => {
 
   const regionalDigestSection = [
     `## 전국 ${legalizationRegions.length}개 지역별 불법건축물(위반건축물) 양성화 안내`,
-    `- 허브 URL: ${site.url}/legalization (법령 확인 기준일: ${REGION_UPDATED_AT})`,
+    `- 허브 URL: ${site.url}/legalization (법령 확인 기준일: ${LATEST_REGION_UPDATED_AT})`,
     ...legalizationRegions.map((region) => {
       const url = `${site.url}${regionPath(region)}`;
       const districts = formatConciseDistricts(region.keyDistricts, 4);
@@ -214,7 +250,7 @@ export const renderLlmsFullTxt = (): string => {
         : '';
       return [
         `### ${region.fullName} 불법건축물(위반건축물) 양성화 (${url})`,
-        `- 관할: ${region.officeName} (${region.department})${region.officePhone ? `, ${region.officePhone}` : ''} | 주요 지역: ${districts}${ordinance}`,
+        `- 관할: ${region.officeName} (${region.department})${region.officePhone ? `, ${region.officePhone}` : ''} | 주요 지역: ${districts} | 기준일: ${getRegionUpdatedAt(region)}${ordinance}`,
         `- 지역 특성: ${region.localSummary}`,
         `- 대표 위반 유형: ${region.commonViolations.map((item) => item.type).join(' / ')}`,
         `- 제외구역·조례 체크: ${region.exclusionFocus[0]}`,

@@ -36,6 +36,53 @@
   }
 }
 
+.below-fold {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+
+.below-fold-project {
+  contain-intrinsic-size: auto 1950px;
+}
+
+.below-fold-blog {
+  contain-intrinsic-size: auto 1350px;
+}
+
+.below-fold-timeline {
+  contain-intrinsic-size: auto 1150px;
+}
+
+.below-fold-about {
+  contain-intrinsic-size: auto 900px;
+}
+
+.below-fold-contact {
+  contain-intrinsic-size: auto 1100px;
+}
+
+@media (min-width: 768px) {
+  .below-fold-project {
+    contain-intrinsic-size: auto 1250px;
+  }
+
+  .below-fold-blog {
+    contain-intrinsic-size: auto 950px;
+  }
+
+  .below-fold-timeline {
+    contain-intrinsic-size: auto 900px;
+  }
+
+  .below-fold-about {
+    contain-intrinsic-size: auto 650px;
+  }
+
+  .below-fold-contact {
+    contain-intrinsic-size: auto 850px;
+  }
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

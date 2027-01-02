@@ -1,8 +1,32 @@
+import { existsSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
+import { registerHooks } from 'node:module';
 import { join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import sharp from 'sharp';
-import { site } from '../src/config/site.ts';
-import { postCover, posts } from '../src/data/posts/index.ts';
+
+// Node 22 native TS loader needs explicit .ts extensions; resolve extensionless local TS imports cleanly.
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    if (
+      (specifier.startsWith('./') || specifier.startsWith('../')) &&
+      !/\.[a-z]+$/i.test(specifier) &&
+      context.parentURL?.startsWith('file://')
+    ) {
+      const base = resolve(fileURLToPath(context.parentURL), '..', specifier);
+      if (existsSync(`${base}.ts`)) {
+        return { url: pathToFileURL(`${base}.ts`).href, shortCircuit: true };
+      }
+      if (existsSync(`${base}/index.ts`)) {
+        return { url: pathToFileURL(`${base}/index.ts`).href, shortCircuit: true };
+      }
+    }
+    return nextResolve(specifier, context);
+  },
+});
+
+const { site } = await import('../src/config/site.ts');
+const { postCover, posts } = await import('../src/data/posts/index.ts');
 
 // 글이나 커버를 바꾼 뒤 pnpm run post-images로 1200×630 공유 카드를 만든다.
 const publicDir = resolve(import.meta.dirname, '..', 'public');
