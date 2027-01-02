@@ -189,6 +189,18 @@ export const buildingUseChangeCostBars: PostBar[] = [
 /** 목록에 나오는 순서 */
 export const posts: PostMeta[] = [
   {
+    slug: 'gangnam-violation-cost-comparison',
+    title: '강남구 위반건축물 5종 비용 비교: 뜯는 게 쌀까, 과태료 내고 양성화·추인하는 게 이득일까?',
+    cardTitle: '강남구 위반건축물 5종 비용 비교',
+    seoTitle: '강남구 위반건축물 5종 비용 비교: 원상복구 vs 양성화·추인허가·이행강제금 실계산',
+    description:
+      '강남구 6개 동 건축물대장 17,694동 표본과 단속 분포를 익명화한 가상 케이스 5종(다가구·단독 165~330㎡·근생빌라·다세대·꼬마빌딩)으로 2026년 시가표준액, 설계비, 강남구 주차장 설치비용, 원상복구비, 2027년 2월 개정 이행강제금을 비교했습니다.',
+    category: '위반건축물',
+    publishedAt: '2027-01-02',
+    updatedAt: '2027-01-02',
+    lawCheckedAt: '2027-01-02',
+  },
+  {
     slug: 'building-use-change-documents-procedure',
     title: '건축물 용도변경 필요 서류·행정 절차·처리기간 총정리: 세움터 접수부터 사용승인·건축물대장 전환까지',
     cardTitle: '용도변경 필요 서류와 행정 절차 총정리',
