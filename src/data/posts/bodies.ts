@@ -25,6 +25,7 @@ import { gangnamLegalization } from './gangnamLegalization';
 import { gangnamViolationCost } from './gangnamViolationCost';
 import { greenRemodelingZeb } from './greenRemodelingZeb';
 import { hostelData } from './hostelData';
+import { hostelGosiwonProfitability } from './hostelGosiwonProfitability';
 import { mechanicalParking } from './mechanicalParking';
 import { mixedUseHouseTax } from './mixedUseHouseTax';
 import { narrowRoadBlindLand } from './narrowRoadBlindLand';
@@ -58,6 +59,7 @@ import type { PostBody } from './types';
 
 /** 글 주소(slug)별 본문. 글 화면에서만 불러온다. */
 export const postBodies: Record<string, PostBody> = {
+  'hostel-vs-gosiwon-conversion-profitability': hostelGosiwonProfitability,
   'gangnam-violation-cost-comparison': gangnamViolationCost,
   'building-use-change-documents-procedure': useChangeDocumentsProcedure,
   'legalization-completion-date-proof': legalizationCompletionProof,

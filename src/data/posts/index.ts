@@ -189,6 +189,18 @@ export const buildingUseChangeCostBars: PostBar[] = [
 /** 목록에 나오는 순서 */
 export const posts: PostMeta[] = [
   {
+    slug: 'hostel-vs-gosiwon-conversion-profitability',
+    title: '고시원보다 수익 높다는 호스텔, 실제 운영자가 후회하는 이유: 월 3% 수익률 계산·객실 평면·인허가 체크리스트',
+    cardTitle: '호스텔 vs 고시원 수익률과 용도변경 함정',
+    seoTitle: '호스텔 vs 고시원 수익률·투자금 역산(월 3% 기준)과 용도변경·인허가·객실 평면 설계 체크리스트',
+    description:
+      '고시원보다 돈을 잘 번다는 말만 듣고 권리금 3억 호스텔을 인수하거나 50평 건물을 용도변경했다가 후회하는 이유를 숫자와 건축법으로 정리했습니다. 월 3% 수익률 역산 공식, 25평 권리금 매물 vs 50평 2실·4실 평면 비교, 2022년 개정 서울 고시원 조례의 되돌릴 수 없는 함정, 계약 전 인허가 6대 점검표까지 확인하세요.',
+    category: '창고·숙박',
+    publishedAt: '2027-01-02',
+    updatedAt: '2027-01-02',
+    lawCheckedAt: '2027-01-02',
+  },
+  {
     slug: 'gangnam-violation-cost-comparison',
     title: '강남구 위반건축물 5종 비용 비교: 뜯는 게 쌀까, 과태료 내고 양성화·추인하는 게 이득일까?',
     cardTitle: '강남구 위반건축물 5종 비용 비교',
